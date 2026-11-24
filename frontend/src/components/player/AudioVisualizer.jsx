@@ -1,20 +1,42 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Music, BarChart2, Activity, Disc, EyeOff, Sparkles, Image } from 'lucide-react';
+import { Music, BarChart2, EyeOff } from 'lucide-react';
 
-export default function AudioVisualizer({ mediaRef, isPlaying, coverArtUrl, title, palette }) {
+export default function AudioVisualizer({
+  mediaRef,
+  isPlaying,
+  coverArtUrl,
+  title,
+  palette,
+  bgMode = 'blurred', // 'blurred' | 'fullbleed' | 'gradient' | 'solid'
+  artDisplay = 'card', // 'card' | 'fullbleed'
+}) {
   const canvasRef = useRef(null);
   const [mode, setMode] = useState(() => localStorage.getItem('md_visualizer_mode') || 'bars');
-  const [displayStyle, setDisplayStyle] = useState(() => localStorage.getItem('md_visualizer_style') || 'card'); // 'card' | 'vinyl'
+  const [artResolution, setArtResolution] = useState({ width: 0, height: 0 });
+
+  // Probe natural resolution of artwork to prevent pixelated full-bleed scaling
+  useEffect(() => {
+    if (!coverArtUrl) {
+      setArtResolution({ width: 0, height: 0 });
+      return;
+    }
+    const img = new window.Image();
+    img.src = coverArtUrl;
+    img.onload = () => {
+      setArtResolution({ width: img.naturalWidth, height: img.naturalHeight });
+    };
+  }, [coverArtUrl]);
+
+  // Low-resolution artwork (e.g. 320x240 from yt-dlp thumbnails) pixelates severely
+  // when stretched full-bleed on 1080p+ screens; automatically fall back to blurred mode
+  // for aesthetic clarity and contrast preservation.
+  const isLowRes = artResolution.width > 0 && (artResolution.width < 1280 || artResolution.height < 720);
+  const effectiveBgMode = (bgMode === 'fullbleed' && isLowRes) ? 'blurred' : bgMode;
+  const showCenterCard = artDisplay === 'card' || effectiveBgMode !== 'fullbleed' || isLowRes;
 
   const handleModeChange = (newMode) => {
     setMode(newMode);
     localStorage.setItem('md_visualizer_mode', newMode);
-  };
-
-  const toggleDisplayStyle = () => {
-    const nextStyle = displayStyle === 'card' ? 'vinyl' : 'card';
-    setDisplayStyle(nextStyle);
-    localStorage.setItem('md_visualizer_style', nextStyle);
   };
 
   useEffect(() => {
@@ -172,16 +194,86 @@ export default function AudioVisualizer({ mediaRef, isPlaying, coverArtUrl, titl
   }, [isPlaying, mode, mediaRef, palette?.accent]);
 
   return (
-    <div className="relative w-full h-full min-h-[300px] flex items-center justify-center overflow-hidden bg-gradient-to-b from-surface-2/80 via-surface-1 to-surface-2/95 select-none">
-      {/* Ambient background glow */}
-      <div
-        className="absolute inset-0 pointer-events-none opacity-25 filter blur-3xl transition-opacity duration-700"
-        style={{
-          background: coverArtUrl
-            ? `radial-gradient(circle at center, var(--acc), transparent 70%)`
-            : `radial-gradient(circle at center, rgba(0, 229, 153, 0.35), transparent 70%)`,
-        }}
-      />
+    <div
+      className="relative w-full h-full min-h-[300px] flex items-center justify-center overflow-hidden select-none"
+      style={{
+        backgroundColor: 'var(--player-bg, #090a0f)',
+      }}
+    >
+      {/* ── BACKGROUND LAYER (4 MODES) ── */}
+      <div className="absolute inset-0 overflow-hidden pointer-events-none select-none">
+        {effectiveBgMode === 'blurred' && (
+          <>
+            {coverArtUrl ? (
+              <div className="absolute -inset-10 overflow-hidden">
+                <img
+                  key={coverArtUrl}
+                  src={coverArtUrl}
+                  alt=""
+                  aria-hidden="true"
+                  className="w-full h-full object-cover filter blur-[56px] scale-110 opacity-65 transition-opacity duration-500"
+                />
+              </div>
+            ) : (
+              <div
+                className="absolute inset-0 transition-opacity duration-500"
+                style={{
+                  background: 'radial-gradient(circle at 50% 35%, var(--player-secondary, #818cf8) 0%, var(--player-bg, #090a0f) 75%)',
+                  opacity: 0.7,
+                }}
+              />
+            )}
+            {/* Darkening scrim for blurred art */}
+            <div className="absolute inset-0 bg-black/60 backdrop-brightness-75" />
+          </>
+        )}
+
+        {effectiveBgMode === 'fullbleed' && (
+          <>
+            {coverArtUrl ? (
+              <div className="absolute inset-0 overflow-hidden">
+                <img
+                  key={coverArtUrl}
+                  src={coverArtUrl}
+                  alt=""
+                  aria-hidden="true"
+                  className="w-full h-full object-cover transition-opacity duration-500"
+                />
+              </div>
+            ) : (
+              <div
+                className="absolute inset-0 transition-opacity duration-500"
+                style={{
+                  background: 'radial-gradient(circle at 50% 35%, var(--player-secondary, #818cf8) 0%, var(--player-bg, #090a0f) 75%)',
+                }}
+              />
+            )}
+            {/* Darkening scrim for full-bleed art to ensure legibility */}
+            <div className="absolute inset-0 bg-black/65" />
+          </>
+        )}
+
+        {effectiveBgMode === 'gradient' && (
+          <div
+            className="absolute inset-0 transition-opacity duration-500"
+            style={{
+              background: 'radial-gradient(circle at 50% 30%, var(--player-secondary, #818cf8) 0%, var(--player-dominant, #1e293b) 50%, var(--player-bg, #090a0f) 90%)',
+            }}
+          />
+        )}
+
+        {effectiveBgMode === 'solid' && (
+          <div
+            className="absolute inset-0 transition-colors duration-500"
+            style={{
+              backgroundColor: 'var(--player-bg, #090a0f)',
+            }}
+          />
+        )}
+
+        {/* Global legibility gradient & soft vignette */}
+        <div className="absolute inset-0 bg-gradient-to-b from-black/50 via-transparent to-black/70 pointer-events-none" />
+      </div>
 
       {/* Background Canvas Visualizer */}
       <canvas
@@ -189,126 +281,60 @@ export default function AudioVisualizer({ mediaRef, isPlaying, coverArtUrl, titl
         className="absolute inset-0 w-full h-full z-10 pointer-events-none"
       />
 
-      {/* Visualizer Mode & Style Controls Toolbar */}
-      <div className="absolute top-3 right-3 z-30 flex items-center gap-1.5 bg-surface-2/90 backdrop-blur-md border border-white/10 rounded-xl p-1 shadow-md">
+      {/* Visualizer Quick Toggle Toolbar (Top Right) */}
+      <div className="absolute top-4 right-4 z-30 flex items-center gap-1.5 bg-black/40 backdrop-blur-md border border-white/10 rounded-xl p-1 shadow-lg">
         <button
-          onClick={toggleDisplayStyle}
-          className="px-2 py-1 rounded-lg text-xs font-semibold flex items-center gap-1 text-slate-300 hover:text-white bg-surface-3 transition-colors"
-          title={`Switch to ${displayStyle === 'card' ? 'Vinyl Disc' : 'Modern Album Card'}`}
-        >
-          {displayStyle === 'card' ? <Disc className="w-3.5 h-3.5 text-brand-acc" /> : <Image className="w-3.5 h-3.5 text-brand-acc" />}
-          <span className="hidden sm:inline">{displayStyle === 'card' ? 'Card' : 'Vinyl'}</span>
-        </button>
-
-        <div className="w-[1px] h-3.5 bg-white/15 mx-0.5" />
-
-        <button
-          onClick={() => handleModeChange('bars')}
+          type="button"
+          onClick={() => handleModeChange(mode === 'off' ? 'bars' : 'off')}
           className={`p-1.5 rounded-lg transition-colors ${
-            mode === 'bars'
+            mode !== 'off'
               ? 'bg-brand-acc text-slate-950 font-bold'
-              : 'text-slate-400 hover:text-slate-200 hover:bg-surface-3'
+              : 'text-slate-400 hover:text-slate-200 hover:bg-white/10'
           }`}
-          title="Bars Equalizer"
+          title={mode !== 'off' ? 'Turn visualizer off' : 'Turn visualizer on'}
+          aria-label={mode !== 'off' ? 'Turn visualizer off' : 'Turn visualizer on'}
         >
-          <BarChart2 className="w-3.5 h-3.5" />
-        </button>
-
-        <button
-          onClick={() => handleModeChange('wave')}
-          className={`p-1.5 rounded-lg transition-colors ${
-            mode === 'wave'
-              ? 'bg-brand-acc text-slate-950 font-bold'
-              : 'text-slate-400 hover:text-slate-200 hover:bg-surface-3'
-          }`}
-          title="Oscilloscope Wave"
-        >
-          <Activity className="w-3.5 h-3.5" />
-        </button>
-
-        <button
-          onClick={() => handleModeChange('halo')}
-          className={`p-1.5 rounded-lg transition-colors ${
-            mode === 'halo'
-              ? 'bg-brand-acc text-slate-950 font-bold'
-              : 'text-slate-400 hover:text-slate-200 hover:bg-surface-3'
-          }`}
-          title="Radial Halo"
-        >
-          <Sparkles className="w-3.5 h-3.5" />
-        </button>
-
-        <button
-          onClick={() => handleModeChange('off')}
-          className={`p-1.5 rounded-lg transition-colors ${
-            mode === 'off'
-              ? 'bg-surface-3 text-slate-200'
-              : 'text-slate-400 hover:text-slate-200 hover:bg-surface-3'
-          }`}
-          title="Turn visualizer off"
-        >
-          <EyeOff className="w-3.5 h-3.5" />
+          {mode !== 'off' ? <BarChart2 className="w-4 h-4" /> : <EyeOff className="w-4 h-4" />}
         </button>
       </div>
 
-      {/* ── CENTER VISUAL: SCREEN 5 MODERN CARD OR VINYL DISC ── */}
-      <div className="relative z-20 flex flex-col items-center gap-3">
-        {displayStyle === 'card' ? (
-          /* SCREEN 5: Modern Rounded-2xl Album Card */
+      {/* ── CENTER VISUAL: SHARP ALBUM CARD ── */}
+      {showCenterCard && (
+        <div className="relative z-20 flex flex-col items-center gap-4">
           <div className="relative group">
             {/* Ambient Card Shadow Glow */}
             <div
-              className={`absolute -inset-2 rounded-3xl transition-all duration-700 blur-xl ${
-                isPlaying ? 'opacity-70 scale-105' : 'opacity-20 scale-95'
+              className={`absolute -inset-3 rounded-3xl transition-all duration-700 blur-2xl ${
+                isPlaying ? 'opacity-60 scale-105' : 'opacity-20 scale-95'
               }`}
               style={{
-                background: 'radial-gradient(circle, var(--acc-glow), transparent 70%)',
+                background: 'radial-gradient(circle, var(--player-accent, var(--acc)), transparent 70%)',
               }}
             />
 
-            {/* Album Card */}
-            <div className="relative w-48 h-48 sm:w-56 sm:h-56 rounded-2xl overflow-hidden shadow-2xl border border-white/15 bg-surface-3 flex items-center justify-center">
+            {/* Sharp Centered Album Card */}
+            <div className="relative w-56 h-56 sm:w-64 sm:h-64 rounded-2xl overflow-hidden shadow-2xl border border-white/15 bg-surface-3 flex items-center justify-center ring-1 ring-white/10">
               {coverArtUrl ? (
                 <img
+                  key={coverArtUrl}
                   src={coverArtUrl}
                   alt={title || 'Cover Art'}
-                  className="w-full h-full object-cover"
+                  className="w-full h-full object-cover transition-opacity duration-300"
                 />
               ) : (
-                <div className="w-full h-full bg-gradient-to-br from-indigo-600 via-purple-600 to-emerald-600 flex items-center justify-center text-white">
-                  <Music className="w-14 h-14 opacity-90" />
+                <div
+                  className="w-full h-full flex items-center justify-center text-white"
+                  style={{
+                    background: 'linear-gradient(135deg, var(--player-dominant, #1e293b), var(--player-secondary, #4338ca))',
+                  }}
+                >
+                  <Music className="w-16 h-16 opacity-85" />
                 </div>
               )}
             </div>
           </div>
-        ) : (
-          /* Classic Vinyl Disc */
-          <div className="relative group">
-            <div
-              className={`w-40 h-40 sm:w-48 sm:h-48 rounded-full vinyl-disc flex items-center justify-center shadow-2xl transition-transform duration-500 animate-vinyl-spin ${
-                !isPlaying ? 'paused' : ''
-              }`}
-            >
-              <div className="relative w-24 h-24 sm:w-28 sm:h-28 rounded-full overflow-hidden shadow-inner flex items-center justify-center border-2 border-white/10 bg-surface-3">
-                {coverArtUrl ? (
-                  <img
-                    src={coverArtUrl}
-                    alt={title || 'Album Art'}
-                    className="w-full h-full object-cover"
-                  />
-                ) : (
-                  <div className="w-full h-full bg-gradient-to-br from-brand-acc to-pink-500 flex items-center justify-center text-white">
-                    <Music className="w-10 h-10 opacity-90" />
-                  </div>
-                )}
-                <div className="absolute w-4 h-4 rounded-full bg-surface-1 border border-white/20 shadow-md flex items-center justify-center">
-                  <div className="w-1.5 h-1.5 rounded-full bg-surface-4" />
-                </div>
-              </div>
-            </div>
-          </div>
-        )}
-      </div>
+        </div>
+      )}
     </div>
   );
 }

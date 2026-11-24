@@ -113,6 +113,20 @@ export default function GlobalMediaPlayer({
     background: '#090a0f',
     text: '#ffffff',
   });
+  const [bgMode] = useState(() => {
+    try {
+      return localStorage.getItem('md_player_bg_mode') || 'blurred';
+    } catch {
+      return 'blurred';
+    }
+  });
+  const [artDisplay] = useState(() => {
+    try {
+      return localStorage.getItem('md_player_art_display') || 'card';
+    } catch {
+      return 'card';
+    }
+  });
 
   const mediaRef = useRef(null);
   const modalContainerRef = useRef(null);
@@ -889,6 +903,8 @@ export default function GlobalMediaPlayer({
                   coverArtUrl={coverArtUrl}
                   title={trackDisplayName}
                   palette={trackPalette}
+                  bgMode={bgMode}
+                  artDisplay={artDisplay}
                 />
               </>
             ) : (
