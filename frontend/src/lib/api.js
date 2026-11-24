@@ -198,6 +198,29 @@ export const api = {
     return window.pywebview.api.set_recent_cleared_at?.(timestamp) || { ok: true, recent_cleared_at: timestamp };
   },
 
+  async getMediaPlayerSettings() {
+    await waitForApi(6000);
+    if (!isDesktopApp()) {
+      try {
+        const stored = localStorage.getItem('md_media_player_settings');
+        return { ok: true, settings: stored ? JSON.parse(stored) : null };
+      } catch {
+        return { ok: true, settings: null };
+      }
+    }
+    return window.pywebview?.api?.get_media_player_settings?.() || { ok: true, settings: null };
+  },
+
+  async setMediaPlayerSettings(settings) {
+    if (!isDesktopApp()) {
+      try {
+        localStorage.setItem('md_media_player_settings', JSON.stringify(settings));
+      } catch {}
+      return { ok: true, settings };
+    }
+    return window.pywebview?.api?.set_media_player_settings?.(settings) || { ok: true, settings };
+  },
+
   async scanMediaLibrary(rootDir = "") {
     await waitForApi(6000);
     if (!isDesktopApp()) {

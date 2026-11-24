@@ -145,17 +145,53 @@ export default function SettingsView({
   const [playerAudioExit, setPlayerAudioExit] = useState(() => localStorage.getItem('md_player_audio_exit') || 'mini');
   const [playerVideoExit, setPlayerVideoExit] = useState(() => localStorage.getItem('md_player_video_exit') || 'ask');
 
+  const [playerSettings, setPlayerSettings] = useState({
+    art_display: 'card',
+    background_mode: 'blurred',
+    visualizer_style: 'bars',
+    use_art_colors: true,
+    beat_pulse: true,
+    beat_pulse_intensity: 'subtle',
+    sensitivity: 1.0,
+    smoothing: 0.8,
+    performance_fps: 60,
+  });
+
+  const handleUpdatePlayerSetting = (key, val) => {
+    setPlayerSettings((prev) => {
+      const next = { ...prev, [key]: val };
+      api.setMediaPlayerSettings(next);
+      window.dispatchEvent(new Event('md-player-settings-changed'));
+      return next;
+    });
+  };
+
   const handleUpdateSingleEngineRef = useRef(null);
   const handleAutoUpdateAllRef = useRef(null);
 
   useEffect(() => {
+    let mounted = true;
+    const loadPlayerConfig = async () => {
+      try {
+        const res = await api.getMediaPlayerSettings();
+        if (mounted && res?.ok && res.settings) {
+          setPlayerSettings((prev) => ({ ...prev, ...res.settings }));
+        }
+      } catch (e) {
+        console.warn('Failed to load player config:', e);
+      }
+    };
+    loadPlayerConfig();
+
     const handlePlayerSettingsChanged = () => {
       setPlayerAudioExit(localStorage.getItem('md_player_audio_exit') || 'mini');
       setPlayerVideoExit(localStorage.getItem('md_player_video_exit') || 'ask');
+      loadPlayerConfig();
     };
     window.addEventListener('md-player-settings-changed', handlePlayerSettingsChanged);
     window.addEventListener('storage', handlePlayerSettingsChanged);
     return () => {
+      mounted = false;
       window.removeEventListener('md-player-settings-changed', handlePlayerSettingsChanged);
       window.removeEventListener('storage', handlePlayerSettingsChanged);
     };
@@ -1041,13 +1077,12 @@ export default function SettingsView({
         </div>
       </div>
 
-      {/* ── SECTION 2: PLAYER BEHAVIOR (WINDOWS 11 STYLE) ── */}
+      {/* ── SECTION 2: MEDIA PLAYER SETTINGS (WINDOWS 11 STYLE) ── */}
       <div className="flex flex-col gap-2.5 w-full">
         <span className="text-xs font-bold text-slate-400/90 uppercase tracking-wider pl-1 select-none">
-          Player Behavior
+          Media Player
         </span>
         <div className="flex flex-col gap-3">
-          {/* Row: When Leaving Fullscreen */}
           <div className="flex flex-col w-full">
             <div
               onClick={() => toggleSection('player')}
@@ -1055,22 +1090,22 @@ export default function SettingsView({
             >
               <div className="flex items-center gap-4 min-w-0">
                 <div className="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-surface-2/90 border border-border-subtle/70 flex items-center justify-center text-slate-300 shrink-0 shadow-sm">
-                  <Play className="w-5 h-5 text-brand-acc" />
+                  <Music className="w-5 h-5 text-brand-acc" />
                 </div>
                 <div className="flex flex-col min-w-0">
                   <span className="text-[15px] font-semibold text-slate-100 tracking-tight leading-snug">
-                    When Leaving Fullscreen
+                    Media Player Appearance & Visualizer
                   </span>
                   <span className="text-xs text-slate-400 font-normal leading-normal mt-0.5 truncate">
-                    Configure Back button and Escape key transitions for audio and video
+                    Customize reactive visualizers, album art presentation, colors, and fullscreen exit behavior
                   </span>
                 </div>
               </div>
 
               {/* Status Badge & Chevron */}
               <div className="flex items-center gap-3 shrink-0">
-                <span className="hidden sm:inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium bg-surface-2 text-slate-300 border border-border-subtle">
-                  Audio: {playerAudioExit === 'exit' ? 'Exit' : 'Mini-Player'} · Video: {playerVideoExit === 'mini' ? 'Mini-Player' : playerVideoExit === 'exit' ? 'Exit' : 'Ask Every Time'}
+                <span className="hidden sm:inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium bg-surface-2 text-slate-300 border border-border-subtle capitalize">
+                  {playerSettings.visualizer_style} · {playerSettings.background_mode.replace('_', ' ')}
                 </span>
                 <ChevronDown
                   className={`w-4.5 h-4.5 text-slate-400 transition-transform duration-200 ${
@@ -1082,143 +1117,394 @@ export default function SettingsView({
 
             {activeSection === 'player' && (
               <div className="mt-1.5 p-6 rounded-2xl bg-surface-1/90 backdrop-blur-md border border-border-subtle shadow-md flex flex-col gap-6 text-xs animate-fade-in">
-                {/* Audio subsection */}
+                {/* ── Visualizer Style Subsection ── */}
                 <div className="flex flex-col gap-3">
-                  <div className="flex items-center gap-2 text-slate-200 font-semibold text-xs">
-                    <Music className="w-4 h-4 text-sky-400" />
-                    <span>For audio files and songs:</span>
+                  <div className="flex items-center justify-between">
+                    <span className="font-semibold text-slate-200 text-xs">Visualizer Style</span>
+                    <span className="text-[11px] text-slate-400">Reactive Web Audio spectrum</span>
                   </div>
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                  <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
                     {[
-                      {
-                        id: 'mini',
-                        label: 'Switch to mini-player (recommended)',
-                        sub: 'Keep audio playing smoothly in the floating mini-player',
-                      },
-                      {
-                        id: 'exit',
-                        label: 'Exit player',
-                        sub: 'Stop audio playback and close player completely',
-                      },
+                      { id: 'bars', label: 'Bars (Default)', sub: '48 log-spaced frequency bands with falling peak caps' },
+                      { id: 'waveform', label: 'Waveform', sub: 'Oscilloscope line responding to audio amplitude' },
+                      { id: 'glow', label: 'Glow / Particles', sub: 'Ambient floating particles pulsing on kick beats' },
+                      { id: 'off', label: 'Off', sub: 'No visualizer, minimalist album art presentation' },
                     ].map((opt) => {
-                      const isSelected = playerAudioExit === opt.id;
+                      const isSelected = playerSettings.visualizer_style === opt.id;
                       return (
                         <button
                           key={opt.id}
                           type="button"
-                          onClick={() => {
-                            setPlayerAudioExit(opt.id);
-                            localStorage.setItem('md_player_audio_exit', opt.id);
-                            window.dispatchEvent(new Event('md-player-settings-changed'));
-                            onShowToast(opt.id === 'mini' ? 'Audio will switch to mini-player on leave' : 'Audio will exit on leave');
-                          }}
-                          className={`flex items-start justify-between p-3.5 rounded-xl border text-left transition-all ${
+                          onClick={() => handleUpdatePlayerSetting('visualizer_style', opt.id)}
+                          className={`flex flex-col justify-between p-3 rounded-xl border text-left transition-all ${
                             isSelected
                               ? 'bg-surface-3/90 text-white border-brand-acc/50 ring-1 ring-brand-acc/30 shadow-sm'
                               : 'bg-surface-2/60 text-slate-300 border-border-subtle hover:bg-surface-2 hover:border-white/10'
                           }`}
                         >
-                          <div className="flex flex-col gap-0.5 pr-2">
-                            <span className="font-semibold text-slate-100 text-xs">{opt.label}</span>
-                            <span className="text-[11px] text-slate-400 leading-relaxed">{opt.sub}</span>
-                          </div>
-                          <div
-                            className={`w-4 h-4 rounded-full border flex items-center justify-center shrink-0 mt-0.5 transition-colors ${
-                              isSelected ? 'border-brand-acc bg-brand-dim' : 'border-slate-500/60 bg-transparent'
-                            }`}
-                          >
-                            {isSelected && <div className="w-1.5 h-1.5 rounded-full bg-brand-acc" />}
-                          </div>
+                          <span className="font-semibold text-slate-100 text-xs">{opt.label}</span>
+                          <span className="text-[10.5px] text-slate-400 leading-snug mt-1">{opt.sub}</span>
                         </button>
                       );
                     })}
                   </div>
                 </div>
 
-                {/* Video subsection */}
+                {/* ── Background Mode & Art Display ── */}
+                <div className="flex flex-col gap-4 pt-4 border-t border-border-subtle/40">
+                  <div className="flex flex-col gap-3">
+                    <div className="flex items-center justify-between">
+                      <span className="font-semibold text-slate-200 text-xs">Background Mode</span>
+                      <span className="text-[11px] text-slate-400">Full-screen backdrop treatment</span>
+                    </div>
+                    <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+                      {[
+                        { id: 'blurred', label: 'Blurred Art (Default)', sub: 'Soft blurred art backdrop with scrim' },
+                        { id: 'full_bleed', label: 'Full-bleed Art', sub: 'Edge-to-edge art with low-res safety' },
+                        { id: 'gradient', label: 'Palette Gradient', sub: 'Smooth gradient from extracted colors' },
+                        { id: 'solid', label: 'Solid Color', sub: 'Deep clamped dark backdrop' },
+                      ].map((opt) => {
+                        const isSelected = playerSettings.background_mode === opt.id;
+                        return (
+                          <button
+                            key={opt.id}
+                            type="button"
+                            onClick={() => handleUpdatePlayerSetting('background_mode', opt.id)}
+                            className={`flex flex-col justify-between p-3 rounded-xl border text-left transition-all ${
+                              isSelected
+                                ? 'bg-surface-3/90 text-white border-brand-acc/50 ring-1 ring-brand-acc/30 shadow-sm'
+                                : 'bg-surface-2/60 text-slate-300 border-border-subtle hover:bg-surface-2 hover:border-white/10'
+                            }`}
+                          >
+                            <span className="font-semibold text-slate-100 text-xs">{opt.label}</span>
+                            <span className="text-[10.5px] text-slate-400 leading-snug mt-1">{opt.sub}</span>
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+
+                  <div className="flex flex-col gap-3">
+                    <div className="flex items-center justify-between">
+                      <span className="font-semibold text-slate-200 text-xs">Album Art Display</span>
+                      <span className="text-[11px] text-slate-400">Foreground album card</span>
+                    </div>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                      {[
+                        { id: 'card', label: 'Centered Card (Default)', sub: 'Sharp centered card with soft ambient shadow' },
+                        { id: 'full_bleed', label: 'Full-bleed Only', sub: 'Stretch art across entire screen when high-res' },
+                      ].map((opt) => {
+                        const isSelected = playerSettings.art_display === opt.id;
+                        return (
+                          <button
+                            key={opt.id}
+                            type="button"
+                            onClick={() => handleUpdatePlayerSetting('art_display', opt.id)}
+                            className={`flex flex-col justify-between p-3 rounded-xl border text-left transition-all ${
+                              isSelected
+                                ? 'bg-surface-3/90 text-white border-brand-acc/50 ring-1 ring-brand-acc/30 shadow-sm'
+                                : 'bg-surface-2/60 text-slate-300 border-border-subtle hover:bg-surface-2 hover:border-white/10'
+                            }`}
+                          >
+                            <span className="font-semibold text-slate-100 text-xs">{opt.label}</span>
+                            <span className="text-[10.5px] text-slate-400 leading-snug mt-1">{opt.sub}</span>
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+                </div>
+
+                {/* ── Toggles: Colors from Album Art & Beat Pulse ── */}
+                <div className="flex flex-col gap-4 pt-4 border-t border-border-subtle/40">
+                  <div className="flex items-center justify-between gap-4">
+                    <div className="flex flex-col gap-0.5">
+                      <span className="font-semibold text-slate-200 text-xs">Colors from Album Art</span>
+                      <span className="text-[11px] text-slate-400">
+                        Extract vibrant accent and background colors dynamically per track. When off, app theme accent is used.
+                      </span>
+                    </div>
+                    <ToggleSwitch
+                      checked={playerSettings.use_art_colors}
+                      onChange={(checked) => handleUpdatePlayerSetting('use_art_colors', checked)}
+                      ariaLabel="Colors from Album Art"
+                    />
+                  </div>
+
+                  <div className="flex flex-col gap-2.5">
+                    <div className="flex items-center justify-between gap-4">
+                      <div className="flex flex-col gap-0.5">
+                        <span className="font-semibold text-slate-200 text-xs">Beat Pulse</span>
+                        <span className="text-[11px] text-slate-400">
+                          Subtly pulse the album art card to kick drums and low-frequency bass transients.
+                        </span>
+                      </div>
+                      <ToggleSwitch
+                        checked={playerSettings.beat_pulse}
+                        onChange={(checked) => handleUpdatePlayerSetting('beat_pulse', checked)}
+                        ariaLabel="Beat Pulse"
+                      />
+                    </div>
+
+                    {playerSettings.beat_pulse && (
+                      <div className="flex items-center gap-2 pl-3 pt-1">
+                        <span className="text-[11px] text-slate-400 shrink-0">Pulse Intensity:</span>
+                        <div className="flex items-center gap-1.5">
+                          {[
+                            { id: 'subtle', label: 'Subtle (Default)' },
+                            { id: 'normal', label: 'Normal' },
+                            { id: 'off', label: 'Off' },
+                          ].map((opt) => (
+                            <button
+                              key={opt.id}
+                              type="button"
+                              onClick={() => handleUpdatePlayerSetting('beat_pulse_intensity', opt.id)}
+                              className={`px-2.5 py-1 rounded-lg text-[11px] font-medium border transition-all ${
+                                playerSettings.beat_pulse_intensity === opt.id
+                                  ? 'bg-brand-acc text-slate-950 border-brand-acc font-semibold'
+                                  : 'bg-surface-2 text-slate-300 border-border-subtle hover:bg-surface-3'
+                              }`}
+                            >
+                              {opt.label}
+                            </button>
+                          ))}
+                        </div>
+                      </div>
+                    )}
+                  </div>
+                </div>
+
+                {/* ── Motion & Responsiveness Sliders ── */}
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-4 border-t border-border-subtle/40">
+                  <div className="flex flex-col gap-2">
+                    <div className="flex items-center justify-between">
+                      <span className="font-semibold text-slate-200 text-xs">Visualizer Sensitivity</span>
+                      <span className="font-mono text-slate-300 text-xs">{playerSettings.sensitivity.toFixed(1)}x</span>
+                    </div>
+                    <input
+                      type="range"
+                      min="0.5"
+                      max="2.0"
+                      step="0.1"
+                      value={playerSettings.sensitivity}
+                      onChange={(e) => handleUpdatePlayerSetting('sensitivity', parseFloat(e.target.value))}
+                      className="w-full accent-brand-acc h-1.5 bg-surface-3 rounded-lg cursor-pointer"
+                      aria-label="Visualizer Sensitivity"
+                    />
+                    <div className="flex justify-between text-[10px] text-slate-500">
+                      <span>0.5x (Gentle)</span>
+                      <span>1.0x (Default)</span>
+                      <span>2.0x (Energetic)</span>
+                    </div>
+                  </div>
+
+                  <div className="flex flex-col gap-2">
+                    <div className="flex items-center justify-between">
+                      <span className="font-semibold text-slate-200 text-xs">Frequency Smoothing</span>
+                      <span className="font-mono text-slate-300 text-xs">{playerSettings.smoothing.toFixed(2)}</span>
+                    </div>
+                    <input
+                      type="range"
+                      min="0.50"
+                      max="0.95"
+                      step="0.05"
+                      value={playerSettings.smoothing}
+                      onChange={(e) => handleUpdatePlayerSetting('smoothing', parseFloat(e.target.value))}
+                      className="w-full accent-brand-acc h-1.5 bg-surface-3 rounded-lg cursor-pointer"
+                      aria-label="Frequency Smoothing"
+                    />
+                    <div className="flex justify-between text-[10px] text-slate-500">
+                      <span>0.50 (Snappy)</span>
+                      <span>0.80 (Default)</span>
+                      <span>0.95 (Liquid)</span>
+                    </div>
+                  </div>
+                </div>
+
+                {/* ── Performance Mode Subsection ── */}
                 <div className="flex flex-col gap-3 pt-4 border-t border-border-subtle/40">
-                  <div className="flex items-center gap-2 text-slate-200 font-semibold text-xs">
-                    <Film className="w-4 h-4 text-sky-400" />
-                    <span>For video files:</span>
-                  </div>
-                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
-                    {[
-                      {
-                        id: 'ask',
-                        label: 'Ask every time (default)',
-                        sub: 'Display confirmation prompt to choose mini-player or exit',
-                      },
-                      {
-                        id: 'mini',
-                        label: 'Switch to mini-player',
-                        sub: 'Seamlessly continue video in picture-in-picture mini-player',
-                      },
-                      {
-                        id: 'exit',
-                        label: 'Exit player',
-                        sub: 'Stop video playback and return to the application immediately',
-                      },
-                    ].map((opt) => {
-                      const isSelected = playerVideoExit === opt.id;
-                      return (
+                  <div className="flex items-center justify-between">
+                    <div className="flex flex-col gap-0.5">
+                      <span className="font-semibold text-slate-200 text-xs">Performance Mode</span>
+                      <span className="text-[11px] text-slate-400">
+                        Select between full 60 FPS animation fidelity or low power consumption
+                      </span>
+                    </div>
+                    <div className="flex items-center gap-1.5">
+                      {[
+                        { id: 60, label: 'Full (60 FPS)' },
+                        { id: 30, label: 'Low Power (30 FPS)' },
+                      ].map((opt) => (
                         <button
                           key={opt.id}
                           type="button"
-                          onClick={() => {
-                            setPlayerVideoExit(opt.id);
-                            localStorage.setItem('md_player_video_exit', opt.id);
-                            window.dispatchEvent(new Event('md-player-settings-changed'));
-                            onShowToast(
-                              opt.id === 'mini'
-                                ? 'Video will switch to mini-player on leave'
-                                : opt.id === 'exit'
-                                ? 'Video will exit on leave'
-                                : 'Video will prompt on leave'
-                            );
-                          }}
-                          className={`flex items-start justify-between p-3.5 rounded-xl border text-left transition-all ${
-                            isSelected
-                              ? 'bg-surface-3/90 text-white border-brand-acc/50 ring-1 ring-brand-acc/30 shadow-sm'
-                              : 'bg-surface-2/60 text-slate-300 border-border-subtle hover:bg-surface-2 hover:border-white/10'
+                          onClick={() => handleUpdatePlayerSetting('performance_fps', opt.id)}
+                          className={`px-3 py-1.5 rounded-lg text-xs font-medium border transition-all ${
+                            playerSettings.performance_fps === opt.id
+                              ? 'bg-brand-acc text-slate-950 border-brand-acc font-semibold'
+                              : 'bg-surface-2 text-slate-300 border-border-subtle hover:bg-surface-3'
                           }`}
                         >
-                          <div className="flex flex-col gap-0.5 pr-2">
-                            <span className="font-semibold text-slate-100 text-xs">{opt.label}</span>
-                            <span className="text-[11px] text-slate-400 leading-relaxed">{opt.sub}</span>
-                          </div>
-                          <div
-                            className={`w-4 h-4 rounded-full border flex items-center justify-center shrink-0 mt-0.5 transition-colors ${
-                              isSelected ? 'border-brand-acc bg-brand-dim' : 'border-slate-500/60 bg-transparent'
-                            }`}
-                          >
-                            {isSelected && <div className="w-1.5 h-1.5 rounded-full bg-brand-acc" />}
-                          </div>
+                          {opt.label}
                         </button>
-                      );
-                    })}
+                      ))}
+                    </div>
                   </div>
                 </div>
 
-                {/* Reset to Defaults button */}
+                {/* ── Fullscreen Exit Behavior Subsections ── */}
+                <div className="flex flex-col gap-4 pt-4 border-t border-border-subtle/40">
+                  <div className="flex flex-col gap-3">
+                    <div className="flex items-center gap-2 text-slate-200 font-semibold text-xs">
+                      <Music className="w-4 h-4 text-sky-400" />
+                      <span>When leaving fullscreen (audio files):</span>
+                    </div>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                      {[
+                        {
+                          id: 'mini',
+                          label: 'Switch to mini-player (recommended)',
+                          sub: 'Keep audio playing smoothly in the floating mini-player',
+                        },
+                        {
+                          id: 'exit',
+                          label: 'Exit player',
+                          sub: 'Stop audio playback and close player completely',
+                        },
+                      ].map((opt) => {
+                        const isSelected = playerAudioExit === opt.id;
+                        return (
+                          <button
+                            key={opt.id}
+                            type="button"
+                            onClick={() => {
+                              setPlayerAudioExit(opt.id);
+                              localStorage.setItem('md_player_audio_exit', opt.id);
+                              window.dispatchEvent(new Event('md-player-settings-changed'));
+                              onShowToast(opt.id === 'mini' ? 'Audio will switch to mini-player on leave' : 'Audio will exit on leave');
+                            }}
+                            className={`flex items-start justify-between p-3.5 rounded-xl border text-left transition-all ${
+                              isSelected
+                                ? 'bg-surface-3/90 text-white border-brand-acc/50 ring-1 ring-brand-acc/30 shadow-sm'
+                                : 'bg-surface-2/60 text-slate-300 border-border-subtle hover:bg-surface-2 hover:border-white/10'
+                            }`}
+                          >
+                            <div className="flex flex-col gap-0.5 pr-2">
+                              <span className="font-semibold text-slate-100 text-xs">{opt.label}</span>
+                              <span className="text-[11px] text-slate-400 leading-relaxed">{opt.sub}</span>
+                            </div>
+                            <div
+                              className={`w-4 h-4 rounded-full border flex items-center justify-center shrink-0 mt-0.5 transition-colors ${
+                                isSelected ? 'border-brand-acc bg-brand-dim' : 'border-slate-500/60 bg-transparent'
+                              }`}
+                            >
+                              {isSelected && <div className="w-1.5 h-1.5 rounded-full bg-brand-acc" />}
+                            </div>
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+
+                  <div className="flex flex-col gap-3 pt-2">
+                    <div className="flex items-center gap-2 text-slate-200 font-semibold text-xs">
+                      <Film className="w-4 h-4 text-sky-400" />
+                      <span>When leaving fullscreen (video files):</span>
+                    </div>
+                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                      {[
+                        {
+                          id: 'ask',
+                          label: 'Ask every time (default)',
+                          sub: 'Display confirmation prompt to choose mini-player or exit',
+                        },
+                        {
+                          id: 'mini',
+                          label: 'Switch to mini-player',
+                          sub: 'Seamlessly continue video in picture-in-picture mini-player',
+                        },
+                        {
+                          id: 'exit',
+                          label: 'Exit player',
+                          sub: 'Stop video playback and return to the application immediately',
+                        },
+                      ].map((opt) => {
+                        const isSelected = playerVideoExit === opt.id;
+                        return (
+                          <button
+                            key={opt.id}
+                            type="button"
+                            onClick={() => {
+                              setPlayerVideoExit(opt.id);
+                              localStorage.setItem('md_player_video_exit', opt.id);
+                              window.dispatchEvent(new Event('md-player-settings-changed'));
+                              onShowToast(
+                                opt.id === 'mini'
+                                  ? 'Video will switch to mini-player on leave'
+                                  : opt.id === 'exit'
+                                  ? 'Video will exit on leave'
+                                  : 'Video will prompt on leave'
+                              );
+                            }}
+                            className={`flex items-start justify-between p-3.5 rounded-xl border text-left transition-all ${
+                              isSelected
+                                ? 'bg-surface-3/90 text-white border-brand-acc/50 ring-1 ring-brand-acc/30 shadow-sm'
+                                : 'bg-surface-2/60 text-slate-300 border-border-subtle hover:bg-surface-2 hover:border-white/10'
+                            }`}
+                          >
+                            <div className="flex flex-col gap-0.5 pr-2">
+                              <span className="font-semibold text-slate-100 text-xs">{opt.label}</span>
+                              <span className="text-[11px] text-slate-400 leading-relaxed">{opt.sub}</span>
+                            </div>
+                            <div
+                              className={`w-4 h-4 rounded-full border flex items-center justify-center shrink-0 mt-0.5 transition-colors ${
+                                isSelected ? 'border-brand-acc bg-brand-dim' : 'border-slate-500/60 bg-transparent'
+                              }`}
+                            >
+                              {isSelected && <div className="w-1.5 h-1.5 rounded-full bg-brand-acc" />}
+                            </div>
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+                </div>
+
+                {/* ── Reset to Defaults button ── */}
                 <div className="flex items-center justify-between pt-4 border-t border-border-subtle/40">
                   <div className="flex flex-col">
-                    <span className="text-slate-200 font-medium text-xs">Restore Default Behavior</span>
-                    <span className="text-slate-400 text-[11px]">Revert audio to mini-player and video to ask every time</span>
+                    <span className="text-slate-200 font-medium text-xs">Reset All Media Player Settings</span>
+                    <span className="text-slate-400 text-[11px]">
+                      Restore visualizer appearance, dynamic colors, beat pulse, and fullscreen exit behaviors to factory defaults
+                    </span>
                   </div>
                   <button
                     type="button"
                     onClick={() => {
+                      const defaults = {
+                        art_display: 'card',
+                        background_mode: 'blurred',
+                        visualizer_style: 'bars',
+                        use_art_colors: true,
+                        beat_pulse: true,
+                        beat_pulse_intensity: 'subtle',
+                        sensitivity: 1.0,
+                        smoothing: 0.8,
+                        performance_fps: 60,
+                      };
+                      setPlayerSettings(defaults);
+                      api.setMediaPlayerSettings(defaults);
                       setPlayerAudioExit('mini');
                       setPlayerVideoExit('ask');
                       localStorage.setItem('md_player_audio_exit', 'mini');
                       localStorage.setItem('md_player_video_exit', 'ask');
                       window.dispatchEvent(new Event('md-player-settings-changed'));
-                      onShowToast('Player behavior restored to defaults');
+                      onShowToast('Media player settings restored to defaults');
                     }}
                     className="px-3.5 py-1.5 rounded-xl bg-surface-3 hover:bg-surface-4 text-slate-300 hover:text-white font-semibold text-xs border border-border-subtle transition-all flex items-center gap-1.5"
                   >
                     <RotateCcw className="w-3.5 h-3.5" />
-                    <span>Restore Defaults</span>
+                    <span>Reset to Defaults</span>
                   </button>
                 </div>
               </div>

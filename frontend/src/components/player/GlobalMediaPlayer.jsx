@@ -113,20 +113,40 @@ export default function GlobalMediaPlayer({
     background: '#090a0f',
     text: '#ffffff',
   });
-  const [bgMode] = useState(() => {
-    try {
-      return localStorage.getItem('md_player_bg_mode') || 'blurred';
-    } catch {
-      return 'blurred';
-    }
+  const [playerSettings, setPlayerSettings] = useState({
+    art_display: 'card',
+    background_mode: 'blurred',
+    visualizer_style: 'bars',
+    use_art_colors: true,
+    beat_pulse: true,
+    beat_pulse_intensity: 'subtle',
+    sensitivity: 1.0,
+    smoothing: 0.8,
+    performance_fps: 60,
   });
-  const [artDisplay] = useState(() => {
-    try {
-      return localStorage.getItem('md_player_art_display') || 'card';
-    } catch {
-      return 'card';
-    }
-  });
+
+  useEffect(() => {
+    let mounted = true;
+    const fetchSettings = async () => {
+      try {
+        const res = await api.getMediaPlayerSettings();
+        if (mounted && res?.ok && res.settings) {
+          setPlayerSettings((prev) => ({ ...prev, ...res.settings }));
+        }
+      } catch (err) {
+        console.warn('Failed to load player settings in GlobalMediaPlayer:', err);
+      }
+    };
+    fetchSettings();
+    const onSettingsChanged = () => fetchSettings();
+    window.addEventListener('md-player-settings-changed', onSettingsChanged);
+    window.addEventListener('storage', onSettingsChanged);
+    return () => {
+      mounted = false;
+      window.removeEventListener('md-player-settings-changed', onSettingsChanged);
+      window.removeEventListener('storage', onSettingsChanged);
+    };
+  }, []);
 
   const mediaRef = useRef(null);
   const modalContainerRef = useRef(null);
@@ -737,6 +757,15 @@ export default function GlobalMediaPlayer({
   const progressPercent = duration > 0 ? Math.min(100, Math.max(0, (currentTime / duration) * 100)) : 0;
   const bufferedPercent = Math.max(progressPercent, Math.min(100, Math.max(0, buffered)));
 
+  const DEFAULT_APP_PALETTE = {
+    dominant: '#1e293b',
+    accent: '#38bdf8',
+    secondary: '#818cf8',
+    background: '#090a0f',
+    text: '#ffffff',
+  };
+  const effectivePalette = (playerSettings.use_art_colors && trackPalette) ? trackPalette : DEFAULT_APP_PALETTE;
+
   return (
     <>
       {/* Floating Mini Player Widget (Shown when minimized) */}
@@ -777,11 +806,11 @@ export default function GlobalMediaPlayer({
             !controlsVisible && isPlaying && !isAudio ? 'cursor-none' : ''
           }`}
           style={{
-            '--player-dominant': trackPalette.dominant,
-            '--player-accent': trackPalette.accent,
-            '--player-secondary': trackPalette.secondary,
-            '--player-bg': trackPalette.background,
-            '--player-text': trackPalette.text,
+            '--player-dominant': effectivePalette.dominant,
+            '--player-accent': effectivePalette.accent,
+            '--player-secondary': effectivePalette.secondary,
+            '--player-bg': effectivePalette.background,
+            '--player-text': effectivePalette.text,
             transition: 'background-color 550ms cubic-bezier(0.23, 1, 0.32, 1), color 550ms cubic-bezier(0.23, 1, 0.32, 1)',
           }}
         >
@@ -902,9 +931,15 @@ export default function GlobalMediaPlayer({
                   isPlaying={isPlaying}
                   coverArtUrl={coverArtUrl}
                   title={trackDisplayName}
-                  palette={trackPalette}
-                  bgMode={bgMode}
-                  artDisplay={artDisplay}
+                  palette={effectivePalette}
+                  bgMode={playerSettings.background_mode}
+                  artDisplay={playerSettings.art_display}
+                  visualizerStyle={playerSettings.visualizer_style}
+                  beatPulseEnabled={playerSettings.beat_pulse}
+                  beatPulseIntensity={playerSettings.beat_pulse_intensity}
+                  visualizerSensitivity={playerSettings.sensitivity}
+                  visualizerSmoothing={playerSettings.smoothing}
+                  performanceFps={playerSettings.performance_fps}
                 />
               </>
             ) : (

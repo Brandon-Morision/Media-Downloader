@@ -1,5 +1,5 @@
-import React, { useEffect, useRef, useState, useCallback } from 'react';
-import { Music, BarChart2, EyeOff } from 'lucide-react';
+import React, { useEffect, useRef, useState } from 'react';
+import { Music } from 'lucide-react';
 
 // Module-level WeakMap so createMediaElementSource is called strictly once per HTMLMediaElement
 const _mediaElementSources = new WeakMap();
@@ -12,8 +12,9 @@ export default function AudioVisualizer({
   palette,
   bgMode = 'blurred', // 'blurred' | 'fullbleed' | 'gradient' | 'solid'
   artDisplay = 'card', // 'card' | 'fullbleed'
-  visualizerStyle: propStyle = null, // 'bars' | 'waveform' | 'glow' | 'off'
+  visualizerStyle = 'bars', // 'bars' | 'waveform' | 'glow' | 'off'
   beatPulseEnabled = true,
+  beatPulseIntensity = 'subtle', // 'subtle' | 'normal' | 'off'
   visualizerSensitivity = 1.0,
   visualizerSmoothing = 0.8,
   performanceFps = 60, // 30 | 60
@@ -23,16 +24,7 @@ export default function AudioVisualizer({
   const audioContextRef = useRef(null);
   const analyserRef = useRef(null);
 
-  // Style state: prop or localStorage fallback
-  const [styleMode, setStyleMode] = useState(() => {
-    return propStyle || localStorage.getItem('md_visualizer_style_mode') || 'bars';
-  });
-
-  useEffect(() => {
-    if (propStyle) {
-      setStyleMode(propStyle);
-    }
-  }, [propStyle]);
+  const styleMode = visualizerStyle || 'bars';
 
   const [artResolution, setArtResolution] = useState({ width: 0, height: 0 });
 
@@ -53,18 +45,10 @@ export default function AudioVisualizer({
   // when stretched full-bleed on 1080p+ screens; automatically fall back to blurred mode
   // for aesthetic clarity and contrast preservation.
   const isLowRes = artResolution.width > 0 && (artResolution.width < 1280 || artResolution.height < 720);
-  const effectiveBgMode = (bgMode === 'fullbleed' && isLowRes) ? 'blurred' : bgMode;
-  const showCenterCard = artDisplay === 'card' || effectiveBgMode !== 'fullbleed' || isLowRes;
-
-  const handleToggleVisualizer = useCallback(() => {
-    setStyleMode((prev) => {
-      const next = prev === 'off' ? 'bars' : 'off';
-      try {
-        localStorage.setItem('md_visualizer_style_mode', next);
-      } catch {}
-      return next;
-    });
-  }, []);
+  const isFullBleedBg = bgMode === 'fullbleed' || bgMode === 'full_bleed';
+  const isFullBleedArt = artDisplay === 'fullbleed' || artDisplay === 'full_bleed';
+  const effectiveBgMode = (isFullBleedBg && isLowRes) ? 'blurred' : (isFullBleedBg ? 'fullbleed' : bgMode);
+  const showCenterCard = !isFullBleedArt || effectiveBgMode !== 'fullbleed' || isLowRes;
 
   // ── Web Audio Analyser Initialization ──
   useEffect(() => {
@@ -258,17 +242,19 @@ export default function AudioVisualizer({
       const beatThreshold = Math.max(38, rollingBassAvg * 1.34 + 12);
 
       let isBeat = false;
+      const canPulse = beatPulseEnabled && beatPulseIntensity !== 'off';
       if (isMediaActive && bassEnergy > beatThreshold && now - lastBeatTime > 220) {
         lastBeatTime = now;
         isBeat = true;
-        cardScale = 1.025; // Subtle, elegant pulse (scale 1.00 -> 1.025)
+        const targetScale = beatPulseIntensity === 'normal' ? 1.045 : 1.025;
+        cardScale = canPulse ? targetScale : 1.0;
       } else {
         // Fast, smooth spring-like recovery back to 1.00
         cardScale = Math.max(1.0, cardScale - (cardScale - 1.0) * 0.18);
       }
 
       // Apply pulse to centered art card (disabled under reduced motion)
-      if (cardRef.current && beatPulseEnabled) {
+      if (cardRef.current && canPulse) {
         if (prefersReducedMotion) {
           cardRef.current.style.transform = 'scale(1.0)';
         } else {
@@ -405,7 +391,9 @@ export default function AudioVisualizer({
     mediaRef,
     palette,
     beatPulseEnabled,
+    beatPulseIntensity,
     visualizerSensitivity,
+    visualizerSmoothing,
     performanceFps,
   ]);
 
@@ -499,23 +487,6 @@ export default function AudioVisualizer({
           ref={canvasRef}
           className="absolute inset-0 w-full h-full pointer-events-none"
         />
-      </div>
-
-      {/* Visualizer Quick Toggle Toolbar (Top Right) */}
-      <div className="absolute top-4 right-4 z-30 flex items-center gap-1.5 bg-black/40 backdrop-blur-md border border-white/10 rounded-xl p-1 shadow-lg">
-        <button
-          type="button"
-          onClick={handleToggleVisualizer}
-          className={`p-1.5 rounded-lg transition-colors ${
-            styleMode !== 'off'
-              ? 'bg-brand-acc text-slate-950 font-bold'
-              : 'text-slate-400 hover:text-slate-200 hover:bg-white/10'
-          }`}
-          title={styleMode !== 'off' ? 'Turn visualizer off' : 'Turn visualizer on'}
-          aria-label={styleMode !== 'off' ? 'Turn visualizer off' : 'Turn visualizer on'}
-        >
-          {styleMode !== 'off' ? <BarChart2 className="w-4 h-4" /> : <EyeOff className="w-4 h-4" />}
-        </button>
       </div>
 
       {/* ── CENTER VISUAL: SHARP ALBUM CARD WITH BEAT PULSE ── */}

@@ -674,6 +674,18 @@ def _set_config_val(key: str, val):
     cfg[key] = val
     _save_app_config(cfg)
 
+DEFAULT_PLAYER_SETTINGS = {
+    "art_display": "card",            # "card" | "full_bleed"
+    "background_mode": "blurred",      # "blurred" | "full_bleed" | "gradient" | "solid"
+    "visualizer_style": "bars",       # "bars" | "waveform" | "glow" | "off"
+    "use_art_colors": True,
+    "beat_pulse": True,
+    "beat_pulse_intensity": "subtle", # "subtle" | "normal" | "off"
+    "sensitivity": 1.0,               # 0.5 to 2.0
+    "smoothing": 0.8,                 # 0.5 to 0.95
+    "performance_fps": 60,            # 30 | 60
+}
+
 
 class Api:
     """
@@ -808,6 +820,30 @@ class Api:
             return {"ok": True, "recent_cleared_at": ts}
         except Exception as e:
             logger.error(f"Failed to set recent_cleared_at: {e}")
+            return {"ok": False, "error": str(e)}
+
+    # ── media player settings ──
+    def get_media_player_settings(self) -> dict:
+        """Return persisted media player visualizer and appearance settings."""
+        try:
+            stored = _get_config_val("media_player_settings", {})
+            cfg = {**DEFAULT_PLAYER_SETTINGS, **(stored if isinstance(stored, dict) else {})}
+            return {"ok": True, "settings": cfg}
+        except Exception as e:
+            logger.error(f"Failed to get media player settings: {e}")
+            return {"ok": False, "error": str(e), "settings": DEFAULT_PLAYER_SETTINGS}
+
+    def set_media_player_settings(self, settings: dict) -> dict:
+        """Persist media player visualizer and appearance settings to config.json."""
+        try:
+            if not isinstance(settings, dict):
+                return {"ok": False, "error": "Settings must be an object"}
+            stored = _get_config_val("media_player_settings", {})
+            merged = {**DEFAULT_PLAYER_SETTINGS, **(stored if isinstance(stored, dict) else {}), **settings}
+            _set_config_val("media_player_settings", merged)
+            return {"ok": True, "settings": merged}
+        except Exception as e:
+            logger.error(f"Failed to set media player settings: {e}")
             return {"ok": False, "error": str(e)}
 
     # ── version information ──
