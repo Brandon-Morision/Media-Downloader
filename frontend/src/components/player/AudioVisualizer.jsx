@@ -1,5 +1,8 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useRef, useState, useCallback } from 'react';
 import { Music, BarChart2, EyeOff } from 'lucide-react';
+
+// Module-level WeakMap so createMediaElementSource is called strictly once per HTMLMediaElement
+const _mediaElementSources = new WeakMap();
 
 export default function AudioVisualizer({
   mediaRef,
@@ -9,9 +12,28 @@ export default function AudioVisualizer({
   palette,
   bgMode = 'blurred', // 'blurred' | 'fullbleed' | 'gradient' | 'solid'
   artDisplay = 'card', // 'card' | 'fullbleed'
+  visualizerStyle: propStyle = null, // 'bars' | 'waveform' | 'glow' | 'off'
+  beatPulseEnabled = true,
+  visualizerSensitivity = 1.0,
+  visualizerSmoothing = 0.8,
+  performanceFps = 60, // 30 | 60
 }) {
   const canvasRef = useRef(null);
-  const [mode, setMode] = useState(() => localStorage.getItem('md_visualizer_mode') || 'bars');
+  const cardRef = useRef(null);
+  const audioContextRef = useRef(null);
+  const analyserRef = useRef(null);
+
+  // Style state: prop or localStorage fallback
+  const [styleMode, setStyleMode] = useState(() => {
+    return propStyle || localStorage.getItem('md_visualizer_style_mode') || 'bars';
+  });
+
+  useEffect(() => {
+    if (propStyle) {
+      setStyleMode(propStyle);
+    }
+  }, [propStyle]);
+
   const [artResolution, setArtResolution] = useState({ width: 0, height: 0 });
 
   // Probe natural resolution of artwork to prevent pixelated full-bleed scaling
@@ -34,11 +56,60 @@ export default function AudioVisualizer({
   const effectiveBgMode = (bgMode === 'fullbleed' && isLowRes) ? 'blurred' : bgMode;
   const showCenterCard = artDisplay === 'card' || effectiveBgMode !== 'fullbleed' || isLowRes;
 
-  const handleModeChange = (newMode) => {
-    setMode(newMode);
-    localStorage.setItem('md_visualizer_mode', newMode);
-  };
+  const handleToggleVisualizer = useCallback(() => {
+    setStyleMode((prev) => {
+      const next = prev === 'off' ? 'bars' : 'off';
+      try {
+        localStorage.setItem('md_visualizer_style_mode', next);
+      } catch {}
+      return next;
+    });
+  }, []);
 
+  // ── Web Audio Analyser Initialization ──
+  useEffect(() => {
+    const mediaEl = mediaRef?.current;
+    if (!mediaEl) return;
+
+    let ctx = window._novadropAudioCtx;
+    if (!ctx || ctx.state === 'closed') {
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      if (AudioCtx) {
+        ctx = new AudioCtx();
+        window._novadropAudioCtx = ctx;
+      }
+    }
+    audioContextRef.current = ctx;
+
+    if (!ctx) return;
+
+    // Connect source to analyser and destination
+    try {
+      let source = _mediaElementSources.get(mediaEl);
+      if (!source) {
+        source = ctx.createMediaElementSource(mediaEl);
+        _mediaElementSources.set(mediaEl, source);
+      }
+
+      let analyser = analyserRef.current;
+      if (!analyser) {
+        analyser = ctx.createAnalyser();
+        analyser.fftSize = 512; // 256 frequency bins
+        analyserRef.current = analyser;
+        source.connect(analyser);
+        analyser.connect(ctx.destination);
+      }
+      analyser.smoothingTimeConstant = Math.max(0.1, Math.min(0.95, visualizerSmoothing));
+    } catch (e) {
+      console.debug('Web Audio routing note:', e);
+    }
+
+    if (ctx.state === 'suspended' && isPlaying) {
+      ctx.resume().catch(() => {});
+    }
+  }, [mediaRef, isPlaying, visualizerSmoothing]);
+
+  // ── Visualizer Canvas Render Loop ──
   useEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas) return;
@@ -46,152 +117,297 @@ export default function AudioVisualizer({
     if (!ctx) return;
 
     let animId;
-    const bufferLength = 48;
-    const dataArray = new Uint8Array(bufferLength);
-    let phase = 0;
+    let isMounted = true;
+    let lastFrameTime = performance.now();
+    const targetInterval = performanceFps === 30 ? 1000 / 30 : 1000 / 60;
 
-    const render = () => {
+    // Log-spaced frequency bands configuration (48 bands, 30 Hz to 16 kHz)
+    const barCount = 48;
+    const currentBars = new Float32Array(barCount);
+    const peakCaps = new Float32Array(barCount);
+    const peakVelocities = new Float32Array(barCount);
+
+    // Beat detection state
+    let rollingBassAvg = 20.0;
+    let lastBeatTime = 0;
+    let cardScale = 1.0;
+
+    // Particles state for 'glow' mode
+    const particleCount = 36;
+    const particles = Array.from({ length: particleCount }, () => ({
+      x: Math.random(),
+      y: Math.random(),
+      vx: (Math.random() - 0.5) * 0.001,
+      vy: -0.0008 - Math.random() * 0.0015,
+      radius: 1.5 + Math.random() * 2.5,
+      alpha: 0.15 + Math.random() * 0.45,
+    }));
+
+    // Reduced motion preference check
+    const prefersReducedMotion =
+      typeof window !== 'undefined' &&
+      window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches;
+
+    // Visibility change handler to save battery / CPU when minimized
+    let isHidden = typeof document !== 'undefined' ? document.hidden : false;
+    const handleVisibilityChange = () => {
+      isHidden = document.hidden;
+    };
+    document.addEventListener('visibilitychange', handleVisibilityChange);
+
+    const render = (now) => {
+      if (!isMounted) return;
       animId = requestAnimationFrame(render);
 
-      const w = canvas.clientWidth || 600;
-      const h = canvas.clientHeight || 280;
-      if (canvas.width !== w || canvas.height !== h) {
-        canvas.width = w;
-        canvas.height = h;
+      if (isHidden) return;
+
+      // Frame rate throttling for 30 FPS mode
+      if (performanceFps === 30 && now - lastFrameTime < targetInterval - 2) {
+        return;
+      }
+      lastFrameTime = now;
+
+      // Handle DevicePixelRatio for sharp high-DPI rendering
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const w = canvas.clientWidth || 800;
+      const h = canvas.clientHeight || 180;
+      const targetCanvasWidth = Math.floor(w * dpr);
+      const targetCanvasHeight = Math.floor(h * dpr);
+
+      if (canvas.width !== targetCanvasWidth || canvas.height !== targetCanvasHeight) {
+        canvas.width = targetCanvasWidth;
+        canvas.height = targetCanvasHeight;
       }
 
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       ctx.clearRect(0, 0, w, h);
-      if (mode === 'off') return;
+
+      if (styleMode === 'off') {
+        if (cardRef.current && beatPulseEnabled && !prefersReducedMotion) {
+          cardRef.current.style.transform = 'scale(1.0)';
+        }
+        return;
+      }
 
       const mediaEl = mediaRef?.current;
-      const active = mediaEl && !mediaEl.paused && !mediaEl.ended;
+      const isMediaActive = mediaEl && !mediaEl.paused && !mediaEl.ended && mediaEl.readyState >= 2;
+      const analyser = analyserRef.current;
 
-      if (active) {
-        // Dynamic harmonic audio visualizer
-        phase += 0.06;
-        for (let i = 0; i < bufferLength; i++) {
-          const v = Math.sin(phase + i * 0.25) * 0.45 + Math.cos(phase * 1.4 + i * 0.12) * 0.35 + 0.2;
-          dataArray[i] = Math.max(15, Math.min(255, Math.floor(v * 210)));
+      const binCount = analyser ? analyser.frequencyBinCount : 256;
+      const freqData = new Uint8Array(binCount);
+      const timeData = new Uint8Array(binCount * 2);
+
+      if (analyser && isMediaActive) {
+        analyser.getByteFrequencyData(freqData);
+        analyser.getByteTimeDomainData(timeData);
+      }
+
+      // ── LOGARITHMIC FREQUENCY BAND AGGREGATION ──
+      const sampleRate = audioContextRef.current?.sampleRate || 44100;
+      const nyquist = sampleRate / 2;
+      const minFreq = 32;
+      const maxFreq = 16000;
+
+      let bassBandSum = 0;
+      let bassBandCount = 0;
+
+      for (let i = 0; i < barCount; i++) {
+        const fLow = minFreq * Math.pow(maxFreq / minFreq, i / barCount);
+        const fHigh = minFreq * Math.pow(maxFreq / minFreq, (i + 1) / barCount);
+        const binLow = Math.max(0, Math.min(binCount - 1, Math.floor((fLow / nyquist) * binCount)));
+        const binHigh = Math.max(binLow + 1, Math.min(binCount, Math.ceil((fHigh / nyquist) * binCount)));
+
+        let maxVal = 0;
+        let sum = 0;
+        let count = 0;
+        for (let b = binLow; b < binHigh; b++) {
+          const val = freqData[b] || 0;
+          sum += val;
+          if (val > maxVal) maxVal = val;
+          count++;
         }
-      } else {
-        // Decay to zero when paused
-        for (let i = 0; i < bufferLength; i++) {
-          dataArray[i] = Math.max(0, dataArray[i] * 0.88);
+        const avg = count > 0 ? sum / count : 0;
+        const targetVal = (avg * 0.6 + maxVal * 0.4) * visualizerSensitivity;
+
+        if (isMediaActive) {
+          currentBars[i] = currentBars[i] * 0.72 + targetVal * 0.28;
+        } else {
+          // Smooth decay to zero on pause/silence (decays to 0 within 0.8s)
+          currentBars[i] = Math.max(0, currentBars[i] * 0.88);
+        }
+
+        // Peak caps physics
+        if (currentBars[i] >= peakCaps[i]) {
+          peakCaps[i] = currentBars[i];
+          peakVelocities[i] = 0;
+        } else {
+          peakVelocities[i] += 0.45;
+          peakCaps[i] = Math.max(0, peakCaps[i] - peakVelocities[i]);
+        }
+
+        // Bass band for beat detection (bars 2 to 7, ~50 Hz to 160 Hz)
+        if (i >= 2 && i <= 7) {
+          bassBandSum += currentBars[i];
+          bassBandCount++;
         }
       }
 
-      // Theme accent color extraction (with album art palette priority)
-      const computed = getComputedStyle(document.documentElement);
-      const acc = palette?.accent || computed.getPropertyValue('--acc').trim() || '#00e599';
+      // ── BEAT DETECTION & ART CARD PULSE ──
+      const bassEnergy = bassBandCount > 0 ? bassBandSum / bassBandCount : 0;
+      rollingBassAvg = rollingBassAvg * 0.94 + bassEnergy * 0.06;
+      const beatThreshold = Math.max(38, rollingBassAvg * 1.34 + 12);
 
-      // ── MODE: BARS ──────────────────────────────────────────────
-      if (mode === 'bars') {
-        const barCount = 48;
-        const barSpacing = 4;
+      let isBeat = false;
+      if (isMediaActive && bassEnergy > beatThreshold && now - lastBeatTime > 220) {
+        lastBeatTime = now;
+        isBeat = true;
+        cardScale = 1.025; // Subtle, elegant pulse (scale 1.00 -> 1.025)
+      } else {
+        // Fast, smooth spring-like recovery back to 1.00
+        cardScale = Math.max(1.0, cardScale - (cardScale - 1.0) * 0.18);
+      }
+
+      // Apply pulse to centered art card (disabled under reduced motion)
+      if (cardRef.current && beatPulseEnabled) {
+        if (prefersReducedMotion) {
+          cardRef.current.style.transform = 'scale(1.0)';
+        } else {
+          cardRef.current.style.transform = `scale(${cardScale.toFixed(4)})`;
+        }
+      }
+
+      // Palette colors
+      const accent = palette?.accent || '#38bdf8';
+      const secondary = palette?.secondary || '#818cf8';
+
+      // ── STYLE 1: BARS (LOG-SPACED EQUALIZER WITH FALLING CAPS) ──
+      if (styleMode === 'bars') {
+        const barSpacing = Math.max(2, Math.floor(w / 180));
         const totalSpacing = barSpacing * (barCount - 1);
-        const barWidth = Math.max(3, (w - 40 - totalSpacing) / barCount);
+        const barWidth = Math.max(3, (w - totalSpacing - 24) / barCount);
         const startX = (w - (barCount * barWidth + totalSpacing)) / 2;
 
         for (let i = 0; i < barCount; i++) {
-          const dataIdx = Math.floor((i / barCount) * bufferLength * 0.85);
-          const val = dataArray[dataIdx] || 0;
-          const barHeight = Math.max(4, (val / 255) * (h * 0.55));
-          const bx = startX + i * (barWidth + barSpacing);
-          const by = h - barHeight - 12;
+          const val = Math.min(255, currentBars[i]);
+          const cap = Math.min(255, peakCaps[i]);
 
-          const grad = ctx.createLinearGradient(0, by, 0, by + barHeight);
-          grad.addColorStop(0, acc);
-          grad.addColorStop(0.6, 'rgba(0, 229, 153, 0.6)');
-          grad.addColorStop(1, 'rgba(0, 229, 153, 0.1)');
+          const barHeight = Math.max(2, (val / 255) * (h * 0.88));
+          const bx = startX + i * (barWidth + barSpacing);
+          const by = h - barHeight - 4;
+
+          // Gradient fill from accent to secondary
+          const grad = ctx.createLinearGradient(0, by, 0, h);
+          grad.addColorStop(0, accent);
+          grad.addColorStop(0.65, secondary);
+          grad.addColorStop(1, 'rgba(15, 23, 42, 0.2)');
 
           ctx.fillStyle = grad;
           ctx.beginPath();
-          const radius = Math.min(barWidth / 2, 4);
+          const radius = Math.min(barWidth / 2, 3);
           if (ctx.roundRect) {
-            ctx.roundRect(bx, by, barWidth, barHeight, [radius, radius, 1, 1]);
+            ctx.roundRect(bx, by, barWidth, barHeight, [radius, radius, 0, 0]);
           } else {
             ctx.rect(bx, by, barWidth, barHeight);
           }
           ctx.fill();
 
-          // Glowing peak dot
-          if (val > 100) {
+          // Peak cap indicator
+          if (cap > 10) {
+            const capY = Math.max(2, h - (cap / 255) * (h * 0.88) - 4);
             ctx.fillStyle = '#ffffff';
-            ctx.shadowBlur = 8;
-            ctx.shadowColor = acc;
             ctx.beginPath();
-            ctx.arc(bx + barWidth / 2, by + 1.5, radius, 0, Math.PI * 2);
+            if (ctx.roundRect) {
+              ctx.roundRect(bx, capY - 2, barWidth, 2, [1, 1, 1, 1]);
+            } else {
+              ctx.rect(bx, capY - 2, barWidth, 2);
+            }
             ctx.fill();
-            ctx.shadowBlur = 0;
           }
         }
       }
 
-      // ── MODE: WAVE ──────────────────────────────────────────────
-      else if (mode === 'wave') {
+      // ── STYLE 2: WAVEFORM (OSCILLOSCOPE CENTER LINE) ──
+      else if (styleMode === 'waveform') {
         ctx.beginPath();
-        const sliceWidth = w / bufferLength;
+        const sliceWidth = w / (timeData.length - 1);
         let x = 0;
+        const cy = h * 0.55;
 
-        for (let i = 0; i < bufferLength; i++) {
-          const v = dataArray[i] / 255.0;
-          const y = h / 2 + (v - 0.5) * (h * 0.7);
+        for (let i = 0; i < timeData.length; i++) {
+          const v = (timeData[i] || 128) / 128.0;
+          const y = isMediaActive ? cy + (v - 1.0) * (h * 0.42) : cy;
           if (i === 0) ctx.moveTo(x, y);
           else ctx.lineTo(x, y);
           x += sliceWidth;
         }
 
-        ctx.lineWidth = 3;
-        ctx.strokeStyle = acc;
-        ctx.shadowBlur = 18;
-        ctx.shadowColor = acc;
+        ctx.lineWidth = 2.5;
+        ctx.strokeStyle = accent;
+        ctx.shadowBlur = isBeat ? 16 : 8;
+        ctx.shadowColor = accent;
         ctx.stroke();
         ctx.shadowBlur = 0;
 
+        // Soft bottom gradient fill under waveform
         ctx.lineTo(w, h);
         ctx.lineTo(0, h);
         ctx.closePath();
-        const fillGrad = ctx.createLinearGradient(0, h / 2, 0, h);
-        fillGrad.addColorStop(0, 'rgba(0, 229, 153, 0.18)');
-        fillGrad.addColorStop(1, 'rgba(0, 229, 153, 0.0)');
+        const fillGrad = ctx.createLinearGradient(0, cy, 0, h);
+        fillGrad.addColorStop(0, `${accent}25`);
+        fillGrad.addColorStop(1, 'rgba(0,0,0,0)');
         ctx.fillStyle = fillGrad;
         ctx.fill();
       }
 
-      // ── MODE: HALO (RADIAL CIRCLE) ──────────────────────────────
-      else if (mode === 'halo') {
-        const cx = w / 2;
-        const cy = h / 2;
-        const baseRadius = 88;
-        const rayCount = 48;
+      // ── STYLE 3: GLOW / PARTICLES (REWORKED SPARKLE) ──
+      else if (styleMode === 'glow' || styleMode === 'sparkle') {
+        const energyNorm = Math.min(1.0, (bassEnergy / 180.0) * visualizerSensitivity);
 
-        for (let i = 0; i < rayCount; i++) {
-          const angle = (i / rayCount) * Math.PI * 2;
-          const dataIdx = Math.floor((i / rayCount) * bufferLength * 0.75);
-          const val = dataArray[dataIdx] || 0;
-          const rayLength = Math.max(4, (val / 255) * 55);
+        for (let p of particles) {
+          p.x += p.vx;
+          p.y += p.vy * (1.0 + energyNorm * 1.5);
 
-          const x1 = cx + Math.cos(angle) * (baseRadius + 6);
-          const y1 = cy + Math.sin(angle) * (baseRadius + 6);
-          const x2 = cx + Math.cos(angle) * (baseRadius + 6 + rayLength);
-          const y2 = cy + Math.sin(angle) * (baseRadius + 6 + rayLength);
+          if (p.y < 0) {
+            p.y = 1.0;
+            p.x = Math.random();
+          }
+          if (p.x < 0) p.x = 1.0;
+          if (p.x > 1.0) p.x = 0;
 
-          ctx.strokeStyle = acc;
-          ctx.lineWidth = 2.5;
-          ctx.shadowBlur = val > 120 ? 12 : 4;
-          ctx.shadowColor = acc;
+          const px = p.x * w;
+          const py = p.y * h;
+          const pr = p.radius * (1.0 + energyNorm * 0.8);
+          const pa = Math.min(1.0, p.alpha * (0.6 + energyNorm * 0.8));
+
           ctx.beginPath();
-          ctx.moveTo(x1, y1);
-          ctx.lineTo(x2, y2);
-          ctx.stroke();
+          ctx.arc(px, py, pr, 0, Math.PI * 2);
+          ctx.fillStyle = p.radius > 2.5 ? accent : secondary;
+          ctx.globalAlpha = pa;
+          ctx.shadowBlur = isBeat ? 12 : 4;
+          ctx.shadowColor = accent;
+          ctx.fill();
           ctx.shadowBlur = 0;
+          ctx.globalAlpha = 1.0;
         }
       }
     };
 
-    render();
-    return () => cancelAnimationFrame(animId);
-  }, [isPlaying, mode, mediaRef, palette?.accent]);
+    render(performance.now());
+
+    return () => {
+      isMounted = false;
+      cancelAnimationFrame(animId);
+      document.removeEventListener('visibilitychange', handleVisibilityChange);
+    };
+  }, [
+    isPlaying,
+    styleMode,
+    mediaRef,
+    palette,
+    beatPulseEnabled,
+    visualizerSensitivity,
+    performanceFps,
+  ]);
 
   return (
     <div
@@ -275,33 +491,40 @@ export default function AudioVisualizer({
         <div className="absolute inset-0 bg-gradient-to-b from-black/50 via-transparent to-black/70 pointer-events-none" />
       </div>
 
-      {/* Background Canvas Visualizer */}
-      <canvas
-        ref={canvasRef}
-        className="absolute inset-0 w-full h-full z-10 pointer-events-none"
-      />
+      {/* ── DEDICATED VISUALIZER BOTTOM ZONE WITH SCRIM ── */}
+      <div className="absolute bottom-24 left-0 right-0 h-44 z-10 pointer-events-none overflow-hidden">
+        {/* Soft gradient scrim under visualizer */}
+        <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent pointer-events-none" />
+        <canvas
+          ref={canvasRef}
+          className="absolute inset-0 w-full h-full pointer-events-none"
+        />
+      </div>
 
       {/* Visualizer Quick Toggle Toolbar (Top Right) */}
       <div className="absolute top-4 right-4 z-30 flex items-center gap-1.5 bg-black/40 backdrop-blur-md border border-white/10 rounded-xl p-1 shadow-lg">
         <button
           type="button"
-          onClick={() => handleModeChange(mode === 'off' ? 'bars' : 'off')}
+          onClick={handleToggleVisualizer}
           className={`p-1.5 rounded-lg transition-colors ${
-            mode !== 'off'
+            styleMode !== 'off'
               ? 'bg-brand-acc text-slate-950 font-bold'
               : 'text-slate-400 hover:text-slate-200 hover:bg-white/10'
           }`}
-          title={mode !== 'off' ? 'Turn visualizer off' : 'Turn visualizer on'}
-          aria-label={mode !== 'off' ? 'Turn visualizer off' : 'Turn visualizer on'}
+          title={styleMode !== 'off' ? 'Turn visualizer off' : 'Turn visualizer on'}
+          aria-label={styleMode !== 'off' ? 'Turn visualizer off' : 'Turn visualizer on'}
         >
-          {mode !== 'off' ? <BarChart2 className="w-4 h-4" /> : <EyeOff className="w-4 h-4" />}
+          {styleMode !== 'off' ? <BarChart2 className="w-4 h-4" /> : <EyeOff className="w-4 h-4" />}
         </button>
       </div>
 
-      {/* ── CENTER VISUAL: SHARP ALBUM CARD ── */}
+      {/* ── CENTER VISUAL: SHARP ALBUM CARD WITH BEAT PULSE ── */}
       {showCenterCard && (
         <div className="relative z-20 flex flex-col items-center gap-4">
-          <div className="relative group">
+          <div
+            ref={cardRef}
+            className="relative group transition-transform duration-150 ease-out will-change-transform"
+          >
             {/* Ambient Card Shadow Glow */}
             <div
               className={`absolute -inset-3 rounded-3xl transition-all duration-700 blur-2xl ${
