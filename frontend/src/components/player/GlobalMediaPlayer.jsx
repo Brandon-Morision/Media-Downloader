@@ -105,7 +105,14 @@ export default function GlobalMediaPlayer({
   const [mediaUrl, setMediaUrl] = useState('');
   const [playbackError, setPlaybackError] = useState('');
   const [coverArtUrl, setCoverArtUrl] = useState(null);
-  const [isLoading, setIsLoading] = useState(true);
+  const [, setIsLoading] = useState(true);
+  const [trackPalette, setTrackPalette] = useState({
+    dominant: '#1e293b',
+    accent: '#38bdf8',
+    secondary: '#818cf8',
+    background: '#090a0f',
+    text: '#ffffff',
+  });
 
   const mediaRef = useRef(null);
   const modalContainerRef = useRef(null);
@@ -155,6 +162,10 @@ export default function GlobalMediaPlayer({
           const artRes = await api.getCoverArtUrl(currentFile.path);
           if (!cancelled && artRes?.ok && artRes.url) {
             setCoverArtUrl(artRes.url);
+          }
+          const palRes = await api.getAlbumArtPalette(currentFile.path);
+          if (!cancelled && palRes?.ok && palRes.palette) {
+            setTrackPalette(palRes.palette);
           }
         } else {
           const thumbRes = await api.getVideoThumbnailUrl(currentFile.path);
@@ -748,9 +759,17 @@ export default function GlobalMediaPlayer({
       >
         <div
           ref={modalContainerRef}
-          className={`w-full h-full bg-black relative overflow-hidden select-none ${
+          className={`w-full h-full bg-black relative overflow-hidden select-none transition-colors duration-500 ${
             !controlsVisible && isPlaying && !isAudio ? 'cursor-none' : ''
           }`}
+          style={{
+            '--player-dominant': trackPalette.dominant,
+            '--player-accent': trackPalette.accent,
+            '--player-secondary': trackPalette.secondary,
+            '--player-bg': trackPalette.background,
+            '--player-text': trackPalette.text,
+            transition: 'background-color 550ms cubic-bezier(0.23, 1, 0.32, 1), color 550ms cubic-bezier(0.23, 1, 0.32, 1)',
+          }}
         >
           {/* ── WINDOWS 11 MEDIA PLAYER TOP BAR ── */}
           <div
@@ -869,6 +888,7 @@ export default function GlobalMediaPlayer({
                   isPlaying={isPlaying}
                   coverArtUrl={coverArtUrl}
                   title={trackDisplayName}
+                  palette={trackPalette}
                 />
               </>
             ) : (

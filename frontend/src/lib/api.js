@@ -336,6 +336,18 @@ export const api = {
     }
   },
 
+  async getAlbumArtPalette(path, fallbackAccent = '#38bdf8') {
+    if (!isDesktopApp()) {
+      await waitForApi(6000);
+    }
+    if (!isDesktopApp()) return { ok: false };
+    try {
+      return (await window.pywebview.api.get_album_art_palette?.(path, fallbackAccent)) || { ok: false };
+    } catch {
+      return { ok: false };
+    }
+  },
+
   async getVideoThumbnailUrl(path) {
     if (!isDesktopApp()) {
       await waitForApi(6000);

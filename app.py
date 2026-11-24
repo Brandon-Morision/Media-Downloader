@@ -2275,6 +2275,27 @@ class Api:
             logger.error(f"Failed to extract cover art from {path}: {e}")
             return {"ok": False, "error": str(e)}
 
+    # ── album art color palette for modernized full-screen audio player ──
+    def get_album_art_palette(self, path: str, fallback_accent: str = "#38bdf8") -> dict:
+        """Compute an accessible, legible palette (dominant, accent, secondary, background, text)
+        from album art or an audio file using PIL, with caching per file and mtime.
+        Lightness is clamped for contrast (bg <= 25%, accent >= 55%, text contrast >= 4.5:1)."""
+        if not path:
+            from palette_extractor import fallback_palette
+            return {"ok": True, "palette": fallback_palette(fallback_accent)}
+        expanded = resolve_existing_media_path(path)
+        if not expanded or not validate_path(expanded, must_exist=True, must_be_file=True):
+            from palette_extractor import fallback_palette
+            return {"ok": True, "palette": fallback_palette(fallback_accent)}
+        try:
+            from palette_extractor import get_palette_for_media_file
+            palette = get_palette_for_media_file(expanded, fallback_accent)
+            return {"ok": True, "palette": palette}
+        except Exception as e:
+            logger.warning(f"Failed to generate palette for {path}: {e}")
+            from palette_extractor import fallback_palette
+            return {"ok": True, "palette": fallback_palette(fallback_accent)}
+
     # ── video-frame thumbnail for the gallery grid ──
     def get_video_thumbnail_url(self, path: str) -> dict:
         """Extract a representative frame from a video file (via the

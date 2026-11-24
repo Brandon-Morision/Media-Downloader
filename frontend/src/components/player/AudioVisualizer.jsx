@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Music, BarChart2, Activity, Disc, EyeOff, Sparkles, Image } from 'lucide-react';
 
-export default function AudioVisualizer({ mediaRef, isPlaying, coverArtUrl, title, artist }) {
+export default function AudioVisualizer({ mediaRef, isPlaying, coverArtUrl, title, palette }) {
   const canvasRef = useRef(null);
   const [mode, setMode] = useState(() => localStorage.getItem('md_visualizer_mode') || 'bars');
   const [displayStyle, setDisplayStyle] = useState(() => localStorage.getItem('md_visualizer_style') || 'card'); // 'card' | 'vinyl'
@@ -58,9 +58,9 @@ export default function AudioVisualizer({ mediaRef, isPlaying, coverArtUrl, titl
         }
       }
 
-      // Theme accent color extraction
+      // Theme accent color extraction (with album art palette priority)
       const computed = getComputedStyle(document.documentElement);
-      const acc = computed.getPropertyValue('--acc').trim() || '#00e599';
+      const acc = palette?.accent || computed.getPropertyValue('--acc').trim() || '#00e599';
 
       // ── MODE: BARS ──────────────────────────────────────────────
       if (mode === 'bars') {
@@ -169,7 +169,7 @@ export default function AudioVisualizer({ mediaRef, isPlaying, coverArtUrl, titl
 
     render();
     return () => cancelAnimationFrame(animId);
-  }, [isPlaying, mode, mediaRef]);
+  }, [isPlaying, mode, mediaRef, palette?.accent]);
 
   return (
     <div className="relative w-full h-full min-h-[300px] flex items-center justify-center overflow-hidden bg-gradient-to-b from-surface-2/80 via-surface-1 to-surface-2/95 select-none">
