@@ -180,6 +180,7 @@ export default function MiniPlayer({
               disabled={currentIndex <= 0}
               className="p-1 rounded-full text-slate-400 hover:text-white hover:bg-surface-3 disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
               title="Previous track"
+              aria-label="Previous track"
             >
               <SkipBack className="w-3.5 h-3.5" />
             </button>
@@ -189,6 +190,7 @@ export default function MiniPlayer({
             onClick={onTogglePlay}
             className="w-7 h-7 rounded-full bg-brand-acc text-white flex items-center justify-center hover:opacity-90 shadow-glow transition-transform active:scale-95"
             title={isPlaying ? 'Pause' : 'Play'}
+            aria-label={isPlaying ? 'Pause' : 'Play'}
           >
             {isPlaying ? <Pause className="w-3.5 h-3.5" /> : <Play className="w-3.5 h-3.5 ml-0.5" />}
           </button>
@@ -199,6 +201,7 @@ export default function MiniPlayer({
               disabled={currentIndex >= totalFiles - 1}
               className="p-1 rounded-full text-slate-400 hover:text-white hover:bg-surface-3 disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
               title="Next track"
+              aria-label="Next track"
             >
               <SkipForward className="w-3.5 h-3.5" />
             </button>
@@ -232,6 +235,7 @@ export default function MiniPlayer({
             onClick={onExpand}
             className="p-1 rounded-full text-slate-400 hover:text-white hover:bg-surface-3 transition-colors"
             title="Reopen full player"
+            aria-label="Reopen full player"
           >
             <Maximize2 className="w-3.5 h-3.5" />
           </button>
@@ -240,6 +244,7 @@ export default function MiniPlayer({
             onClick={onClose}
             className="p-1 rounded-full text-slate-400 hover:text-rose-400 hover:bg-surface-3 transition-colors"
             title="Close player"
+            aria-label="Close player"
           >
             <X className="w-3.5 h-3.5" />
           </button>
@@ -332,6 +337,7 @@ export default function MiniPlayer({
               disabled={!hasPrev}
               className="p-1 rounded-full text-slate-400 hover:text-white hover:bg-surface-3 disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
               title="Previous video"
+              aria-label="Previous video"
             >
               <SkipBack className="w-3.5 h-3.5" />
             </button>
@@ -341,6 +347,7 @@ export default function MiniPlayer({
             onClick={onTogglePlay}
             className="w-7 h-7 rounded-full bg-brand-acc text-slate-950 flex items-center justify-center hover:opacity-90 shadow-glow transition-transform active:scale-95"
             title={isPlaying ? 'Pause' : 'Play'}
+            aria-label={isPlaying ? 'Pause' : 'Play'}
           >
             {isPlaying
               ? <Pause className="w-3.5 h-3.5 fill-current" />
@@ -354,6 +361,7 @@ export default function MiniPlayer({
               disabled={!hasNext}
               className="p-1 rounded-full text-slate-400 hover:text-white hover:bg-surface-3 disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
               title="Next video"
+              aria-label="Next video"
             >
               <SkipForward className="w-3.5 h-3.5" />
             </button>
@@ -387,6 +395,7 @@ export default function MiniPlayer({
             onClick={onExpand}
             className="p-1 rounded-full text-slate-400 hover:text-white hover:bg-surface-3 transition-colors"
             title="Reopen full player"
+            aria-label="Reopen full player"
           >
             <Maximize2 className="w-3.5 h-3.5" />
           </button>
@@ -395,6 +404,7 @@ export default function MiniPlayer({
             onClick={onClose}
             className="p-1 rounded-full text-slate-400 hover:text-rose-400 hover:bg-surface-3 transition-colors"
             title="Close player"
+            aria-label="Close player"
           >
             <X className="w-3.5 h-3.5" />
           </button>

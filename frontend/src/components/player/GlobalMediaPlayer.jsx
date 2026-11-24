@@ -24,14 +24,21 @@ function Equalizer({ playing }) {
   );
 }
 
-// Format time precisely as Windows 11 Media Player: HH:MM:SS (e.g. 00:00:05, 00:03:52)
-function fmtWin11Time(seconds) {
-  if (!seconds || isNaN(seconds) || seconds < 0) return '00:00:00';
+// Format time: m:ss format, or h:mm:ss when track duration >= 1 hour
+function fmtPlayerTime(seconds, referenceDuration = 0) {
+  if (!seconds || isNaN(seconds) || seconds < 0) {
+    return referenceDuration >= 3600 ? '0:00:00' : '0:00';
+  }
   const totalSecs = Math.floor(seconds);
   const s = totalSecs % 60;
   const m = Math.floor((totalSecs / 60) % 60);
   const h = Math.floor(totalSecs / 3600);
-  return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+  const sStr = String(s).padStart(2, '0');
+  if (referenceDuration >= 3600 || h > 0) {
+    const mStr = String(m).padStart(2, '0');
+    return `${h}:${mStr}:${sStr}`;
+  }
+  return `${m}:${sStr}`;
 }
 
 // Windows 11 Media Player Rewind 10s Icon
@@ -391,7 +398,9 @@ export default function GlobalMediaPlayer({
       return next;
     });
   }, []);
-  const toggleShuffle = () => setIsShuffling((prev) => !prev);
+  const toggleShuffle = useCallback(() => {
+    setIsShuffling((prev) => !prev);
+  }, []);
   const toggleMute = () => setIsMuted((prev) => !prev);
 
   const handleSeek = (e) => {
@@ -689,16 +698,28 @@ export default function GlobalMediaPlayer({
   useEffect(() => {
     if (!active || isMinimized) return;
     const handleKeyDown = (e) => {
-      if (['INPUT', 'TEXTAREA'].includes(e.target?.tagName)) return;
+      if (
+        ['INPUT', 'TEXTAREA', 'SELECT'].includes(e.target?.tagName) ||
+        e.target?.isContentEditable ||
+        e.target?.closest?.('input, textarea, select, [contenteditable="true"]')
+      ) {
+        return;
+      }
       if (e.code === 'Space') {
         e.preventDefault();
         togglePlay();
       } else if (e.code === 'ArrowLeft') {
         e.preventDefault();
-        handleRewind10();
+        if (mediaRef.current) {
+          mediaRef.current.currentTime = Math.max(0, mediaRef.current.currentTime - 5);
+          setCurrentTime(mediaRef.current.currentTime);
+        }
       } else if (e.code === 'ArrowRight') {
         e.preventDefault();
-        handleForward30();
+        if (mediaRef.current) {
+          mediaRef.current.currentTime = Math.min(duration || 0, mediaRef.current.currentTime + 5);
+          setCurrentTime(mediaRef.current.currentTime);
+        }
       } else if (e.code === 'ArrowUp') {
         e.preventDefault();
         setVolume((v) => Math.min(1, parseFloat((v + 0.1).toFixed(2))));
@@ -712,6 +733,9 @@ export default function GlobalMediaPlayer({
       } else if (e.key === 'r' || e.key === 'R') {
         e.preventDefault();
         toggleRepeat();
+      } else if (e.key === 's' || e.key === 'S') {
+        e.preventDefault();
+        toggleShuffle();
       } else if (e.key === 'f' || e.key === 'F') {
         e.preventDefault();
         toggleFullscreen();
@@ -750,7 +774,7 @@ export default function GlobalMediaPlayer({
     };
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [active, isMinimized, isFullscreen, duration, togglePlay, isMuted, handleRewind10, handleForward30, handleNext, handlePrev, isQueueOpen, showSpeedMenu, showExitConfirmDialog, isAudio]);
+  }, [active, isMinimized, isFullscreen, duration, togglePlay, isMuted, handleRewind10, handleForward30, handleNext, handlePrev, isQueueOpen, showSpeedMenu, showExitConfirmDialog, isAudio, toggleRepeat, toggleShuffle]);
 
   if (!active) return null;
 
@@ -829,6 +853,7 @@ export default function GlobalMediaPlayer({
                 onClick={handleBackOrEscape}
                 className="w-9 h-9 rounded-full flex items-center justify-center text-slate-200 hover:text-white hover:bg-white/10 active:scale-95 transition-all"
                 title="Back (Esc)"
+                aria-label="Back"
               >
                 <ArrowLeft className="w-5 h-5" />
               </button>
@@ -856,6 +881,7 @@ export default function GlobalMediaPlayer({
                 onClick={handleMinimizeToMini}
                 className="p-2 rounded-lg text-slate-400 hover:text-white hover:bg-white/10 transition-colors"
                 title="Mini player (Picture-in-Picture)"
+                aria-label="Switch to mini player"
               >
                 <MiniPlayerIcon className="w-4 h-4" />
               </button>
@@ -864,6 +890,7 @@ export default function GlobalMediaPlayer({
                 onClick={handleFullClose}
                 className="p-2 rounded-lg text-slate-400 hover:text-rose-400 hover:bg-white/10 transition-colors"
                 title="Close player"
+                aria-label="Close player"
               >
                 <X className="w-4.5 h-4.5" />
               </button>
@@ -994,8 +1021,11 @@ export default function GlobalMediaPlayer({
                     <span className="text-xs text-slate-400">({safeFiles.length})</span>
                   </div>
                   <button
+                    type="button"
                     onClick={() => setIsQueueOpen(false)}
                     className="p-1 rounded-lg text-slate-400 hover:text-white hover:bg-white/10"
+                    title="Close queue"
+                    aria-label="Close queue"
                   >
                     <X className="w-4 h-4" />
                   </button>
@@ -1062,9 +1092,9 @@ export default function GlobalMediaPlayer({
           >
             {/* ROW 1: FULL-WIDTH PRECISE SEEKBAR */}
             <div className="px-5 sm:px-8 pt-3 pb-1 flex items-center gap-3.5 w-full">
-              {/* Left Timestamp: 00:00:05 */}
-              <span className="font-mono text-[11px] sm:text-xs text-slate-300 font-medium select-none min-w-[56px] text-left">
-                {fmtWin11Time(currentTime)}
+              {/* Left Timestamp: m:ss or h:mm:ss */}
+              <span className="font-mono tabular-nums text-[11px] sm:text-xs text-slate-300 font-medium select-none min-w-[42px] text-left">
+                {fmtPlayerTime(currentTime, duration)}
               </span>
 
               {/* Windows 11 Styled Scrub Track */}
@@ -1076,6 +1106,7 @@ export default function GlobalMediaPlayer({
                   step={0.1}
                   value={currentTime}
                   onChange={handleSeek}
+                  aria-label="Seek time"
                   className="w-full h-1 group-hover:h-1.5 rounded-full appearance-none cursor-pointer bg-white/20 transition-all focus:outline-none"
                   style={{
                     background: `linear-gradient(to right, var(--acc, #38bdf8) 0%, var(--acc, #38bdf8) ${progressPercent}%, rgba(255,255,255,0.28) ${progressPercent}%, rgba(255,255,255,0.28) ${bufferedPercent}%, rgba(255,255,255,0.12) ${bufferedPercent}%)`,
@@ -1084,9 +1115,9 @@ export default function GlobalMediaPlayer({
                 />
               </div>
 
-              {/* Right Timestamp: 00:03:52 */}
-              <span className="font-mono text-[11px] sm:text-xs text-slate-300 font-medium select-none min-w-[56px] text-right">
-                {fmtWin11Time(duration)}
+              {/* Right Timestamp: m:ss or h:mm:ss */}
+              <span className="font-mono tabular-nums text-[11px] sm:text-xs text-slate-300 font-medium select-none min-w-[42px] text-right">
+                {fmtPlayerTime(duration, duration)}
               </span>
             </div>
 
@@ -1114,6 +1145,8 @@ export default function GlobalMediaPlayer({
                       : 'text-slate-400 hover:text-white hover:bg-white/10'
                   }`}
                   title={isShuffling ? 'Shuffle On' : 'Shuffle Off'}
+                  aria-label={isShuffling ? 'Turn shuffle off' : 'Turn shuffle on'}
+                  aria-pressed={isShuffling}
                 >
                   <Shuffle className="w-4 h-4" />
                 </button>
@@ -1124,6 +1157,7 @@ export default function GlobalMediaPlayer({
                   onClick={handlePrev}
                   className="w-9 h-9 rounded-full flex items-center justify-center text-slate-300 hover:text-white hover:bg-white/10 active:scale-95 transition-all"
                   title="Previous track"
+                  aria-label="Previous track"
                 >
                   <SkipBack className="w-4.5 h-4.5 fill-current" />
                 </button>
@@ -1134,6 +1168,7 @@ export default function GlobalMediaPlayer({
                   onClick={handleRewind10}
                   className="w-9 h-9 rounded-full flex items-center justify-center text-slate-300 hover:text-white hover:bg-white/10 active:scale-95 transition-all"
                   title="Rewind 10 seconds (Left Arrow)"
+                  aria-label="Rewind 10 seconds"
                 >
                   <Rewind10Icon className="w-4.5 h-4.5" />
                 </button>
@@ -1144,6 +1179,7 @@ export default function GlobalMediaPlayer({
                   onClick={togglePlay}
                   className="w-12 h-12 sm:w-13 sm:h-13 rounded-full bg-[#1c1c22] hover:bg-[#25252c] border-[2.5px] border-brand-acc flex items-center justify-center shadow-[0_0_16px_var(--acc-glow,rgba(56,189,248,0.3))] hover:scale-105 active:scale-95 transition-all cursor-pointer mx-1 shrink-0"
                   title={isPlaying ? 'Pause (Space)' : 'Play (Space)'}
+                  aria-label={isPlaying ? 'Pause' : 'Play'}
                 >
                   {isPlaying ? (
                     <Pause className="w-5 h-5 fill-white text-white" />
@@ -1158,6 +1194,7 @@ export default function GlobalMediaPlayer({
                   onClick={handleForward30}
                   className="w-9 h-9 rounded-full flex items-center justify-center text-slate-300 hover:text-white hover:bg-white/10 active:scale-95 transition-all"
                   title="Forward 30 seconds (Right Arrow)"
+                  aria-label="Forward 30 seconds"
                 >
                   <Forward30Icon className="w-4.5 h-4.5" />
                 </button>
@@ -1168,6 +1205,7 @@ export default function GlobalMediaPlayer({
                   onClick={handleNext}
                   className="w-9 h-9 rounded-full flex items-center justify-center text-slate-300 hover:text-white hover:bg-white/10 active:scale-95 transition-all"
                   title="Next track"
+                  aria-label="Next track"
                 >
                   <SkipForward className="w-4.5 h-4.5 fill-current" />
                 </button>
@@ -1207,6 +1245,7 @@ export default function GlobalMediaPlayer({
                   onClick={handleMinimizeToMini}
                   className="w-9 h-9 rounded-full flex items-center justify-center text-slate-400 hover:text-white hover:bg-white/10 active:scale-95 transition-all"
                   title="Mini Player (Picture in Picture)"
+                  aria-label="Switch to mini player"
                 >
                   <MiniPlayerIcon className="w-4 h-4" />
                 </button>
@@ -1218,6 +1257,7 @@ export default function GlobalMediaPlayer({
                     onClick={toggleMute}
                     className="w-9 h-9 rounded-full flex items-center justify-center text-slate-400 hover:text-white hover:bg-white/10 transition-all"
                     title={isMuted ? 'Unmute (M)' : 'Mute (M)'}
+                    aria-label={isMuted ? 'Unmute' : 'Mute'}
                   >
                     {isMuted || volume === 0 ? (
                       <VolumeX className="w-4.5 h-4.5 text-rose-400" />
@@ -1233,6 +1273,7 @@ export default function GlobalMediaPlayer({
                       step={0.01}
                       value={isMuted ? 0 : volume}
                       onChange={handleVolumeChange}
+                      aria-label="Volume"
                       className="w-18 h-1 rounded-full cursor-pointer bg-white/20"
                       style={{ accentColor: 'var(--acc, #38bdf8)' }}
                       title={`Volume: ${Math.round((isMuted ? 0 : volume) * 100)}%`}
@@ -1246,6 +1287,7 @@ export default function GlobalMediaPlayer({
                   onClick={toggleFullscreen}
                   className="w-9 h-9 rounded-full flex items-center justify-center text-slate-400 hover:text-white hover:bg-white/10 active:scale-95 transition-all"
                   title={isFullscreen ? 'Exit Fullscreen (F)' : 'Fullscreen (F)'}
+                  aria-label={isFullscreen ? 'Exit fullscreen' : 'Enter fullscreen'}
                 >
                   {isFullscreen ? (
                     <Minimize2 className="w-4.5 h-4.5 text-brand-acc" />
@@ -1265,6 +1307,8 @@ export default function GlobalMediaPlayer({
                         : 'text-slate-400 hover:text-white hover:bg-white/10'
                     }`}
                     title="Toggle Queue Drawer"
+                    aria-label="Toggle queue drawer"
+                    aria-expanded={isQueueOpen}
                   >
                     <ListMusic className="w-4.5 h-4.5" />
                   </button>
@@ -1281,6 +1325,8 @@ export default function GlobalMediaPlayer({
                         : 'text-slate-400 hover:text-white hover:bg-white/10'
                     }`}
                     title="Playback Speed"
+                    aria-label="Playback speed"
+                    aria-haspopup="true"
                   >
                     <span>{playbackRate}×</span>
                   </button>

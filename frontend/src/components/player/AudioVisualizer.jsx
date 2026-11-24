@@ -409,13 +409,12 @@ export default function AudioVisualizer({
         {effectiveBgMode === 'blurred' && (
           <>
             {coverArtUrl ? (
-              <div className="absolute -inset-10 overflow-hidden">
+              <div key={coverArtUrl} className="absolute -inset-10 overflow-hidden animate-art-crossfade">
                 <img
-                  key={coverArtUrl}
                   src={coverArtUrl}
                   alt=""
                   aria-hidden="true"
-                  className="w-full h-full object-cover filter blur-[56px] scale-110 opacity-65 transition-opacity duration-500"
+                  className="w-full h-full object-cover filter blur-[56px] scale-110 opacity-65"
                 />
               </div>
             ) : (
@@ -435,13 +434,12 @@ export default function AudioVisualizer({
         {effectiveBgMode === 'fullbleed' && (
           <>
             {coverArtUrl ? (
-              <div className="absolute inset-0 overflow-hidden">
+              <div key={coverArtUrl} className="absolute inset-0 overflow-hidden animate-art-crossfade">
                 <img
-                  key={coverArtUrl}
                   src={coverArtUrl}
                   alt=""
                   aria-hidden="true"
-                  className="w-full h-full object-cover transition-opacity duration-500"
+                  className="w-full h-full object-cover"
                 />
               </div>
             ) : (
@@ -508,23 +506,24 @@ export default function AudioVisualizer({
 
             {/* Sharp Centered Album Card */}
             <div className="relative w-56 h-56 sm:w-64 sm:h-64 rounded-2xl overflow-hidden shadow-2xl border border-white/15 bg-surface-3 flex items-center justify-center ring-1 ring-white/10">
-              {coverArtUrl ? (
-                <img
-                  key={coverArtUrl}
-                  src={coverArtUrl}
-                  alt={title || 'Cover Art'}
-                  className="w-full h-full object-cover transition-opacity duration-300"
-                />
-              ) : (
-                <div
-                  className="w-full h-full flex items-center justify-center text-white"
-                  style={{
-                    background: 'linear-gradient(135deg, var(--player-dominant, #1e293b), var(--player-secondary, #4338ca))',
-                  }}
-                >
-                  <Music className="w-16 h-16 opacity-85" />
-                </div>
-              )}
+              <div key={coverArtUrl || title} className="w-full h-full animate-art-crossfade">
+                {coverArtUrl ? (
+                  <img
+                    src={coverArtUrl}
+                    alt={title || 'Cover Art'}
+                    className="w-full h-full object-cover"
+                  />
+                ) : (
+                  <div
+                    className="w-full h-full flex items-center justify-center text-white"
+                    style={{
+                      background: 'linear-gradient(135deg, var(--player-dominant, #1e293b), var(--player-secondary, #4338ca))',
+                    }}
+                  >
+                    <Music className="w-16 h-16 opacity-85" />
+                  </div>
+                )}
+              </div>
             </div>
           </div>
         </div>
