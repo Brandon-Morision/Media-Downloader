@@ -1182,6 +1182,9 @@ export default function SettingsView({
                         );
                       })}
                     </div>
+                    <p className="text-[11px] text-slate-400 leading-normal">
+                      Full-bleed needs high-resolution art; lower-resolution art uses the blurred background instead.
+                    </p>
                   </div>
 
                   <div className="flex flex-col gap-3">
