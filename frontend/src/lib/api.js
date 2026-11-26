@@ -402,7 +402,7 @@ export const api = {
         "yt-dlp": "2026.08.20 (mock)",
         "gallery-dl": "1.32.16 (mock)",
         ffmpeg: "9.0.2 (mock)",
-        app: "0.5.0",
+        app: "0.5.5",
       };
     }
     try {
@@ -413,14 +413,14 @@ export const api = {
           "yt-dlp": res?.['yt-dlp']?.version || res?.['yt-dlp'] || 'Not detected',
           "gallery-dl": res?.['gallery-dl']?.version || res?.['gallery-dl'] || 'Not detected',
           ffmpeg: res?.ffmpeg?.version || res?.ffmpeg || 'Not detected',
-          app: res?.app?.version || res?.app || '0.5.0',
+          app: res?.app?.version || res?.app || '0.5.5',
           raw: res,
         };
       }
     } catch (err) {
       console.warn('Error fetching installed versions:', err);
     }
-    return { "yt-dlp": "Not detected", "gallery-dl": "Not detected", ffmpeg: "Not detected", app: "0.5.0" };
+    return { "yt-dlp": "Not detected", "gallery-dl": "Not detected", ffmpeg: "Not detected", app: "0.5.5" };
   },
 
   async getYtdlpVersion() {
@@ -445,7 +445,7 @@ export const api = {
 
   async getAppInfo() {
     if (!isDesktopApp()) {
-      return { name: 'NovaDrop', version: '0.5.2' };
+      return { name: 'NovaDrop', version: '0.5.5' };
     }
     try {
       if (window.pywebview?.api?.get_app_info) {

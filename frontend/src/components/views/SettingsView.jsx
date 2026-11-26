@@ -104,7 +104,7 @@ export default function SettingsView({
     'yt-dlp': '',
     'gallery-dl': '',
     ffmpeg: '',
-    app: '0.5.0',
+    app: '0.5.5',
   });
   const [toolMeta, setToolMeta] = useState({});
   const [isLoadingVersions, setIsLoadingVersions] = useState(true);
@@ -432,7 +432,7 @@ export default function SettingsView({
         'yt-dlp': v['yt-dlp'] && v['yt-dlp'] !== 'Not detected' ? v['yt-dlp'] : 'Not detected',
         'gallery-dl': v['gallery-dl'] && v['gallery-dl'] !== 'Not detected' ? v['gallery-dl'] : 'Not detected',
         ffmpeg: v['ffmpeg'] && v['ffmpeg'] !== 'Not detected' ? v['ffmpeg'] : 'Not detected',
-        app: v['app'] || '0.5.0',
+        app: v['app'] || '0.5.5',
       });
       if (v.raw) {
         setToolMeta(v.raw);
@@ -640,7 +640,7 @@ export default function SettingsView({
               Nova<span className="text-sky-400">Drop</span>
             </h2>
             <p className="text-xs text-slate-400 font-medium mt-0.5">
-              Version {versions.app || '0.5.0'} · High Performance Media Extraction Suite
+              Version {versions.app || '0.5.5'} · High Performance Media Extraction Suite
             </p>
           </div>
         </div>
@@ -1666,7 +1666,7 @@ export default function SettingsView({
                             <div className="flex items-center gap-2">
                               <span className="font-bold text-slate-100 text-xs">NovaDrop Desktop App</span>
                               <span className="px-2 py-0.5 rounded-full text-[10px] font-mono font-semibold bg-surface-3 text-slate-300 border border-border-subtle">
-                                v{versions.app || '0.5.0'}
+                                v{versions.app || '0.5.5'}
                               </span>
                             </div>
                             <span className="text-[10px] text-slate-400">Core Windows 11 Runtime</span>

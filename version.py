@@ -18,7 +18,7 @@ Usage:
     print(f"Media Downloader {get_version_string()}")
 """
 
-__version__ = "0.5.2"
+__version__ = "0.5.5"
 __app_name__ = "NovaDrop"
 __author__ = "Brandon"
 __copyright__ = "2024"

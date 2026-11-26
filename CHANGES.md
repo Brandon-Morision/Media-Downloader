@@ -5,7 +5,23 @@ This document summarizes the high priority improvements implemented to enhance t
 
 ## Completed Improvements
 
-### 0. ✅ Full-Screen Player Transitions, Minimized Hit-Test Fix & Behavior Settings (v0.5.2)
+### 0. ✅ Full-Screen Audio Player Redesign, Multi-Engine Router, Night-Owl Scheduler & Motion Polish (v0.5.5)
+**Status:** Completed
+
+**Changes:**
+- **Modern Full-Screen Media Player**: Overhauled audio player with album art-driven atmosphere featuring 4 backdrop treatments (Blurred Art, Full-Bleed with low-res safety, Palette Gradient, Solid Color) and dynamic per-track palette extraction with WCAG AA contrast clamping.
+- **Real Audio-Reactive Visualizers**: Integrated live Web Audio API `AnalyserNode` with 4 visualization styles (Log-Spaced Bars across 32 bands, Waveform oscilloscope, Ambient Glow, and Off) and 40–120 Hz transient beat detection.
+- **Playback & Queue Ergonomics**: Implemented tri-state repeat mode (off, playlist loop, single track repeat), queue shuffle, tabular monospace playback timers, and 400ms album art crossfade.
+- **Settings Media Player Section**: Dedicated preferences in Settings for player visualizer styles, background mode, beat pulse, and visualizer sensitivity with backend persistence.
+- **Full-Window Gallery Viewer**: Photos open filling the window on 1280x860 and 1920x1080 screens by default, close control moved to top-right, instant 'F' windowed toggle, and isolated shortcuts.
+- **Dual-Engine Architecture & Fallback**: Domain-aware routing between `yt-dlp` and `gallery-dl` with automatic single-retry fallback for unsupported URLs across downloads and link previews.
+- **Night-Owl Scheduler & Batch Paste Modal**: Header entry point for off-peak downloads and full React batch paste modal with validation and CSV/file import.
+- **Windows 11 Motion Polish & A11y**: 0.97 active press feedback, trigger-anchored popovers, 200ms ease-out transitions, universal `prefers-reduced-motion` compliance, and >= 24px hit targets.
+- **Packaging & Registry Alignment**: Inno Setup registry keys aligned to `HKA` with dialog elevation overrides; updated PyInstaller flat-layout desktop spec.
+
+---
+
+### 0.0. ✅ Full-Screen Player Transitions, Minimized Hit-Test Fix & Behavior Settings (v0.5.2)
 **Status:** Completed
 
 **Changes:**
