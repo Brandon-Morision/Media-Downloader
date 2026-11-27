@@ -2,56 +2,121 @@
 @tailwind components;
 @tailwind utilities;
 
+/* ── Local Fonts: Geist (UI) + Geist Mono (numbers, paths, URLs) ── */
+@font-face {
+  font-family: 'Geist';
+  src: url('./assets/fonts/Geist-Variable.woff2') format('woff2');
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Geist Mono';
+  src: url('./assets/fonts/GeistMono-Variable.woff2') format('woff2');
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
+
+/* ── Design Tokens ── */
 :root {
-  /* Default: Ocean Blue theme */
+  /* Surfaces */
+  --bg: #151412;
+  --bg-sidebar: #121110;
+  --bg-titlebar: #111010;
+  --surface: #1C1B19;
+  --surface-hover: #1F1E1B;
+  --raised: #2A2926;
+
+  /* Borders */
+  --border: rgba(236, 233, 228, 0.08);
+  --border-strong: rgba(236, 233, 228, 0.12);
+
+  /* Text */
+  --text: #ECE9E4;
+  --text-2: #B5B0A6;
+  --text-3: #8E897F;
+
+  /* Accent (NovaDrop lime default — overridden per [data-theme] block) */
+  --accent: #D4F56A;
+  --on-accent: #151412;
+
+  /* Semantic */
+  --danger: #F08A7E;
+
+  /* Legacy aliases kept for components that still reference --acc vars */
+  --acc: var(--accent);
+  --acc-dim: rgba(212, 245, 106, 0.12);
+  --acc-glow: rgba(212, 245, 106, 0.30);
+  --acc-border: rgba(212, 245, 106, 0.35);
+  --acc-gradient: none;
+
+  /* Motion */
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+
+  /* Radii */
+  --radius-control: 6px;
+  --radius-container: 12px;
+  --radius-kbd: 4px;
+}
+
+/* ── Per-theme accent overrides ── */
+/* Each block overrides --accent and the legacy --acc-* aliases so both
+   new components (--accent) and old components (--acc) pick up the theme. */
+
+[data-theme="ocean"] {
+  --accent: #38bdf8;
+  --on-accent: #0c1a24;
   --acc: #38bdf8;
   --acc-dim: rgba(56, 189, 248, 0.12);
-  --acc-glow: rgba(56, 189, 248, 0.35);
-  --acc-border: rgba(56, 189, 248, 0.40);
-  --acc-gradient: linear-gradient(135deg, #38bdf8 0%, #60a5fa 100%);
+  --acc-glow: rgba(56, 189, 248, 0.30);
+  --acc-border: rgba(56, 189, 248, 0.35);
+  --acc-gradient: none;
 }
 
 [data-theme="emerald"] {
+  --accent: #00e599;
+  --on-accent: #002b1f;
   --acc: #00e599;
   --acc-dim: rgba(0, 229, 153, 0.12);
-  --acc-glow: rgba(0, 229, 153, 0.35);
-  --acc-border: rgba(0, 229, 153, 0.40);
-  --acc-gradient: linear-gradient(135deg, #00e599 0%, #10b981 100%);
-}
-
-[data-theme="ocean"] {
-  --acc: #38bdf8;
-  --acc-dim: rgba(56, 189, 248, 0.12);
-  --acc-glow: rgba(56, 189, 248, 0.35);
-  --acc-border: rgba(56, 189, 248, 0.40);
-  --acc-gradient: linear-gradient(135deg, #38bdf8 0%, #60a5fa 100%);
+  --acc-glow: rgba(0, 229, 153, 0.30);
+  --acc-border: rgba(0, 229, 153, 0.35);
+  --acc-gradient: none;
 }
 
 [data-theme="amber"] {
+  --accent: #f59e0b;
+  --on-accent: #1a1000;
   --acc: #f59e0b;
   --acc-dim: rgba(245, 158, 11, 0.12);
-  --acc-glow: rgba(245, 158, 11, 0.35);
-  --acc-border: rgba(245, 158, 11, 0.40);
-  --acc-gradient: linear-gradient(135deg, #f59e0b 0%, #fbbf24 100%);
+  --acc-glow: rgba(245, 158, 11, 0.30);
+  --acc-border: rgba(245, 158, 11, 0.35);
+  --acc-gradient: none;
 }
 
 [data-theme="rose"] {
+  --accent: #f43f5e;
+  --on-accent: #1a0007;
   --acc: #f43f5e;
   --acc-dim: rgba(244, 63, 94, 0.12);
-  --acc-glow: rgba(244, 63, 94, 0.35);
-  --acc-border: rgba(244, 63, 94, 0.40);
-  --acc-gradient: linear-gradient(135deg, #f43f5e 0%, #fb7185 100%);
+  --acc-glow: rgba(244, 63, 94, 0.30);
+  --acc-border: rgba(244, 63, 94, 0.35);
+  --acc-gradient: none;
 }
 
 [data-theme="violet"] {
+  --accent: #7c6dfa;
+  --on-accent: #0d0a1a;
   --acc: #7c6dfa;
   --acc-dim: rgba(124, 109, 250, 0.12);
-  --acc-glow: rgba(124, 109, 250, 0.35);
-  --acc-border: rgba(124, 109, 250, 0.40);
-  --acc-gradient: linear-gradient(135deg, #7c6dfa 0%, #a78bfa 100%);
+  --acc-glow: rgba(124, 109, 250, 0.30);
+  --acc-border: rgba(124, 109, 250, 0.35);
+  --acc-gradient: none;
 }
 
-/* Custom Scrollbars */
+/* ── Custom Scrollbars ── */
 ::-webkit-scrollbar {
   width: 6px;
   height: 6px;
@@ -60,38 +125,55 @@
   background: transparent;
 }
 ::-webkit-scrollbar-thumb {
-  background: rgba(255, 255, 255, 0.15);
-  border-radius: 9999px;
+  background: rgba(236, 233, 228, 0.15);
+  border-radius: 3px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: rgba(255, 255, 255, 0.28);
+  background: rgba(236, 233, 228, 0.28);
 }
 ::-webkit-scrollbar-corner {
   background: transparent;
 }
 
-/* Glassmorphic Layer Utility */
+/* ── Focus ring (token-based, hairline outline, no box-shadow glow) ── */
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* ── Text selection ── */
+::selection {
+  background: var(--acc-dim);
+  color: var(--text);
+}
+
+/* ── Surface utilities ── */
+/* glass-panel no longer uses backdrop-filter (spec: no backdrop-blur outside player) */
 .glass-panel {
-  background: rgba(17, 19, 28, 0.75);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
-  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: var(--surface);
+  border: 1px solid var(--border);
 }
 
 .glass-panel-elevated {
-  background: rgba(24, 27, 38, 0.85);
-  backdrop-filter: blur(20px);
-  -webkit-backdrop-filter: blur(20px);
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  box-shadow: 0 12px 40px -8px rgba(0, 0, 0, 0.5);
+  background: var(--raised);
+  border: 1px solid var(--border-strong);
+  box-shadow: 0 12px 32px -8px rgba(0, 0, 0, 0.45);
 }
 
+/* Legacy glow-focus — border-color only, no box-shadow glow (spec) */
 .glow-focus:focus-within {
-  border-color: var(--acc);
-  box-shadow: 0 0 0 1px var(--acc), 0 0 16px -2px var(--acc-glow);
+  border-color: var(--accent);
+  outline: none;
 }
 
-/* Vinyl Spin & Music Animations */
+/* ── Mono tabular utility ── */
+.font-mono-tabular {
+  font-family: 'Geist Mono', monospace;
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: 'tnum';
+}
+
+/* ── Vinyl Spin & Music Animations (music player — keep intact) ── */
 @keyframes vinyl-spin {
   from { transform: rotate(0deg); }
   to { transform: rotate(360deg); }
@@ -115,7 +197,7 @@
   box-shadow: 0 12px 40px -4px rgba(0, 0, 0, 0.75), 0 0 0 1px rgba(255, 255, 255, 0.1), inset 0 0 0 2px rgba(255, 255, 255, 0.05);
 }
 
-/* Mini Equalizer Dancing Bars */
+/* ── Mini Equalizer Dancing Bars (music player) ── */
 @keyframes eq-bounce-1 {
   0%, 100% { transform: scaleY(0.25); }
   50% { transform: scaleY(1); }
@@ -138,8 +220,7 @@
 .eq-bar-2 { animation: eq-bounce-2 0.65s ease-in-out infinite 0.15s; }
 .eq-bar-3 { animation: eq-bounce-3 0.85s ease-in-out infinite 0.3s; }
 
-/* ── View Transition: Windows 11 Media Player-style fluid dissolve ── */
-/* Mimics WinUI3 EntranceThemeTransition: simultaneous fade + micro-scale */
+/* ── View Transition: fade + micro-scale ── */
 @keyframes view-enter {
   from {
     opacity: 0;
@@ -156,7 +237,7 @@
   will-change: opacity, transform;
 }
 
-/* ── Fade-in utility (shared across inline panels) ── */
+/* ── Fade-in utility ── */
 @keyframes fade-in {
   from { opacity: 0; transform: translateY(6px); }
   to   { opacity: 1; transform: translateY(0); }
@@ -166,7 +247,7 @@
   animation: fade-in 0.2s ease-out both;
 }
 
-/* ── Album Art Card Crossfade (Part 6 Polish) ── */
+/* ── Album Art Card Crossfade ── */
 @keyframes art-card-crossfade {
   from {
     opacity: 0;
@@ -183,15 +264,7 @@
   will-change: opacity, transform;
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .animate-art-crossfade {
-    animation: fade-in 350ms ease-out both;
-    transform: none !important;
-  }
-}
-
 /* ── Tab / Category Content Transition ── */
-/* Lighter version: only opacity + tiny translate, no blur — keeps it snappy */
 @keyframes tab-enter {
   from {
     opacity: 0;
@@ -208,22 +281,13 @@
   will-change: opacity, transform;
 }
 
-/* ── Windows 11 Fluent Animated Icons (Native Media Player Style) ── */
+/* ── Fluent icon animations (nav rail) ── */
 
-/* Settings Gear: WinUI3 360° fluid spin with spring & settle */
 @keyframes fluent-gear-spin {
-  0% {
-    transform: rotate(0deg) scale(0.92);
-  }
-  60% {
-    transform: rotate(385deg) scale(1.1);
-  }
-  82% {
-    transform: rotate(355deg) scale(0.98);
-  }
-  100% {
-    transform: rotate(360deg) scale(1);
-  }
+  0%   { transform: rotate(0deg) scale(0.92); }
+  60%  { transform: rotate(385deg) scale(1.1); }
+  82%  { transform: rotate(355deg) scale(0.98); }
+  100% { transform: rotate(360deg) scale(1); }
 }
 
 .animate-fluent-gear {
@@ -231,23 +295,12 @@
   will-change: transform;
 }
 
-/* Downloads: Directional drop & spring return */
 @keyframes fluent-download-bounce {
-  0% {
-    transform: translateY(0) scale(1);
-  }
-  30% {
-    transform: translateY(3.5px) scale(0.95);
-  }
-  65% {
-    transform: translateY(-2px) scale(1.08);
-  }
-  85% {
-    transform: translateY(0.5px) scale(1.02);
-  }
-  100% {
-    transform: translateY(0) scale(1);
-  }
+  0%   { transform: translateY(0) scale(1); }
+  30%  { transform: translateY(3.5px) scale(0.95); }
+  65%  { transform: translateY(-2px) scale(1.08); }
+  85%  { transform: translateY(0.5px) scale(1.02); }
+  100% { transform: translateY(0) scale(1); }
 }
 
 .animate-fluent-download {
@@ -255,23 +308,12 @@
   will-change: transform;
 }
 
-/* Library: WinUI subtle collection tilt & settle */
 @keyframes fluent-library-tilt {
-  0% {
-    transform: rotate(0deg) scale(1);
-  }
-  35% {
-    transform: rotate(-12deg) scale(1.1);
-  }
-  70% {
-    transform: rotate(4deg) scale(1.03);
-  }
-  85% {
-    transform: rotate(-1.5deg) scale(1.01);
-  }
-  100% {
-    transform: rotate(0deg) scale(1);
-  }
+  0%   { transform: rotate(0deg) scale(1); }
+  35%  { transform: rotate(-12deg) scale(1.1); }
+  70%  { transform: rotate(4deg) scale(1.03); }
+  85%  { transform: rotate(-1.5deg) scale(1.01); }
+  100% { transform: rotate(0deg) scale(1); }
 }
 
 .animate-fluent-library {
@@ -279,20 +321,11 @@
   will-change: transform;
 }
 
-/* Home: Subtle spring pop */
 @keyframes fluent-home-pop {
-  0% {
-    transform: scale(1) translateY(0);
-  }
-  35% {
-    transform: scale(1.16) translateY(-2px);
-  }
-  70% {
-    transform: scale(0.96) translateY(0.5px);
-  }
-  100% {
-    transform: scale(1) translateY(0);
-  }
+  0%   { transform: scale(1) translateY(0); }
+  35%  { transform: scale(1.16) translateY(-2px); }
+  70%  { transform: scale(0.96) translateY(0.5px); }
+  100% { transform: scale(1) translateY(0); }
 }
 
 .animate-fluent-home {
@@ -300,7 +333,7 @@
   will-change: transform;
 }
 
-/* Staggered card entrance for list and grid items */
+/* ── Staggered card entrance ── */
 @keyframes card-stagger-enter {
   from {
     opacity: 0;
@@ -316,21 +349,17 @@
   animation: card-stagger-enter 0.22s cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
-/* Smooth fade-in for dynamic grid cards without layout jumps */
+/* ── Card fade-in ── */
 @keyframes card-fade-in {
-  from {
-    opacity: 0;
-  }
-  to {
-    opacity: 1;
-  }
+  from { opacity: 0; }
+  to   { opacity: 1; }
 }
 
 .animate-card-fade-in {
   animation: card-fade-in 0.22s cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
-/* Reduced motion accessibility */
+/* ── Reduced motion ── */
 @keyframes view-enter-reduced {
   from { opacity: 0; }
   to   { opacity: 1; }
@@ -348,8 +377,10 @@
   .eq-bar-3,
   .animate-tab-enter,
   .animate-card-enter,
-  .animate-card-fade-in {
+  .animate-card-fade-in,
+  .animate-art-crossfade {
     animation: none !important;
+    transform: none !important;
   }
 
   .animate-view-enter {
@@ -357,4 +388,3 @@
     transform: none !important;
   }
 }
-

@@ -11,32 +11,50 @@ export default {
   theme: {
     extend: {
       colors: {
+        // Surface scale — maps to new warm-dark design tokens
         surface: {
-          0: '#090a0f',
-          1: '#11131c',
-          2: '#181b26',
-          3: '#222636',
-          4: '#2d3246',
+          0: '#151412', // --bg
+          1: '#1C1B19', // --surface
+          2: '#1F1E1B', // --surface-hover
+          3: '#2A2926', // --raised
+          4: '#3A3835', // one step above raised
         },
         border: {
-          subtle: 'rgba(255, 255, 255, 0.07)',
-          DEFAULT: 'rgba(255, 255, 255, 0.12)',
-          highlight: 'rgba(255, 255, 255, 0.22)',
+          subtle:    'rgba(236, 233, 228, 0.08)',
+          DEFAULT:   'rgba(236, 233, 228, 0.12)',
+          highlight: 'rgba(236, 233, 228, 0.22)',
         },
         brand: {
-          acc: 'var(--acc)',
-          dim: 'var(--acc-dim)',
-          glow: 'var(--acc-glow)',
+          acc:    'var(--acc)',
+          dim:    'var(--acc-dim)',
+          glow:   'var(--acc-glow)',
           border: 'var(--acc-border)',
-        }
+        },
+        // Token-aware utility colours
+        token: {
+          bg:          'var(--bg)',
+          sidebar:     'var(--bg-sidebar)',
+          titlebar:    'var(--bg-titlebar)',
+          surface:     'var(--surface)',
+          hover:       'var(--surface-hover)',
+          raised:      'var(--raised)',
+          text:        'var(--text)',
+          'text-2':    'var(--text-2)',
+          'text-3':    'var(--text-3)',
+          accent:      'var(--accent)',
+          'on-accent': 'var(--on-accent)',
+          danger:      'var(--danger)',
+        },
       },
       fontFamily: {
-        sans: ['Inter', '-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'Roboto', 'sans-serif'],
-        mono: ['"JetBrains Mono"', 'monospace'],
+        sans: ['Geist', '-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'Roboto', 'sans-serif'],
+        mono: ['"Geist Mono"', 'monospace'],
       },
       boxShadow: {
+        // No colored box-shadows per spec; keeping neutral elevation shadow only
         glass: '0 8px 32px 0 rgba(0, 0, 0, 0.37)',
-        glow: '0 0 20px -3px var(--acc-glow)',
+        // 'glow' kept so existing className references don't break — now neutral
+        glow: '0 2px 12px -2px rgba(0, 0, 0, 0.5)',
       },
       animation: {
         'fade-in': 'fadeIn 0.2s cubic-bezier(0.16, 1, 0.3, 1) forwards',
