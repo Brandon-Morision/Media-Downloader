@@ -819,7 +819,7 @@ export default function App() {
   const doneCount = downloads.filter((i) => i.state === 'done').length;
 
   return (
-    <div className="flex h-screen w-screen overflow-hidden bg-surface-0 text-slate-100 font-sans">
+    <div className="flex h-screen w-screen overflow-hidden bg-surface-0 text-[var(--text)] font-sans">
       {/* 1. Left Navigation Rail */}
       <NavigationRail
         currentView={currentView}

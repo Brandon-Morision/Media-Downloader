@@ -4,7 +4,6 @@ import novadropIcon from '../assets/novadrop-icon.png';
 import { api } from '../lib/api';
 
 export default function NavigationRail({ currentView, setView, activeCount, libraryCount, nightOwlEnabled, hasUpdate }) {
-  const [clickCount, setClickCount] = useState({});
   const [windowWidth, setWindowWidth] = useState(() =>
     typeof window !== 'undefined' ? window.innerWidth : 1200
   );
@@ -20,9 +19,7 @@ export default function NavigationRail({ currentView, setView, activeCount, libr
     }).catch(() => {
       if (mounted) setAppVersion(null);
     });
-    return () => {
-      mounted = false;
-    };
+    return () => { mounted = false; };
   }, []);
 
   useEffect(() => {
@@ -31,7 +28,7 @@ export default function NavigationRail({ currentView, setView, activeCount, libr
     return () => window.removeEventListener('resize', handleResize);
   }, []);
 
-  // Windows 11 Media Player auto-collapses below ~860px width
+  // Auto-collapse below 860px (matches existing breakpoint)
   const isAutoCollapsed = windowWidth < 860;
   const isCollapsed = manualCollapsed !== null ? manualCollapsed : isAutoCollapsed;
 
@@ -40,63 +37,37 @@ export default function NavigationRail({ currentView, setView, activeCount, libr
   };
 
   const mainNavItems = [
-    { id: 'home', label: 'Home', icon: Home },
-    { id: 'explore', label: 'Explore', icon: Compass },
+    { id: 'home',       label: 'Home',      icon: Home },
+    { id: 'explore',    label: 'Explore',   icon: Compass },
     { id: 'downloader', label: 'Downloads', icon: Download, badge: activeCount },
-    { id: 'library', label: 'Library', icon: Library, badge: libraryCount },
+    { id: 'library',    label: 'Library',   icon: Library,  badge: libraryCount },
   ];
 
   const settingsItem = { id: 'settings', label: 'Settings', icon: Settings, hasDot: hasUpdate };
 
   const handleNavClick = (id) => {
     setView(id);
-    setClickCount((prev) => ({
-      ...prev,
-      [id]: (prev[id] || 0) + 1,
-    }));
   };
 
   const renderNavItem = (item) => {
     const Icon = item.icon;
     const isActive = currentView === item.id;
-    const count = clickCount[item.id] || 0;
+    const isSettings = item.id === 'settings';
 
-    // Fluent micro-animation and hover styling for Windows 11 Media Player experience
-    let animClass = '';
-    let hoverClass = '';
-    let staticClass = '';
+    // Icon colour: accent when active, text-3 at rest, text-2 on hover
+    const iconColour = isActive
+      ? 'text-[var(--accent)]'
+      : 'text-[var(--text-3)] group-hover:text-[var(--text-2)]';
 
-    if (item.id === 'settings') {
-      animClass = isActive ? 'animate-fluent-gear' : '';
-      hoverClass = 'group-hover:rotate-45 group-hover:scale-110';
-      staticClass = isActive
-        ? 'text-brand-acc'
-        : 'text-slate-400 group-hover:text-slate-200';
-    } else if (item.id === 'downloader') {
-      animClass = isActive ? 'animate-fluent-download' : '';
-      hoverClass = 'group-hover:translate-y-0.5 group-hover:scale-110';
-      staticClass = isActive
-        ? 'text-brand-acc'
-        : 'text-slate-400 group-hover:text-slate-200';
-    } else if (item.id === 'library') {
-      animClass = isActive ? 'animate-fluent-library' : '';
-      hoverClass = 'group-hover:-rotate-8 group-hover:scale-110';
-      staticClass = isActive
-        ? 'text-brand-acc'
-        : 'text-slate-400 group-hover:text-slate-200';
-    } else if (item.id === 'home') {
-      animClass = isActive ? 'animate-fluent-home' : '';
-      hoverClass = 'group-hover:-translate-y-0.5 group-hover:scale-110';
-      staticClass = isActive
-        ? 'text-brand-acc'
-        : 'text-slate-400 group-hover:text-slate-200';
-    } else if (item.id === 'explore') {
-      animClass = isActive ? 'animate-pulse' : '';
-      hoverClass = 'group-hover:rotate-12 group-hover:scale-110';
-      staticClass = isActive
-        ? 'text-brand-acc'
-        : 'text-slate-400 group-hover:text-slate-200';
-    }
+    // Label colour
+    const labelColour = isActive
+      ? 'text-[var(--text)]'
+      : 'text-[var(--text-2)] group-hover:text-[var(--text)]';
+
+    // Row background: surface-hover when active, transparent at rest
+    const rowBg = isActive
+      ? 'bg-[var(--surface-hover)]'
+      : 'hover:bg-[var(--surface-hover)]';
 
     if (isCollapsed) {
       return (
@@ -104,39 +75,43 @@ export default function NavigationRail({ currentView, setView, activeCount, libr
           key={item.id}
           onClick={() => handleNavClick(item.id)}
           title={item.label}
-          className={`relative w-9 h-9 mx-auto rounded-lg flex items-center justify-center transition-colors active:scale-[0.97] duration-150 group text-sm font-medium ${
-            isActive
-              ? 'bg-brand-dim text-brand-acc font-semibold border border-brand-border/70 shadow-sm'
-              : 'text-slate-400 hover:text-slate-200 hover:bg-surface-2 border border-transparent'
-          }`}
+          aria-label={item.label}
+          className={`relative w-9 h-9 mx-auto rounded-[6px] flex items-center justify-center group
+            transition-colors duration-150 active:scale-[0.97] border border-transparent
+            ${rowBg} ${iconColour}`}
         >
-          {/* Windows 11 Active Indicator Pill - Docked to left edge in compact mode */}
+          {/* 2px left-edge active bar */}
           {isActive && (
-            <div className="absolute left-0 inset-y-0 flex items-center pointer-events-none">
-              <span className="w-[3px] h-3.5 bg-brand-acc rounded-r-full shadow-[0_0_8px_var(--acc-glow)]" />
-            </div>
+            <span
+              aria-hidden="true"
+              className="absolute left-0 top-1/2 -translate-y-1/2 w-0.5 h-4 rounded-r-[2px] bg-[var(--accent)]"
+            />
           )}
 
-          <span
-            key={`${item.id}-${isActive ? 'active' : 'inactive'}-${count}`}
-            className={`w-4 h-4 flex items-center justify-center transition-transform duration-300 ease-out origin-center shrink-0 ${animClass} ${hoverClass} ${staticClass}`}
-          >
-            <Icon className="w-3.5 h-3.5 block shrink-0" strokeWidth={1.85} />
+          <span className={`w-4 h-4 flex items-center justify-center shrink-0 ${
+            isSettings ? 'nav-gear-icon' : ''
+          } ${iconColour}`}>
+            <Icon className="w-3.5 h-3.5 block shrink-0" strokeWidth={1.5} />
           </span>
 
-          {/* Compact Floating Badge or Dot */}
+          {/* Badge or update dot */}
           {Boolean(item.badge) && item.badge > 0 ? (
             <span
-              className={`absolute -top-1 -right-1 min-w-[15px] h-3.5 px-1 text-[8.5px] font-bold rounded-full flex items-center justify-center shadow-sm ${
-                isActive
-                  ? 'bg-brand-acc text-slate-950'
-                  : 'bg-surface-4 text-slate-200 border border-white/15'
-              }`}
+              className={`absolute -top-1 -right-1 min-w-[15px] h-[15px] px-1
+                text-[9px] font-['Geist_Mono'] font-medium tabular-nums rounded-[4px]
+                flex items-center justify-center border
+                ${isActive
+                  ? 'bg-[var(--accent)] text-[var(--on-accent)] border-transparent'
+                  : 'bg-[var(--raised)] text-[var(--text-2)] border-[var(--border-strong)]'
+                }`}
             >
               {item.badge > 99 ? '99+' : item.badge}
             </span>
           ) : item.hasDot ? (
-            <span className="absolute top-1 right-1 w-1.5 h-1.5 rounded-full bg-amber-400 animate-pulse shadow-[0_0_8px_rgba(251,191,36,0.8)]" />
+            <span
+              aria-label="Update available"
+              className="absolute top-1 right-1 w-1.5 h-1.5 rounded-full bg-amber-400"
+            />
           ) : null}
         </button>
       );
@@ -148,135 +123,178 @@ export default function NavigationRail({ currentView, setView, activeCount, libr
         key={item.id}
         onClick={() => handleNavClick(item.id)}
         title={item.label}
-        className={`relative w-full h-10 pl-3.5 pr-3 rounded-xl flex items-center justify-between transition-colors active:scale-[0.97] duration-150 group text-sm font-medium ${
-          isActive
-            ? 'bg-brand-dim text-brand-acc font-semibold border border-brand-border/70 shadow-sm'
-            : 'text-slate-400 hover:text-slate-200 hover:bg-surface-2 border border-transparent'
-        }`}
+        aria-label={item.label}
+        className={`relative w-full h-10 pl-3 pr-2.5 rounded-[6px] flex items-center justify-between
+          group transition-colors duration-150 active:scale-[0.97] border border-transparent
+          ${rowBg}`}
       >
-        {/* Windows 11 Fluent Active Indicator Pill */}
+        {/* 2px left-edge active bar */}
         {isActive && (
-          <div className="absolute left-1.5 inset-y-0 flex items-center pointer-events-none">
-            <span className="w-1 h-4 bg-brand-acc rounded-full shadow-[0_0_8px_var(--acc-glow)]" />
-          </div>
+          <span
+            aria-hidden="true"
+            className="absolute left-0 top-1/2 -translate-y-1/2 w-0.5 h-5 rounded-r-[2px] bg-[var(--accent)]"
+          />
         )}
 
         <div className="flex items-center gap-3 min-w-0">
-          <span
-            key={`${item.id}-${isActive ? 'active' : 'inactive'}-${count}`}
-            className={`w-5 h-5 flex items-center justify-center transition-transform duration-300 ease-out origin-center shrink-0 ${animClass} ${hoverClass} ${staticClass}`}
-          >
-            <Icon className="w-4 h-4 block shrink-0" />
+          <span className={`w-5 h-5 flex items-center justify-center shrink-0 ${
+            isSettings ? 'nav-gear-icon' : ''
+          } ${iconColour}`}>
+            <Icon className="w-4 h-4 block shrink-0" strokeWidth={1.5} />
           </span>
-          <span className="tracking-tight select-none truncate">{item.label}</span>
+          <span className={`text-[13px] font-medium select-none truncate transition-colors duration-150 ${labelColour}`}>
+            {item.label}
+          </span>
         </div>
 
-        {/* Badge or update dot indicator */}
+        {/* Badge or update dot */}
         {Boolean(item.badge) && item.badge > 0 ? (
           <span
-            className={`min-w-[18px] h-[18px] px-1.5 text-[10px] font-bold rounded-full flex items-center justify-center transition-transform duration-200 group-hover:scale-105 shrink-0 ${
-              isActive
-                ? 'bg-brand-acc text-slate-950 shadow-sm'
-                : 'bg-surface-3 text-slate-300 border border-white/10'
-            }`}
+            className={`min-w-[18px] h-[18px] px-1.5
+              text-[10px] font-['Geist_Mono'] font-medium tabular-nums rounded-[4px]
+              flex items-center justify-center shrink-0 border
+              ${isActive
+                ? 'bg-[var(--accent)] text-[var(--on-accent)] border-transparent'
+                : 'bg-[var(--raised)] text-[var(--text-2)] border-[var(--border-strong)]'
+              }`}
           >
-            {item.badge}
+            {item.badge > 99 ? '99+' : item.badge}
           </span>
         ) : item.hasDot ? (
-          <span className="w-2 h-2 rounded-full bg-amber-400 animate-pulse shadow-[0_0_8px_rgba(251,191,36,0.8)] shrink-0" />
+          <span
+            aria-label="Update available"
+            className="w-1.5 h-1.5 rounded-full bg-amber-400 shrink-0"
+          />
         ) : null}
       </button>
     );
   };
 
   return (
-    <aside
-      className={`${
-        isCollapsed ? 'w-14 px-1.5' : 'w-52 md:w-56 lg:w-60 xl:w-64 px-3'
-      } bg-surface-1 border-r border-border-subtle flex flex-col py-4 select-none shrink-0 z-20 transition-all duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] overflow-hidden`}
-    >
-      {/* Header / Brand / Hamburger */}
-      {isCollapsed ? (
-        <div className="flex flex-col items-center gap-2 mb-3">
-          <button
-            onClick={toggleCollapsed}
-            className="w-9 h-9 rounded-lg flex items-center justify-center text-slate-400 hover:text-white hover:bg-surface-2 transition-colors active:scale-[0.97] duration-150 cursor-pointer"
-            title="Expand Navigation Pane"
-          >
-            <Menu className="w-4 h-4" strokeWidth={1.85} />
-          </button>
-        </div>
-      ) : (
-        <div className="flex items-center justify-between px-1 mb-5">
-          <div
-            className="flex items-center gap-2.5 cursor-pointer group min-w-0"
-            onClick={() => handleNavClick('home')}
-            title="NovaDrop Home"
-          >
-            <div className="w-8 h-8 rounded-xl overflow-hidden flex items-center justify-center shrink-0 shadow-md group-hover:scale-105 transition-transform duration-200">
-              <img
-                src={novadropIcon}
-                alt="NovaDrop"
-                className="w-full h-full object-contain filter drop-shadow"
-              />
-            </div>
-            <div className="flex flex-col min-w-0">
-              <span className="font-extrabold text-base tracking-tight text-white flex items-center leading-none">
-                Nova<span className="text-sky-400">Drop</span>
-              </span>
-              <span className="text-[10px] text-slate-400 font-medium tracking-wide mt-0.5 leading-none truncate">
-                Media Downloader
-              </span>
-            </div>
+    <>
+      {/* Gear hover rotation — CSS transition approach (spec: 90deg, 300ms, ease-out) */}
+      <style>{`
+        .nav-gear-icon {
+          transition: transform 300ms cubic-bezier(0.23, 1, 0.32, 1);
+        }
+        button:hover .nav-gear-icon,
+        button:focus-visible .nav-gear-icon {
+          transform: rotate(90deg);
+        }
+        @media (prefers-reduced-motion: reduce) {
+          .nav-gear-icon {
+            transition: none;
+          }
+          button:hover .nav-gear-icon,
+          button:focus-visible .nav-gear-icon {
+            transform: none;
+          }
+        }
+      `}</style>
+
+      <aside
+        style={{
+          width: isCollapsed ? '56px' : '208px',
+          backgroundColor: 'var(--bg-sidebar)',
+          transition: 'width 300ms cubic-bezier(0.23, 1, 0.32, 1)',
+        }}
+        className="border-r border-[var(--border)] flex flex-col py-3 select-none shrink-0 z-20 overflow-hidden"
+      >
+        {/* Header: brand logo (expanded) or hamburger only (collapsed) */}
+        {isCollapsed ? (
+          <div className="flex flex-col items-center mb-3 px-2">
+            <button
+              onClick={toggleCollapsed}
+              className="w-9 h-9 rounded-[6px] flex items-center justify-center
+                text-[var(--text-3)] hover:text-[var(--text-2)] hover:bg-[var(--surface-hover)]
+                transition-colors duration-150 active:scale-[0.97] cursor-pointer"
+              title="Expand sidebar"
+              aria-label="Expand sidebar"
+            >
+              <Menu className="w-4 h-4" strokeWidth={1.5} />
+            </button>
           </div>
+        ) : (
+          <div className="flex items-center justify-between px-3 mb-4">
+            <button
+              className="flex items-center gap-2 cursor-pointer group min-w-0 bg-transparent border-0 p-0"
+              onClick={() => handleNavClick('home')}
+              title="NovaDrop home"
+              aria-label="NovaDrop home"
+            >
+              <div className="w-7 h-7 rounded-[6px] overflow-hidden flex items-center justify-center shrink-0
+                transition-transform duration-200 ease-out group-hover:scale-105">
+                <img
+                  src={novadropIcon}
+                  alt="NovaDrop"
+                  className="w-full h-full object-contain"
+                />
+              </div>
+              <div className="flex flex-col min-w-0">
+                <span className="text-[13px] font-semibold leading-none text-[var(--text)] tracking-tight">
+                  Nova<span className="text-[var(--accent)]">Drop</span>
+                </span>
+                <span className="text-[10px] text-[var(--text-3)] font-normal leading-none mt-0.5 truncate">
+                  Media downloader
+                </span>
+              </div>
+            </button>
 
-          <button
-            onClick={toggleCollapsed}
-            className="w-8 h-8 rounded-lg flex items-center justify-center text-slate-400 hover:text-white hover:bg-surface-2 transition-colors active:scale-[0.97] duration-150 shrink-0 cursor-pointer"
-            title="Collapse Navigation Pane"
-          >
-            <Menu className="w-4 h-4" />
-          </button>
-        </div>
-      )}
+            <button
+              onClick={toggleCollapsed}
+              className="w-7 h-7 rounded-[6px] flex items-center justify-center shrink-0
+                text-[var(--text-3)] hover:text-[var(--text-2)] hover:bg-[var(--surface-hover)]
+                transition-colors duration-150 active:scale-[0.97] cursor-pointer"
+              title="Collapse sidebar"
+              aria-label="Collapse sidebar"
+            >
+              <Menu className="w-3.5 h-3.5" strokeWidth={1.5} />
+            </button>
+          </div>
+        )}
 
-      {/* Primary Navigation List */}
-      <nav className="flex-1 flex flex-col gap-1.5 w-full">
-        {mainNavItems.map((item) => renderNavItem(item))}
-      </nav>
+        {/* Primary nav */}
+        <nav
+          aria-label="Main navigation"
+          className={`flex-1 flex flex-col gap-0.5 w-full ${isCollapsed ? 'px-2' : 'px-2'}`}
+        >
+          {mainNavItems.map((item) => renderNavItem(item))}
+        </nav>
 
-      {/* Footer Navigation: Settings (pinned to bottom like Win11 Media Player) & Status */}
-      <div className="mt-auto flex flex-col gap-1.5 w-full pt-3 border-t border-border-subtle/50">
-        {renderNavItem(settingsItem)}
+        {/* Footer: Settings + status */}
+        <div className={`mt-auto flex flex-col gap-0.5 w-full pt-2 border-t border-[var(--border)] ${isCollapsed ? 'px-2' : 'px-2'}`}>
+          {renderNavItem(settingsItem)}
 
-        {!isCollapsed ? (
-          <div className="flex items-center justify-between pt-2 px-1 w-full">
-            <div className="flex items-center gap-2">
+          {/* Version + night-owl indicator */}
+          {!isCollapsed && (appVersion || nightOwlEnabled) && (
+            <div className="flex items-center gap-2 px-1 pt-2 pb-0.5">
               {nightOwlEnabled && (
                 <div
-                  className="w-6 h-6 rounded-lg bg-indigo-500/20 text-indigo-400 flex items-center justify-center border border-indigo-500/30"
-                  title="Night-Owl Scheduler Active"
+                  title="Night-owl scheduler active"
+                  className="flex items-center gap-1 text-[var(--text-3)]"
                 >
-                  <Moon className="w-3.5 h-3.5 animate-pulse" />
+                  <Moon className="w-3 h-3 shrink-0" strokeWidth={1.5} />
                 </div>
               )}
               {appVersion && (
-                <span className="text-[10px] font-mono text-slate-400 tracking-wider">v{appVersion}</span>
+                <span className="text-[10px] font-['Geist_Mono'] text-[var(--text-3)] tabular-nums">
+                  v{appVersion}
+                </span>
               )}
             </div>
-          </div>
-        ) : (
-          nightOwlEnabled && (
+          )}
+
+          {/* Collapsed: night-owl only (no version — no space) */}
+          {isCollapsed && nightOwlEnabled && (
             <div
-              className="w-7 h-7 mx-auto rounded-lg bg-indigo-500/20 text-indigo-400 flex items-center justify-center border border-indigo-500/30 mt-1"
-              title="Night-Owl Scheduler Active"
+              title="Night-owl scheduler active"
+              className="w-9 h-7 mx-auto flex items-center justify-center text-[var(--text-3)] mt-1"
             >
-              <Moon className="w-3 h-3 animate-pulse" />
+              <Moon className="w-3 h-3" strokeWidth={1.5} />
             </div>
-          )
-        )}
-      </div>
-    </aside>
+          )}
+        </div>
+      </aside>
+    </>
   );
 }
-
