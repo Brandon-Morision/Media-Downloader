@@ -1,14 +1,12 @@
 import React, { useState, useEffect, useRef } from 'react';
 import {
-  Folder, Palette, Sliders, Wrench, RefreshCw, Check,
-  DownloadCloud, ArrowUpCircle, ExternalLink, ShieldCheck, Box,
-  ChevronRight, ChevronDown, Bell, HardDrive, Info, Sparkles, Puzzle,
-  Cpu, ArrowDownCircle, CheckCircle2, AlertTriangle, Zap, Download,
-  Volume2, FileText, X, Film, Music, Play, RotateCcw
+  Folder, Palette, RefreshCw, Check,
+  ExternalLink, ShieldCheck,
+  ChevronRight, Bell, Info, Puzzle,
+  Zap, Download,
+  Music, RotateCcw, X, FileText
 } from 'lucide-react';
 import { api, waitForApi } from '../../lib/api';
-import novadropBanner from '../../assets/novadrop-banner.png';
-import novadropIcon from '../../assets/novadrop-icon.png';
 
 const ACCENT_THEMES = [
   { id: 'violet', label: 'Violet Glow', color: '#7c6dfa' },
@@ -21,61 +19,57 @@ const ACCENT_THEMES = [
 const ENGINE_METADATA = [
   {
     id: 'yt-dlp',
-    name: 'yt-dlp Engine',
-    desc: 'High-speed video & audio extractor (YouTube, Twitch, Vimeo, 1000+ sites)',
+    name: 'yt-dlp',
+    desc: 'Video and audio extractor (YouTube, Twitch, Vimeo, and 1000+ sites)',
     tag: 'Video & Audio',
-    color: 'border-amber-500/30 text-amber-400 bg-amber-500/10',
-    iconColor: 'text-amber-400',
   },
   {
     id: 'gallery-dl',
-    name: 'gallery-dl Engine',
+    name: 'gallery-dl',
     desc: 'Image board, multi-post manga, and art gallery scraper',
-    tag: 'Image Boards & Galleries',
-    color: 'border-sky-500/30 text-sky-400 bg-sky-500/10',
-    iconColor: 'text-sky-400',
+    tag: 'Galleries',
   },
   {
     id: 'ffmpeg',
-    name: 'FFmpeg Engine',
-    desc: 'Media remuxing, audio conversion (MP3/M4A), stream merging & cover art',
-    tag: 'Core Media Muxer',
-    color: 'border-emerald-500/30 text-emerald-400 bg-emerald-500/10',
-    iconColor: 'text-emerald-400',
+    name: 'FFmpeg',
+    desc: 'Media remuxing, audio conversion, stream merging, and cover art',
+    tag: 'Core Muxer',
   },
 ];
 
-/**
- * Universal accessible toggle switch with Windows 11 style On/Off label.
- * Uses native HTML button with role="switch" and guaranteed Tailwind classes
- * for instant, rock-solid visibility across all window sizes and platforms.
- */
-function ToggleSwitch({ checked, onChange, disabled = false, ariaLabel, showStateLabel = true }) {
+const SUB_NAV_ITEMS = [
+  { id: 'downloads', label: 'Downloads', icon: Folder },
+  { id: 'appearance', label: 'Appearance', icon: Palette },
+  { id: 'notifications', label: 'Notifications', icon: Bell },
+  { id: 'player', label: 'Player', icon: Music },
+  { id: 'updates', label: 'Updates', icon: RefreshCw },
+  { id: 'extension', label: 'Browser extension', icon: Puzzle },
+  { id: 'about', label: 'About and licences', icon: Info },
+];
+
+function ToggleSwitch({ checked, onChange, disabled = false, ariaLabel }) {
   return (
-    <div className="flex items-center gap-3 shrink-0">
-      {showStateLabel && (
-        <span className={`text-xs font-semibold select-none transition-colors ${checked ? 'text-slate-200' : 'text-slate-400'}`}>
-          {checked ? 'On' : 'Off'}
-        </span>
-      )}
-      <button
-        type="button"
-        role="switch"
-        aria-checked={checked}
-        aria-label={ariaLabel}
-        disabled={disabled}
-        onClick={() => onChange(!checked)}
-        className={`w-11 h-6 rounded-full transition-colors relative p-0.5 shrink-0 focus:outline-none focus:ring-2 focus:ring-brand-acc focus:ring-offset-2 focus:ring-offset-surface-1 cursor-pointer select-none ${
-          checked ? 'bg-brand-acc shadow-glow' : 'bg-surface-3 hover:bg-surface-4 border border-border-subtle'
-        } ${disabled ? 'opacity-40 cursor-not-allowed' : ''}`}
-      >
-        <div
-          className={`w-5 h-5 rounded-full bg-white shadow-md transform transition-transform duration-200 ease-in-out ${
-            checked ? 'translate-x-5' : 'translate-x-0'
-          }`}
-        />
-      </button>
-    </div>
+    <button
+      type="button"
+      role="switch"
+      aria-checked={checked}
+      aria-label={ariaLabel}
+      disabled={disabled}
+      onClick={() => onChange(!checked)}
+      className={`w-9 h-5 rounded-[6px] transition-colors relative p-0.5 shrink-0 focus:outline-none focus:ring-1 focus:ring-[var(--accent)] cursor-pointer select-none active:scale-[0.97] ${
+        checked
+          ? 'bg-[var(--accent)]'
+          : 'bg-[var(--surface-hover)] border border-[var(--border)]'
+      } ${disabled ? 'opacity-40 cursor-not-allowed' : ''}`}
+    >
+      <div
+        className={`w-4 h-4 rounded-[4px] transform transition-transform duration-150 ease-out ${
+          checked
+            ? 'translate-x-4 bg-[var(--on-accent)]'
+            : 'translate-x-0 bg-[var(--text-3)]'
+        }`}
+      />
+    </button>
   );
 }
 
@@ -92,13 +86,13 @@ export default function SettingsView({
   setOutputDir,
   defaultFormat,
   setDefaultFormat,
-  onFinishAction,
-  setOnFinishAction,
+  _onFinishAction,
+  _setOnFinishAction,
   clipAutostart,
   setClipAutostart,
   onShowToast,
 }) {
-  const [activeSection, setActiveSection] = useState(null);
+  const [activeTab, setActiveTab] = useState('downloads');
   const [showTermsModal, setShowTermsModal] = useState(false);
   const [versions, setVersions] = useState({
     'yt-dlp': '',
@@ -113,14 +107,12 @@ export default function SettingsView({
   const [isAutoUpdatingAll, setIsAutoUpdatingAll] = useState(false);
   const [autoUpdateStatusMsg, setAutoUpdateStatusMsg] = useState('');
 
-  // Independent tool states: checking, updating, info, progress, error
   const [engineStates, setEngineStates] = useState({
     'yt-dlp': { checking: false, updating: false, info: null, progress: null, error: null },
     'gallery-dl': { checking: false, updating: false, info: null, progress: null, error: null },
     ffmpeg: { checking: false, updating: false, info: null, progress: null, error: null },
   });
 
-  // App update state
   const [appState, setAppState] = useState({
     checking: false,
     downloading: false,
@@ -130,18 +122,15 @@ export default function SettingsView({
     error: null,
   });
 
-  // Automation toggles
   const [autoUpdateEnabled, setAutoUpdateEnabled] = useState(() => localStorage.getItem('md_auto_update') !== 'false');
   const [autoDownloadEngines, setAutoDownloadEngines] = useState(() => localStorage.getItem('md_auto_download_engines') !== 'false');
 
-  // Notification & Power toggles
   const [notifyOnComplete, setNotifyOnComplete] = useState(() => localStorage.getItem('md_notify_complete') !== 'false');
   const [notifyClipboardToast, setNotifyClipboardToast] = useState(() => localStorage.getItem('md_notify_clipboard') !== 'false');
   const [notifyOnError, setNotifyOnError] = useState(() => localStorage.getItem('md_notify_error') !== 'false');
   const [soundOnComplete, setSoundOnComplete] = useState(() => localStorage.getItem('md_sound_complete') === 'true');
   const [preventSleep, setPreventSleep] = useState(() => localStorage.getItem('md_prevent_sleep') !== 'false');
 
-  // Player fullscreen exit behavior preferences
   const [playerAudioExit, setPlayerAudioExit] = useState(() => localStorage.getItem('md_player_audio_exit') || 'mini');
   const [playerVideoExit, setPlayerVideoExit] = useState(() => localStorage.getItem('md_player_video_exit') || 'ask');
 
@@ -200,7 +189,6 @@ export default function SettingsView({
   useEffect(() => {
     loadVersions();
 
-    // 1. Full check complete handler
     window.onUpdateCheckComplete = (res) => {
       setIsCheckingAll(false);
       if (res?.ok) {
@@ -222,7 +210,6 @@ export default function SettingsView({
             }
             return next;
           });
-          // Update current versions from backend check result
           setVersions((prev) => {
             const next = { ...prev };
             for (const [tool, tinfo] of Object.entries(res.tools)) {
@@ -234,9 +221,9 @@ export default function SettingsView({
           });
         }
         if (res.any_update) {
-          onShowToast('New updates found!');
+          onShowToast('New updates found');
         } else {
-          onShowToast('All download components and app are up to date');
+          onShowToast('All components and application are up to date');
         }
       } else {
         setEngineStates((prev) => ({
@@ -249,7 +236,6 @@ export default function SettingsView({
       }
     };
 
-    // 2. Single tool check complete
     window.onSingleToolCheckComplete = (res) => {
       const tool = res?.tool;
       if (tool && engineStates[tool]) {
@@ -275,7 +261,6 @@ export default function SettingsView({
       }
     };
 
-    // 3. Single app check complete
     window.onAppCheckComplete = (res) => {
       setAppState((prev) => ({
         ...prev,
@@ -284,7 +269,7 @@ export default function SettingsView({
         error: res.ok ? null : res.error,
       }));
       if (res.ok && res.info?.update_available) {
-        onShowToast(`NovaDrop v${res.info.latest_version} available!`);
+        onShowToast(`NovaDrop v${res.info.latest_version} available`);
       } else if (res.ok) {
         onShowToast('NovaDrop is up to date');
       } else {
@@ -292,7 +277,6 @@ export default function SettingsView({
       }
     };
 
-    // 4. Single tool update progress
     window.onSingleToolProgress = (data) => {
       const tool = data?.tool;
       if (tool && engineStates[tool]) {
@@ -307,7 +291,6 @@ export default function SettingsView({
       }
     };
 
-    // 5. Single tool update complete
     window.onSingleToolUpdateComplete = (res) => {
       const tool = res?.tool;
       if (tool && engineStates[tool]) {
@@ -332,12 +315,12 @@ export default function SettingsView({
           if (res.version) {
             setVersions((prev) => ({ ...prev, [tool]: res.version }));
           }
-          onShowToast('Download components updated to latest version', true, { duration: 3000 });
+          onShowToast('Component updated to latest version', true, { duration: 3000 });
           loadVersions();
         } else if (res.deferred || (res.error && res.error.toLowerCase().includes('active'))) {
           onShowToast('Update scheduled — will apply when downloads finish', true, { duration: 4000 });
         } else {
-          onShowToast("Couldn't update download components", false, {
+          onShowToast("Couldn't update component", false, {
             action: {
               label: 'Retry',
               onClick: () => handleUpdateSingleEngineRef.current?.(tool),
@@ -348,7 +331,6 @@ export default function SettingsView({
       }
     };
 
-    // 6. App download progress
     window.onAppDownloadProgress = (data) => {
       setAppState((prev) => ({
         ...prev,
@@ -357,7 +339,6 @@ export default function SettingsView({
       }));
     };
 
-    // 7. App download complete
     window.onAppDownloadComplete = (res) => {
       setAppState((prev) => ({
         ...prev,
@@ -367,18 +348,16 @@ export default function SettingsView({
         error: res.ok ? null : res.error,
       }));
       if (res.ok) {
-        onShowToast('Installer downloaded! Click "Install & Relaunch".');
+        onShowToast('Installer downloaded. Click "Install and relaunch".');
       } else {
         onShowToast(`Installer download failed: ${res.error}`, false);
       }
     };
 
-    // 8. Auto-updater batch step notification
     window.onAutoUpdateStep = (msg) => {
       setAutoUpdateStatusMsg(msg);
     };
 
-    // 9. Auto-updater batch complete / status notification
     window.onAutoUpdateStatus = (data) => {
       if (!data) return;
       if (data.status === 'completed' || data.status === 'error') {
@@ -386,11 +365,11 @@ export default function SettingsView({
         setAutoUpdateStatusMsg(data.message || (data.status === 'error' ? 'Auto-update failed' : 'All updates complete'));
         loadVersions();
         if (data.status === 'completed') {
-          onShowToast('Download components updated to latest version', true, { duration: 3000 });
+          onShowToast('Components updated to latest version', true, { duration: 3000 });
         } else if (data.deferred) {
           onShowToast('Update scheduled — will apply when downloads finish', true, { duration: 4000 });
         } else {
-          onShowToast("Couldn't update download components", false, {
+          onShowToast("Couldn't update components", false, {
             action: {
               label: 'Retry',
               onClick: () => handleAutoUpdateAllRef.current?.(),
@@ -403,7 +382,6 @@ export default function SettingsView({
       }
     };
 
-    // Auto-check on mount if enabled
     if (localStorage.getItem('md_auto_update') !== 'false') {
       setTimeout(() => {
         handleCheckAllUpdatesSilently();
@@ -490,7 +468,7 @@ export default function SettingsView({
         ffmpeg: { ...prev.ffmpeg, checking: true, error: null },
       }));
       setAppState((prev) => ({ ...prev, checking: true, error: null }));
-      onShowToast('Checking all download components and application updates…');
+      onShowToast('Checking for component and application updates…');
       await api.checkForUpdates();
     } catch (e) {
       setIsCheckingAll(false);
@@ -529,14 +507,14 @@ export default function SettingsView({
         ...prev,
         [tool]: { ...prev[tool], updating: true, error: null },
       }));
-      onShowToast('Updating download components…');
+      onShowToast(`Updating ${tool}…`);
       await api.updateSingleTool(tool);
     } catch (e) {
       setEngineStates((prev) => ({
         ...prev,
         [tool]: { ...prev[tool], updating: false, error: e.message },
       }));
-      onShowToast("Couldn't update download components", false, {
+      onShowToast("Couldn't update component", false, {
         action: {
           label: 'Retry',
           onClick: () => handleUpdateSingleEngineRef.current?.(tool),
@@ -545,13 +523,16 @@ export default function SettingsView({
       });
     }
   };
-  handleUpdateSingleEngineRef.current = handleUpdateSingleEngine;
+  useEffect(() => {
+    handleUpdateSingleEngineRef.current = handleUpdateSingleEngine;
+    handleAutoUpdateAllRef.current = handleAutoUpdateAll;
+  });
 
   const handleCheckApp = async () => {
     try {
       await waitForApi();
       setAppState((prev) => ({ ...prev, checking: true, error: null }));
-      onShowToast('Checking for NovaDrop app updates…');
+      onShowToast('Checking for application updates…');
       await api.checkAppUpdate();
     } catch (e) {
       setAppState((prev) => ({ ...prev, checking: false, error: e.message }));
@@ -583,7 +564,7 @@ export default function SettingsView({
   const handleInstallApp = async () => {
     if (!appState.installerPath) return;
     try {
-      onShowToast('Launching installer and closing current session…');
+      onShowToast('Launching installer and closing application…');
       const fn = api.installAppUpdate || api.applyAppUpdate;
       await fn.call(api, appState.installerPath);
     } catch (e) {
@@ -596,11 +577,11 @@ export default function SettingsView({
       await waitForApi();
       setIsAutoUpdatingAll(true);
       setAutoUpdateStatusMsg('Scanning for component updates…');
-      onShowToast('Updating download components…');
+      onShowToast('Updating components…');
       await api.autoUpdateAllEngines();
-    } catch (_e) {
+    } catch {
       setIsAutoUpdatingAll(false);
-      onShowToast("Couldn't update download components", false, {
+      onShowToast("Couldn't update components", false, {
         action: {
           label: 'Retry',
           onClick: () => handleAutoUpdateAllRef.current?.(),
@@ -609,681 +590,471 @@ export default function SettingsView({
       });
     }
   };
-  handleAutoUpdateAllRef.current = handleAutoUpdateAll;
-
-  const toggleSection = (id) => {
-    setActiveSection((prev) => (prev === id ? null : id));
-  };
-
-  const anyUpdateAvailable =
-    Boolean(appState.info?.update_available) ||
-    Object.values(engineStates).some((s) => s.info?.update_available);
-
-  const currentAccentObj = ACCENT_THEMES.find((t) => t.id === themeAccent) || ACCENT_THEMES[0];
 
   return (
-    <div className="flex-1 flex flex-col min-h-0 overflow-y-auto px-6 md:px-8 lg:px-12 py-6 md:py-8 gap-7 w-full select-none">
-      <h1 className="text-xl sm:text-2xl font-extrabold text-slate-100 tracking-tight">Settings</h1>
-
-      {/* ── TOP USER / BRAND PROFILE BANNER ── */}
-      <div className="bg-surface-1/90 backdrop-blur-md border border-border-subtle hover:border-white/10 rounded-2xl p-5 sm:p-6 flex flex-col sm:flex-row items-center justify-between gap-5 shadow-sm transition-all w-full">
-        <div className="flex items-center gap-4 text-left w-full sm:w-auto">
-          <div className="w-14 h-14 rounded-2xl overflow-hidden border border-white/10 bg-black flex items-center justify-center shadow-glow shrink-0">
-            <img
-              src={novadropBanner}
-              alt="NovaDrop"
-              className="w-full h-full object-cover"
-            />
-          </div>
-          <div>
-            <h2 className="text-lg sm:text-xl font-extrabold text-slate-100 tracking-tight flex items-center">
-              Nova<span className="text-sky-400">Drop</span>
-            </h2>
-            <p className="text-xs text-slate-400 font-medium mt-0.5">
-              Version {versions.app || '0.5.5'} · High Performance Media Extraction Suite
-            </p>
-          </div>
-        </div>
-        <div className="flex items-center gap-3 shrink-0 self-end sm:self-center">
-          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-brand-dim text-brand-acc border border-brand-border">
-            <span className="w-2 h-2 rounded-full bg-brand-acc animate-pulse" />
-            System Ready
-          </span>
-        </div>
-      </div>
-
-      {/* ── SECTION 1: DOWNLOADS & STORAGE (WINDOWS 11 STYLE CATEGORIZATION) ── */}
-      <div className="flex flex-col gap-2.5 w-full">
-        <span className="text-xs font-bold text-slate-400/90 uppercase tracking-wider pl-1 select-none">
-          Downloads & Storage
-        </span>
-        <div className="flex flex-col gap-3">
-          {/* Row 1: Download Settings */}
-          <div className="flex flex-col w-full">
-            <div
-              onClick={() => toggleSection('downloads')}
-              className="px-5 py-4 min-h-[68px] sm:min-h-[72px] flex items-center justify-between cursor-pointer hover:bg-surface-2/60 transition-colors select-none gap-4 rounded-2xl bg-surface-1/90 backdrop-blur-md border border-border-subtle hover:border-white/10 shadow-sm"
+    <div className="flex-1 flex min-h-0 w-full overflow-hidden select-none bg-[var(--bg)]">
+      {/* ── LEFT SUB-NAV (176px wide) ── */}
+      <nav
+        aria-label="Settings sub-navigation"
+        className="w-[176px] shrink-0 border-r border-[var(--border)] p-3 flex flex-col gap-1 overflow-y-auto"
+      >
+        {SUB_NAV_ITEMS.map((item) => {
+          const Icon = item.icon;
+          const isActive = activeTab === item.id;
+          return (
+            <button
+              key={item.id}
+              type="button"
+              onClick={() => setActiveTab(item.id)}
+              className={`w-full flex items-center gap-2.5 px-3 py-2 rounded-[6px] text-[13px] font-medium transition-colors text-left active:scale-[0.97] cursor-pointer ${
+                isActive
+                  ? 'bg-[var(--surface-hover)] text-[var(--text)] font-semibold'
+                  : 'text-[var(--text-2)] hover:text-[var(--text)] hover:bg-[var(--surface-hover)]/60'
+              }`}
             >
-              <div className="flex items-center gap-4 min-w-0">
-                <div className="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-surface-2/90 border border-border-subtle/70 flex items-center justify-center text-slate-300 shrink-0 shadow-sm">
-                  <Folder className="w-5 h-5 text-brand-acc" />
-                </div>
-                <div className="flex flex-col min-w-0">
-                  <span className="text-[15px] font-semibold text-slate-100 tracking-tight leading-snug">
-                    Download Settings
-                  </span>
-                  <span className="text-xs text-slate-400 font-normal leading-normal mt-0.5 truncate">
-                    Quality, default format, directory location
-                  </span>
-                </div>
+              <Icon
+                className={`w-4 h-4 shrink-0 transition-colors ${
+                  isActive ? 'text-[var(--accent)]' : 'text-[var(--text-3)]'
+                }`}
+                strokeWidth={1.5}
+              />
+              <span className="truncate">{item.label}</span>
+            </button>
+          );
+        })}
+      </nav>
+
+      {/* ── RIGHT PANEL (max 680px wide) ── */}
+      <main className="flex-1 overflow-y-auto px-6 py-6 md:px-10 md:py-8 flex justify-center min-h-0">
+        <div className="max-w-[680px] w-full flex flex-col gap-6 pb-16">
+          {/* ══════════ SECTION: DOWNLOADS ══════════ */}
+          {activeTab === 'downloads' && (
+            <div className="flex flex-col gap-6">
+              <div className="flex flex-col gap-1">
+                <h2 className="text-[20px] font-semibold text-[var(--text)] tracking-tight">Downloads</h2>
+                <p className="text-[12px] text-[var(--text-3)]">File locations, default quality preset, and sleep preferences</p>
               </div>
 
-              {/* Win11 Right-side info indicator & Chevron */}
-              <div className="flex items-center gap-3 shrink-0">
-                <span className="text-xs text-slate-400 font-medium hidden sm:inline-block max-w-[220px] truncate font-mono">
-                  {formatPathDisplay(outputDir)}
-                </span>
-                <ChevronDown
-                  className={`w-4.5 h-4.5 text-slate-400 transition-transform duration-200 ${
-                    activeSection === 'downloads' ? 'rotate-180 text-brand-acc' : ''
-                  }`}
-                />
-              </div>
-            </div>
-
-            {activeSection === 'downloads' && (
-              <div className="mt-1.5 p-6 rounded-2xl bg-surface-1/90 backdrop-blur-md border border-border-subtle shadow-md flex flex-col gap-4 text-xs animate-fade-in">
-                {/* Output Directory */}
-                <div className="flex flex-col gap-2">
-                  <span className="text-slate-300 font-medium text-xs">Download Location</span>
-                  <div className="flex items-center gap-2">
-                    <input
-                      type="text"
-                      readOnly
-                      value={outputDir || '~/Downloads/media'}
-                      className="flex-1 h-10 px-3.5 rounded-xl bg-surface-2 border border-border-subtle text-slate-200 font-mono text-xs focus:outline-none"
-                    />
+              <div className="bg-[var(--surface)] border border-[var(--border)] rounded-[12px] divide-y divide-[var(--border)] overflow-hidden">
+                {/* Download location */}
+                <div className="flex items-center justify-between gap-4 px-4 py-3 min-h-[52px]">
+                  <div className="flex flex-col min-w-0 pr-2">
+                    <span className="text-[13px] font-medium text-[var(--text)]">Download location</span>
+                    <span className="text-[12px] text-[var(--text-3)]">Folder where media is saved</span>
+                  </div>
+                  <div className="shrink-0 flex items-center gap-2">
+                    <span className="font-mono text-[11px] text-[var(--text-2)] max-w-[200px] truncate" title={outputDir}>
+                      {formatPathDisplay(outputDir)}
+                    </span>
                     <button
+                      type="button"
                       onClick={handlePickFolder}
-                      className="h-10 px-4 rounded-xl bg-surface-3 hover:bg-surface-4 text-slate-200 font-semibold transition-colors shrink-0 border border-border-subtle/50"
+                      className="h-7 px-3 rounded-[6px] bg-[var(--surface-hover)] hover:bg-[var(--raised)] text-[var(--text)] text-[12px] font-medium border border-[var(--border)] transition-colors active:scale-[0.97] cursor-pointer"
                     >
                       Browse
                     </button>
                   </div>
                 </div>
 
-                {/* Default Format */}
-                <div className="flex items-center justify-between gap-4 py-2 border-t border-border-subtle/40">
-                  <div className="flex flex-col">
-                    <span className="text-slate-200 font-medium text-xs">Default Download Format</span>
-                    <span className="text-slate-400 text-[11px]">Preferred quality preset for incoming downloads</span>
+                {/* Default format */}
+                <div className="flex items-center justify-between gap-4 px-4 py-3 min-h-[52px]">
+                  <div className="flex flex-col min-w-0 pr-2">
+                    <span className="text-[13px] font-medium text-[var(--text)]">Default format</span>
+                    <span className="text-[12px] text-[var(--text-3)]">Preset applied when inspecting media</span>
                   </div>
-                  <select
-                    value={defaultFormat}
-                    onChange={(e) => setDefaultFormat(e.target.value)}
-                    className="h-9 px-3 rounded-xl bg-surface-2 border border-border-subtle text-slate-200 text-xs focus:outline-none focus:border-brand-acc cursor-pointer shrink-0 font-medium"
-                  >
-                    <option value="auto">Auto (Best Match)</option>
-                    <option value="video">Best Video (MP4)</option>
-                    <option value="mp3">Audio (MP3 320k)</option>
-                    <option value="m4a">Audio (M4A AAC)</option>
-                  </select>
-                </div>
-
-                {/* Clipboard Autostart */}
-                <div className="flex items-center justify-between gap-4 py-2 border-t border-border-subtle/40">
-                  <div className="flex flex-col">
-                    <span className="text-slate-200 font-medium text-xs">Auto-detect clipboard media links</span>
-                    <span className="text-slate-400 text-[11px]">Prompt automatically when a video or audio link is copied</span>
-                  </div>
-                  <ToggleSwitch
-                    checked={clipAutostart}
-                    ariaLabel="Auto-detect clipboard media links"
-                    onChange={(val) => {
-                      setClipAutostart(val);
-                      localStorage.setItem('md_clip_autostart', String(val));
-                      onShowToast(val ? 'Clipboard auto-detect enabled' : 'Clipboard auto-detect disabled');
-                    }}
-                  />
-                </div>
-
-                {/* Windows Sleep Prevention */}
-                <div className="flex items-center justify-between gap-4 py-2 border-t border-border-subtle/40">
-                  <div className="flex flex-col">
-                    <span className="text-slate-200 font-medium text-xs">Prevent PC sleep during active downloads</span>
-                    <span className="text-slate-400 text-[11px]">Keep Windows awake so large video or gallery downloads aren't interrupted</span>
-                  </div>
-                  <ToggleSwitch
-                    checked={preventSleep}
-                    ariaLabel="Prevent PC sleep during active downloads"
-                    onChange={(val) => {
-                      setPreventSleep(val);
-                      localStorage.setItem('md_prevent_sleep', String(val));
-                      api.setSleepPrevention(val);
-                      onShowToast(val ? 'Windows sleep prevention enabled' : 'Sleep prevention disabled');
-                    }}
-                  />
-                </div>
-              </div>
-            )}
-          </div>
-
-          {/* Row 2: Storage & History */}
-          <div className="flex flex-col w-full">
-            <div
-              onClick={() => toggleSection('storage')}
-              className="px-5 py-4 min-h-[68px] sm:min-h-[72px] flex items-center justify-between cursor-pointer hover:bg-surface-2/60 transition-colors select-none gap-4 rounded-2xl bg-surface-1/90 backdrop-blur-md border border-border-subtle hover:border-white/10 shadow-sm"
-            >
-              <div className="flex items-center gap-4 min-w-0">
-                <div className="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-surface-2/90 border border-border-subtle/70 flex items-center justify-center text-slate-300 shrink-0 shadow-sm">
-                  <HardDrive className="w-5 h-5 text-brand-acc" />
-                </div>
-                <div className="flex flex-col min-w-0">
-                  <span className="text-[15px] font-semibold text-slate-100 tracking-tight leading-snug">
-                    Storage & History
-                  </span>
-                  <span className="text-xs text-slate-400 font-normal leading-normal mt-0.5 truncate">
-                    Download folder & history management
-                  </span>
-                </div>
-              </div>
-
-              {/* Win11 Right-side quick action & Chevron */}
-              <div className="flex items-center gap-3 shrink-0">
-                <button
-                  type="button"
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    api.openOutputFolder(outputDir);
-                  }}
-                  className="hidden sm:flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-surface-2 hover:bg-surface-3 text-slate-200 text-xs font-semibold border border-border-subtle transition-colors"
-                >
-                  <Folder className="w-3.5 h-3.5 text-brand-acc" />
-                  <span>Open Folder</span>
-                </button>
-                <ChevronDown
-                  className={`w-4.5 h-4.5 text-slate-400 transition-transform duration-200 ${
-                    activeSection === 'storage' ? 'rotate-180 text-brand-acc' : ''
-                  }`}
-                />
-              </div>
-            </div>
-
-            {activeSection === 'storage' && (
-              <div className="mt-1.5 p-6 rounded-2xl bg-surface-1/90 backdrop-blur-md border border-border-subtle shadow-md flex flex-col gap-4 text-xs animate-fade-in">
-                <div className="flex items-center justify-between py-1">
-                  <div className="flex flex-col">
-                    <span className="text-slate-200 font-medium text-xs">Download Directory</span>
-                    <span className="text-slate-400 text-[11px]">Open active output location in Windows Explorer</span>
-                  </div>
-                  <button
-                    onClick={() => api.openOutputFolder(outputDir)}
-                    className="px-3.5 py-1.5 rounded-xl bg-surface-3 hover:bg-surface-4 text-brand-acc font-semibold border border-brand-border transition-colors flex items-center gap-1.5"
-                  >
-                    <Folder className="w-3.5 h-3.5" />
-                    <span>Open in Explorer</span>
-                  </button>
-                </div>
-                <div className="flex items-center justify-between py-2 border-t border-border-subtle/40">
-                  <div className="flex flex-col">
-                    <span className="text-slate-200 font-medium text-xs">Salvage Quarantined History</span>
-                    <span className="text-slate-400 text-[11px]">Recover entries from quarantined corrupt history backups</span>
-                  </div>
-                  <button
-                    onClick={async () => {
-                      const res = await api.salvageHistory();
-                      if (res?.ok) {
-                        onShowToast(`Salvaged ${res.salvaged_count || 0} entries (${res.added_count || 0} restored)`);
-                      } else {
-                        onShowToast(res?.error || 'No quarantined history to restore', false);
-                      }
-                    }}
-                    className="px-3.5 py-1.5 rounded-xl bg-surface-3 hover:bg-surface-4 text-slate-200 font-semibold border border-border-subtle transition-colors text-xs"
-                  >
-                    Salvage Quarantined
-                  </button>
-                </div>
-                <div className="flex items-center justify-between py-2 border-t border-border-subtle/40">
-                  <div className="flex flex-col">
-                    <span className="text-slate-200 font-medium text-xs">Clear Download History</span>
-                    <span className="text-slate-400 text-[11px]">Remove finished download history entries (leaves files intact)</span>
-                  </div>
-                  <button
-                    onClick={async () => {
-                      await api.clearHistory();
-                      onShowToast('History cleared');
-                    }}
-                    className="px-3.5 py-1.5 rounded-xl bg-rose-500/10 hover:bg-rose-500/20 text-rose-400 font-semibold border border-rose-500/30 transition-colors"
-                  >
-                    Clear History
-                  </button>
-                </div>
-              </div>
-            )}
-          </div>
-        </div>
-      </div>
-
-      {/* ── SECTION 2: PERSONALISATION (WINDOWS 11 STYLE) ── */}
-      <div className="flex flex-col gap-2.5 w-full">
-        <span className="text-xs font-bold text-slate-400/90 uppercase tracking-wider pl-1 select-none">
-          Personalisation
-        </span>
-        <div className="flex flex-col gap-3">
-          {/* Row 3: Appearance & Accent */}
-          <div className="flex flex-col w-full">
-            <div
-              onClick={() => toggleSection('appearance')}
-              className="px-5 py-4 min-h-[68px] sm:min-h-[72px] flex items-center justify-between cursor-pointer hover:bg-surface-2/60 transition-colors select-none gap-4 rounded-2xl bg-surface-1/90 backdrop-blur-md border border-border-subtle hover:border-white/10 shadow-sm"
-            >
-              <div className="flex items-center gap-4 min-w-0">
-                <div className="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-surface-2/90 border border-border-subtle/70 flex items-center justify-center text-slate-300 shrink-0 shadow-sm">
-                  <Palette className="w-5 h-5 text-brand-acc" />
-                </div>
-                <div className="flex flex-col min-w-0">
-                  <span className="text-[15px] font-semibold text-slate-100 tracking-tight leading-snug">
-                    Appearance & Theme
-                  </span>
-                  <span className="text-xs text-slate-400 font-normal leading-normal mt-0.5 truncate">
-                    Curated dark-mode accent styles
-                  </span>
-                </div>
-              </div>
-
-              {/* Win11 Right-side current selection badge & Chevron */}
-              <div className="flex items-center gap-3 shrink-0">
-                <div className="hidden sm:flex items-center gap-2 px-3 py-1 rounded-full bg-surface-2 border border-border-subtle text-xs text-slate-300">
-                  <span className="w-2.5 h-2.5 rounded-full shadow-sm" style={{ backgroundColor: currentAccentObj.color }} />
-                  <span>{currentAccentObj.label}</span>
-                </div>
-                <ChevronDown
-                  className={`w-4.5 h-4.5 text-slate-400 transition-transform duration-200 ${
-                    activeSection === 'appearance' ? 'rotate-180 text-brand-acc' : ''
-                  }`}
-                />
-              </div>
-            </div>
-
-            {activeSection === 'appearance' && (
-              <div className="mt-1.5 p-6 rounded-2xl bg-surface-1/90 backdrop-blur-md border border-border-subtle shadow-md flex flex-col gap-4 text-xs animate-fade-in">
-                <span className="text-slate-400 font-medium">Select Accent Theme</span>
-                {/* Windows 11 style radio options grid */}
-                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
-                  {ACCENT_THEMES.map((theme) => {
-                    const isSelected = themeAccent === theme.id;
-                    return (
-                      <button
-                        key={theme.id}
-                        onClick={() => setThemeAccent(theme.id)}
-                        className={`flex items-center justify-between p-3.5 rounded-xl border text-xs font-medium transition-all ${
-                          isSelected
-                            ? 'bg-surface-3/90 text-white border-brand-acc/50 ring-1 ring-brand-acc/30 shadow-sm'
-                            : 'bg-surface-2/60 text-slate-300 border-border-subtle hover:bg-surface-2 hover:border-white/10'
-                        }`}
-                      >
-                        <div className="flex items-center gap-3">
-                          <span
-                            className="w-4 h-4 rounded-full shrink-0 shadow-sm"
-                            style={{ backgroundColor: theme.color }}
-                          />
-                          <span className="font-semibold text-slate-100">{theme.label}</span>
-                        </div>
-                        {/* Windows 11 radio indicator */}
-                        <div
-                          className={`w-4.5 h-4.5 rounded-full border flex items-center justify-center transition-colors ${
-                            isSelected ? 'border-brand-acc bg-brand-dim' : 'border-slate-500/60 bg-transparent'
-                          }`}
-                        >
-                          {isSelected && <div className="w-2 h-2 rounded-full bg-brand-acc" />}
-                        </div>
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
-            )}
-          </div>
-
-          {/* Row 4: Notifications & Alerts */}
-          <div className="flex flex-col w-full">
-            <div
-              onClick={() => toggleSection('notifications')}
-              className="px-5 py-4 min-h-[68px] sm:min-h-[72px] flex items-center justify-between cursor-pointer hover:bg-surface-2/60 transition-colors select-none gap-4 rounded-2xl bg-surface-1/90 backdrop-blur-md border border-border-subtle hover:border-white/10 shadow-sm"
-            >
-              <div className="flex items-center gap-4 min-w-0">
-                <div className="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-surface-2/90 border border-border-subtle/70 flex items-center justify-center text-slate-300 shrink-0 shadow-sm">
-                  <Bell className="w-5 h-5 text-brand-acc" />
-                </div>
-                <div className="flex flex-col min-w-0">
-                  <span className="text-[15px] font-semibold text-slate-100 tracking-tight leading-snug">
-                    Notifications & Alerts
-                  </span>
-                  <span className="text-xs text-slate-400 font-normal leading-normal mt-0.5 truncate">
-                    Completion toasts, clipboard prompts, audio cues
-                  </span>
-                </div>
-              </div>
-
-              {/* Win11 Right-side badge & Chevron */}
-              <div className="flex items-center gap-3 shrink-0">
-                <span className="hidden sm:inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium bg-surface-2 text-slate-300 border border-border-subtle">
-                  {[notifyOnComplete, notifyClipboardToast, notifyOnError, soundOnComplete].filter(Boolean).length} Enabled
-                </span>
-                <ChevronDown
-                  className={`w-4.5 h-4.5 text-slate-400 transition-transform duration-200 ${
-                    activeSection === 'notifications' ? 'rotate-180 text-brand-acc' : ''
-                  }`}
-                />
-              </div>
-            </div>
-
-            {activeSection === 'notifications' && (
-              <div className="mt-1.5 p-6 rounded-2xl bg-surface-1/90 backdrop-blur-md border border-border-subtle shadow-md flex flex-col gap-4 text-xs animate-fade-in">
-                {/* Toggle 1: Desktop Notification on Completion */}
-                <div className="flex items-center justify-between gap-4 py-1">
-                  <div className="flex flex-col">
-                    <span className="text-slate-200 font-medium text-xs">Show desktop notification when complete</span>
-                    <span className="text-slate-400 text-[11px]">Send Windows notification when downloads finish</span>
-                  </div>
-                  <ToggleSwitch
-                    checked={notifyOnComplete}
-                    ariaLabel="Show desktop notification when complete"
-                    onChange={(val) => {
-                      setNotifyOnComplete(val);
-                      localStorage.setItem('md_notify_complete', String(val));
-                      api.setNativeToastEnabled(val);
-                      onShowToast(val ? 'Windows 11 notifications enabled' : 'Notifications disabled');
-                    }}
-                  />
-                </div>
-
-                {/* Toggle 2: Clipboard Prompt Toasts */}
-                <div className="flex items-center justify-between gap-4 py-2 border-t border-border-subtle/40">
-                  <div className="flex flex-col">
-                    <span className="text-slate-200 font-medium text-xs">Show clipboard prompt toasts</span>
-                    <span className="text-slate-400 text-[11px]">Display quick download toast when media link is copied</span>
-                  </div>
-                  <ToggleSwitch
-                    checked={notifyClipboardToast}
-                    ariaLabel="Show clipboard prompt toasts"
-                    onChange={(val) => {
-                      setNotifyClipboardToast(val);
-                      localStorage.setItem('md_notify_clipboard', String(val));
-                      onShowToast(val ? 'Clipboard toasts enabled' : 'Clipboard toasts disabled');
-                    }}
-                  />
-                </div>
-
-                {/* Toggle 3: Error & Failure Alerts */}
-                <div className="flex items-center justify-between gap-4 py-2 border-t border-border-subtle/40">
-                  <div className="flex flex-col">
-                    <span className="text-slate-200 font-medium text-xs">Show error & interruption alerts</span>
-                    <span className="text-slate-400 text-[11px]">Notify immediately when download fails or network disconnects</span>
-                  </div>
-                  <ToggleSwitch
-                    checked={notifyOnError}
-                    ariaLabel="Show error & interruption alerts"
-                    onChange={(val) => {
-                      setNotifyOnError(val);
-                      localStorage.setItem('md_notify_error', String(val));
-                      onShowToast(val ? 'Error alerts enabled' : 'Error alerts disabled');
-                    }}
-                  />
-                </div>
-
-                {/* Toggle 4: Audio Cue / Sound on Complete */}
-                <div className="flex items-center justify-between gap-4 py-2 border-t border-border-subtle/40">
-                  <div className="flex flex-col">
-                    <span className="text-slate-200 font-medium text-xs">Play subtle audio cue on completion</span>
-                    <span className="text-slate-400 text-[11px]">Plays a soft chime when a download queue completes</span>
-                  </div>
-                  <ToggleSwitch
-                    checked={soundOnComplete}
-                    ariaLabel="Play subtle audio cue on completion"
-                    onChange={(val) => {
-                      setSoundOnComplete(val);
-                      localStorage.setItem('md_sound_complete', String(val));
-                      onShowToast(val ? 'Completion audio enabled' : 'Completion audio disabled');
-                    }}
-                  />
-                </div>
-
-                {/* Windows 11 Native Toast Test Action */}
-                <div className="flex items-center justify-between gap-4 pt-3 border-t border-border-subtle/40">
-                  <div className="flex flex-col">
-                    <span className="text-slate-200 font-medium text-xs">Test Native Windows Notification</span>
-                    <span className="text-slate-400 text-[11px]">Trigger a sample Windows 11 rich toast with action buttons</span>
-                  </div>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      const sampleUri = outputDir ? `file:///${outputDir.replace(/\\/g, '/')}` : '';
-                      api.showNativeToast(
-                        'NovaDrop • Sample Download Complete',
-                        'sample_video.mp4 (48.5 MB)\nReady to play',
-                        null,
-                        sampleUri ? [{ content: 'Open Folder', arguments: sampleUri, type: 'protocol' }] : []
-                      );
-                      onShowToast('Windows notification sent');
-                    }}
-                    className="px-3.5 py-1.5 rounded-xl bg-surface-3 hover:bg-surface-4 text-slate-200 hover:text-white font-semibold text-xs border border-border-subtle transition-all shrink-0"
-                  >
-                    Send Test Toast
-                  </button>
-                </div>
-              </div>
-            )}
-          </div>
-        </div>
-      </div>
-
-      {/* ── SECTION 2: MEDIA PLAYER SETTINGS (WINDOWS 11 STYLE) ── */}
-      <div className="flex flex-col gap-2.5 w-full">
-        <span className="text-xs font-bold text-slate-400/90 uppercase tracking-wider pl-1 select-none">
-          Media Player
-        </span>
-        <div className="flex flex-col gap-3">
-          <div className="flex flex-col w-full">
-            <div
-              onClick={() => toggleSection('player')}
-              className="px-5 py-4 min-h-[68px] sm:min-h-[72px] flex items-center justify-between cursor-pointer hover:bg-surface-2/60 transition-colors select-none gap-4 rounded-2xl bg-surface-1/90 backdrop-blur-md border border-border-subtle hover:border-white/10 shadow-sm"
-            >
-              <div className="flex items-center gap-4 min-w-0">
-                <div className="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-surface-2/90 border border-border-subtle/70 flex items-center justify-center text-slate-300 shrink-0 shadow-sm">
-                  <Music className="w-5 h-5 text-brand-acc" />
-                </div>
-                <div className="flex flex-col min-w-0">
-                  <span className="text-[15px] font-semibold text-slate-100 tracking-tight leading-snug">
-                    Media Player Appearance & Visualizer
-                  </span>
-                  <span className="text-xs text-slate-400 font-normal leading-normal mt-0.5 truncate">
-                    Customize reactive visualizers, album art presentation, colors, and fullscreen exit behavior
-                  </span>
-                </div>
-              </div>
-
-              {/* Status Badge & Chevron */}
-              <div className="flex items-center gap-3 shrink-0">
-                <span className="hidden sm:inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium bg-surface-2 text-slate-300 border border-border-subtle capitalize">
-                  {playerSettings.visualizer_style} · {playerSettings.background_mode.replace('_', ' ')}
-                </span>
-                <ChevronDown
-                  className={`w-4.5 h-4.5 text-slate-400 transition-transform duration-200 ${
-                    activeSection === 'player' ? 'rotate-180 text-brand-acc' : ''
-                  }`}
-                />
-              </div>
-            </div>
-
-            {activeSection === 'player' && (
-              <div className="mt-1.5 p-6 rounded-2xl bg-surface-1/90 backdrop-blur-md border border-border-subtle shadow-md flex flex-col gap-6 text-xs animate-fade-in">
-                {/* ── Visualizer Style Subsection ── */}
-                <div className="flex flex-col gap-3">
-                  <div className="flex items-center justify-between">
-                    <span className="font-semibold text-slate-200 text-xs">Visualizer Style</span>
-                    <span className="text-[11px] text-slate-400">Reactive Web Audio spectrum</span>
-                  </div>
-                  <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
-                    {[
-                      { id: 'bars', label: 'Bars (Default)', sub: '48 log-spaced frequency bands with falling peak caps' },
-                      { id: 'waveform', label: 'Waveform', sub: 'Oscilloscope line responding to audio amplitude' },
-                      { id: 'glow', label: 'Glow / Particles', sub: 'Ambient floating particles pulsing on kick beats' },
-                      { id: 'off', label: 'Off', sub: 'No visualizer, minimalist album art presentation' },
-                    ].map((opt) => {
-                      const isSelected = playerSettings.visualizer_style === opt.id;
-                      return (
-                        <button
-                          key={opt.id}
-                          type="button"
-                          onClick={() => handleUpdatePlayerSetting('visualizer_style', opt.id)}
-                          className={`flex flex-col justify-between p-3 rounded-xl border text-left transition-all ${
-                            isSelected
-                              ? 'bg-surface-3/90 text-white border-brand-acc/50 ring-1 ring-brand-acc/30 shadow-sm'
-                              : 'bg-surface-2/60 text-slate-300 border-border-subtle hover:bg-surface-2 hover:border-white/10'
-                          }`}
-                        >
-                          <span className="font-semibold text-slate-100 text-xs">{opt.label}</span>
-                          <span className="text-[10.5px] text-slate-400 leading-snug mt-1">{opt.sub}</span>
-                        </button>
-                      );
-                    })}
+                  <div className="shrink-0 flex items-center">
+                    <select
+                      value={defaultFormat}
+                      onChange={(e) => setDefaultFormat(e.target.value)}
+                      className="h-7 px-2.5 rounded-[6px] bg-[var(--surface-hover)] border border-[var(--border)] text-[var(--text)] text-[12px] font-medium focus:outline-none focus:ring-1 focus:ring-[var(--accent)] cursor-pointer"
+                    >
+                      <option value="auto">Auto (Best Match)</option>
+                      <option value="video">Best Video (MP4)</option>
+                      <option value="mp3">Audio (MP3 320k)</option>
+                      <option value="m4a">Audio (M4A AAC)</option>
+                    </select>
                   </div>
                 </div>
 
-                {/* ── Background Mode & Art Display ── */}
-                <div className="flex flex-col gap-4 pt-4 border-t border-border-subtle/40">
-                  <div className="flex flex-col gap-3">
-                    <div className="flex items-center justify-between">
-                      <span className="font-semibold text-slate-200 text-xs">Background Mode</span>
-                      <span className="text-[11px] text-slate-400">Full-screen backdrop treatment</span>
-                    </div>
-                    <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
-                      {[
-                        { id: 'blurred', label: 'Blurred Art (Default)', sub: 'Soft blurred art backdrop with scrim' },
-                        { id: 'full_bleed', label: 'Full-bleed Art', sub: 'Edge-to-edge art with low-res safety' },
-                        { id: 'gradient', label: 'Palette Gradient', sub: 'Smooth gradient from extracted colors' },
-                        { id: 'solid', label: 'Solid Color', sub: 'Deep clamped dark backdrop' },
-                      ].map((opt) => {
-                        const isSelected = playerSettings.background_mode === opt.id;
-                        return (
-                          <button
-                            key={opt.id}
-                            type="button"
-                            onClick={() => handleUpdatePlayerSetting('background_mode', opt.id)}
-                            className={`flex flex-col justify-between p-3 rounded-xl border text-left transition-all ${
-                              isSelected
-                                ? 'bg-surface-3/90 text-white border-brand-acc/50 ring-1 ring-brand-acc/30 shadow-sm'
-                                : 'bg-surface-2/60 text-slate-300 border-border-subtle hover:bg-surface-2 hover:border-white/10'
-                            }`}
-                          >
-                            <span className="font-semibold text-slate-100 text-xs">{opt.label}</span>
-                            <span className="text-[10.5px] text-slate-400 leading-snug mt-1">{opt.sub}</span>
-                          </button>
-                        );
-                      })}
-                    </div>
-                    <p className="text-[11px] text-slate-400 leading-normal">
-                      Full-bleed needs high-resolution art; lower-resolution art uses the blurred background instead.
-                    </p>
+                {/* Clipboard detection */}
+                <div className="flex items-center justify-between gap-4 px-4 py-3 min-h-[52px]">
+                  <div className="flex flex-col min-w-0 pr-2">
+                    <span className="text-[13px] font-medium text-[var(--text)]">Auto-detect clipboard links</span>
+                    <span className="text-[12px] text-[var(--text-3)]">Prompt automatically when a video or audio link is copied</span>
                   </div>
-
-                  <div className="flex flex-col gap-3">
-                    <div className="flex items-center justify-between">
-                      <span className="font-semibold text-slate-200 text-xs">Album Art Display</span>
-                      <span className="text-[11px] text-slate-400">Foreground album card</span>
-                    </div>
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                      {[
-                        { id: 'card', label: 'Centered Card (Default)', sub: 'Sharp centered card with soft ambient shadow' },
-                        { id: 'full_bleed', label: 'Full-bleed Only', sub: 'Stretch art across entire screen when high-res' },
-                      ].map((opt) => {
-                        const isSelected = playerSettings.art_display === opt.id;
-                        return (
-                          <button
-                            key={opt.id}
-                            type="button"
-                            onClick={() => handleUpdatePlayerSetting('art_display', opt.id)}
-                            className={`flex flex-col justify-between p-3 rounded-xl border text-left transition-all ${
-                              isSelected
-                                ? 'bg-surface-3/90 text-white border-brand-acc/50 ring-1 ring-brand-acc/30 shadow-sm'
-                                : 'bg-surface-2/60 text-slate-300 border-border-subtle hover:bg-surface-2 hover:border-white/10'
-                            }`}
-                          >
-                            <span className="font-semibold text-slate-100 text-xs">{opt.label}</span>
-                            <span className="text-[10.5px] text-slate-400 leading-snug mt-1">{opt.sub}</span>
-                          </button>
-                        );
-                      })}
-                    </div>
-                  </div>
-                </div>
-
-                {/* ── Toggles: Colors from Album Art & Beat Pulse ── */}
-                <div className="flex flex-col gap-4 pt-4 border-t border-border-subtle/40">
-                  <div className="flex items-center justify-between gap-4">
-                    <div className="flex flex-col gap-0.5">
-                      <span className="font-semibold text-slate-200 text-xs">Colors from Album Art</span>
-                      <span className="text-[11px] text-slate-400">
-                        Extract vibrant accent and background colors dynamically per track. When off, app theme accent is used.
-                      </span>
-                    </div>
+                  <div className="shrink-0 flex items-center">
                     <ToggleSwitch
-                      checked={playerSettings.use_art_colors}
-                      onChange={(checked) => handleUpdatePlayerSetting('use_art_colors', checked)}
-                      ariaLabel="Colors from Album Art"
+                      checked={clipAutostart}
+                      ariaLabel="Auto-detect clipboard links"
+                      onChange={(val) => {
+                        setClipAutostart(val);
+                        localStorage.setItem('md_clip_autostart', String(val));
+                        onShowToast(val ? 'Clipboard auto-detect enabled' : 'Clipboard auto-detect disabled');
+                      }}
                     />
                   </div>
+                </div>
 
-                  <div className="flex flex-col gap-2.5">
-                    <div className="flex items-center justify-between gap-4">
-                      <div className="flex flex-col gap-0.5">
-                        <span className="font-semibold text-slate-200 text-xs">Beat Pulse</span>
-                        <span className="text-[11px] text-slate-400">
-                          Subtly pulse the album art card to kick drums and low-frequency bass transients.
+                {/* Prevent sleep */}
+                <div className="flex items-center justify-between gap-4 px-4 py-3 min-h-[52px]">
+                  <div className="flex flex-col min-w-0 pr-2">
+                    <span className="text-[13px] font-medium text-[var(--text)]">Prevent sleep while downloading</span>
+                    <span className="text-[12px] text-[var(--text-3)]">Keep Windows awake during active downloads</span>
+                  </div>
+                  <div className="shrink-0 flex items-center">
+                    <ToggleSwitch
+                      checked={preventSleep}
+                      ariaLabel="Prevent sleep while downloading"
+                      onChange={(val) => {
+                        setPreventSleep(val);
+                        localStorage.setItem('md_prevent_sleep', String(val));
+                        api.setSleepPrevention(val);
+                        onShowToast(val ? 'Windows sleep prevention enabled' : 'Sleep prevention disabled');
+                      }}
+                    />
+                  </div>
+                </div>
+              </div>
+
+              {/* Storage and history container */}
+              <div className="flex flex-col gap-2">
+                <span className="text-[13px] font-medium text-[var(--text-2)] pl-1">Storage and history</span>
+                <div className="bg-[var(--surface)] border border-[var(--border)] rounded-[12px] divide-y divide-[var(--border)] overflow-hidden">
+                  <div className="flex items-center justify-between gap-4 px-4 py-3 min-h-[52px]">
+                    <div className="flex flex-col min-w-0 pr-2">
+                      <span className="text-[13px] font-medium text-[var(--text)]">Open download directory</span>
+                      <span className="text-[12px] text-[var(--text-3)]">Reveal saved media in File Explorer</span>
+                    </div>
+                    <div className="shrink-0 flex items-center">
+                      <button
+                        type="button"
+                        onClick={() => api.openOutputFolder(outputDir)}
+                        className="h-7 px-3 rounded-[6px] bg-[var(--surface-hover)] hover:bg-[var(--raised)] text-[var(--text)] text-[12px] font-medium border border-[var(--border)] transition-colors active:scale-[0.97] cursor-pointer"
+                      >
+                        Open folder
+                      </button>
+                    </div>
+                  </div>
+
+                  <div className="flex items-center justify-between gap-4 px-4 py-3 min-h-[52px]">
+                    <div className="flex flex-col min-w-0 pr-2">
+                      <span className="text-[13px] font-medium text-[var(--text)]">Salvage quarantined history</span>
+                      <span className="text-[12px] text-[var(--text-3)]">Recover entries from quarantined history backups</span>
+                    </div>
+                    <div className="shrink-0 flex items-center">
+                      <button
+                        type="button"
+                        onClick={async () => {
+                          const res = await api.salvageHistory();
+                          if (res?.ok) {
+                            onShowToast(`Salvaged ${res.salvaged_count || 0} entries (${res.added_count || 0} restored)`);
+                          } else {
+                            onShowToast(res?.error || 'No quarantined history to restore', false);
+                          }
+                        }}
+                        className="h-7 px-3 rounded-[6px] bg-[var(--surface-hover)] hover:bg-[var(--raised)] text-[var(--text)] text-[12px] font-medium border border-[var(--border)] transition-colors active:scale-[0.97] cursor-pointer"
+                      >
+                        Salvage history
+                      </button>
+                    </div>
+                  </div>
+
+                  <div className="flex items-center justify-between gap-4 px-4 py-3 min-h-[52px]">
+                    <div className="flex flex-col min-w-0 pr-2">
+                      <span className="text-[13px] font-medium text-[var(--text)]">Clear download history</span>
+                      <span className="text-[12px] text-[var(--text-3)]">Remove finished records from history (files remain intact)</span>
+                    </div>
+                    <div className="shrink-0 flex items-center">
+                      <button
+                        type="button"
+                        onClick={async () => {
+                          await api.clearHistory();
+                          onShowToast('History cleared');
+                        }}
+                        className="h-7 px-3 rounded-[6px] bg-transparent hover:bg-[rgba(240,138,126,0.1)] text-[var(--danger)] text-[12px] font-medium border border-[rgba(240,138,126,0.25)] transition-colors active:scale-[0.97] cursor-pointer"
+                      >
+                        Clear history
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          )}
+
+          {/* ══════════ SECTION: APPEARANCE ══════════ */}
+          {activeTab === 'appearance' && (
+            <div className="flex flex-col gap-6">
+              <div className="flex flex-col gap-1">
+                <h2 className="text-[20px] font-semibold text-[var(--text)] tracking-tight">Appearance</h2>
+                <p className="text-[12px] text-[var(--text-3)]">Choose an accent color for active indicators, progress lines, and primary actions</p>
+              </div>
+
+              <div className="bg-[var(--surface)] border border-[var(--border)] rounded-[12px] divide-y divide-[var(--border)] overflow-hidden">
+                {ACCENT_THEMES.map((theme) => {
+                  const isSelected = themeAccent === theme.id;
+                  return (
+                    <div
+                      key={theme.id}
+                      onClick={() => setThemeAccent(theme.id)}
+                      className={`flex items-center justify-between px-4 py-3 min-h-[52px] cursor-pointer transition-colors active:scale-[0.99] ${
+                        isSelected ? 'bg-[var(--surface-hover)]' : 'hover:bg-[var(--surface-hover)]/50'
+                      }`}
+                    >
+                      <div className="flex items-center gap-3">
+                        <span
+                          className="w-3.5 h-3.5 rounded-full shrink-0 shadow-sm border border-[rgba(236,233,228,0.15)]"
+                          style={{ backgroundColor: theme.color }}
+                        />
+                        <span className={`text-[13px] ${isSelected ? 'font-semibold text-[var(--text)]' : 'font-medium text-[var(--text-2)]'}`}>
+                          {theme.label}
                         </span>
                       </div>
-                      <ToggleSwitch
-                        checked={playerSettings.beat_pulse}
-                        onChange={(checked) => handleUpdatePlayerSetting('beat_pulse', checked)}
-                        ariaLabel="Beat Pulse"
-                      />
-                    </div>
-
-                    {playerSettings.beat_pulse && (
-                      <div className="flex items-center gap-2 pl-3 pt-1">
-                        <span className="text-[11px] text-slate-400 shrink-0">Pulse Intensity:</span>
-                        <div className="flex items-center gap-1.5">
-                          {[
-                            { id: 'subtle', label: 'Subtle (Default)' },
-                            { id: 'normal', label: 'Normal' },
-                            { id: 'off', label: 'Off' },
-                          ].map((opt) => (
-                            <button
-                              key={opt.id}
-                              type="button"
-                              onClick={() => handleUpdatePlayerSetting('beat_pulse_intensity', opt.id)}
-                              className={`px-2.5 py-1 rounded-lg text-[11px] font-medium border transition-all ${
-                                playerSettings.beat_pulse_intensity === opt.id
-                                  ? 'bg-brand-acc text-slate-950 border-brand-acc font-semibold'
-                                  : 'bg-surface-2 text-slate-300 border-border-subtle hover:bg-surface-3'
-                              }`}
-                            >
-                              {opt.label}
-                            </button>
-                          ))}
-                        </div>
+                      <div
+                        className={`w-4 h-4 rounded-[4px] border flex items-center justify-center transition-colors ${
+                          isSelected ? 'border-[var(--accent)] bg-[var(--accent)]' : 'border-[var(--border-strong)] bg-transparent'
+                        }`}
+                      >
+                        {isSelected && <Check className="w-3 h-3 text-[var(--on-accent)] stroke-[2.5]" />}
                       </div>
-                    )}
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+          )}
+
+          {/* ══════════ SECTION: NOTIFICATIONS ══════════ */}
+          {activeTab === 'notifications' && (
+            <div className="flex flex-col gap-6">
+              <div className="flex flex-col gap-1">
+                <h2 className="text-[20px] font-semibold text-[var(--text)] tracking-tight">Notifications</h2>
+                <p className="text-[12px] text-[var(--text-3)]">Completion alerts, in-app toasts, and audio cues</p>
+              </div>
+
+              <div className="bg-[var(--surface)] border border-[var(--border)] rounded-[12px] divide-y divide-[var(--border)] overflow-hidden">
+                {/* Desktop notifications */}
+                <div className="flex items-center justify-between gap-4 px-4 py-3 min-h-[52px]">
+                  <div className="flex flex-col min-w-0 pr-2">
+                    <span className="text-[13px] font-medium text-[var(--text)]">Desktop notifications</span>
+                    <span className="text-[12px] text-[var(--text-3)]">Send Windows notifications when downloads complete</span>
+                  </div>
+                  <div className="shrink-0 flex items-center">
+                    <ToggleSwitch
+                      checked={notifyOnComplete}
+                      ariaLabel="Desktop notifications"
+                      onChange={(val) => {
+                        setNotifyOnComplete(val);
+                        localStorage.setItem('md_notify_complete', String(val));
+                        api.setNativeToastEnabled(val);
+                        onShowToast(val ? 'Windows notifications enabled' : 'Notifications disabled');
+                      }}
+                    />
                   </div>
                 </div>
 
-                {/* ── Motion & Responsiveness Sliders ── */}
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-4 border-t border-border-subtle/40">
-                  <div className="flex flex-col gap-2">
-                    <div className="flex items-center justify-between">
-                      <span className="font-semibold text-slate-200 text-xs">Visualizer Sensitivity</span>
-                      <span className="font-mono text-slate-300 text-xs">{playerSettings.sensitivity.toFixed(1)}x</span>
-                    </div>
+                {/* Clipboard prompt toasts */}
+                <div className="flex items-center justify-between gap-4 px-4 py-3 min-h-[52px]">
+                  <div className="flex flex-col min-w-0 pr-2">
+                    <span className="text-[13px] font-medium text-[var(--text)]">Clipboard prompt toasts</span>
+                    <span className="text-[12px] text-[var(--text-3)]">Display quick toast when a media link is copied</span>
+                  </div>
+                  <div className="shrink-0 flex items-center">
+                    <ToggleSwitch
+                      checked={notifyClipboardToast}
+                      ariaLabel="Clipboard prompt toasts"
+                      onChange={(val) => {
+                        setNotifyClipboardToast(val);
+                        localStorage.setItem('md_notify_clipboard', String(val));
+                        onShowToast(val ? 'Clipboard toasts enabled' : 'Clipboard toasts disabled');
+                      }}
+                    />
+                  </div>
+                </div>
+
+                {/* Error alerts */}
+                <div className="flex items-center justify-between gap-4 px-4 py-3 min-h-[52px]">
+                  <div className="flex flex-col min-w-0 pr-2">
+                    <span className="text-[13px] font-medium text-[var(--text)]">Error alerts</span>
+                    <span className="text-[12px] text-[var(--text-3)]">Notify immediately when a download fails</span>
+                  </div>
+                  <div className="shrink-0 flex items-center">
+                    <ToggleSwitch
+                      checked={notifyOnError}
+                      ariaLabel="Error alerts"
+                      onChange={(val) => {
+                        setNotifyOnError(val);
+                        localStorage.setItem('md_notify_error', String(val));
+                        onShowToast(val ? 'Error alerts enabled' : 'Error alerts disabled');
+                      }}
+                    />
+                  </div>
+                </div>
+
+                {/* Sound on completion */}
+                <div className="flex items-center justify-between gap-4 px-4 py-3 min-h-[52px]">
+                  <div className="flex flex-col min-w-0 pr-2">
+                    <span className="text-[13px] font-medium text-[var(--text)]">Sound on completion</span>
+                    <span className="text-[12px] text-[var(--text-3)]">Play a subtle audio cue when downloads finish</span>
+                  </div>
+                  <div className="shrink-0 flex items-center">
+                    <ToggleSwitch
+                      checked={soundOnComplete}
+                      ariaLabel="Sound on completion"
+                      onChange={(val) => {
+                        setSoundOnComplete(val);
+                        localStorage.setItem('md_sound_complete', String(val));
+                        onShowToast(val ? 'Completion audio enabled' : 'Completion audio disabled');
+                      }}
+                    />
+                  </div>
+                </div>
+
+                {/* Test notification */}
+                <div className="flex items-center justify-between gap-4 px-4 py-3 min-h-[52px]">
+                  <div className="flex flex-col min-w-0 pr-2">
+                    <span className="text-[13px] font-medium text-[var(--text)]">Test notification</span>
+                    <span className="text-[12px] text-[var(--text-3)]">Trigger a sample Windows notification</span>
+                  </div>
+                  <div className="shrink-0 flex items-center">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        const sampleUri = outputDir ? `file:///${outputDir.replace(/\\/g, '/')}` : '';
+                        api.showNativeToast(
+                          'NovaDrop • Sample Download Complete',
+                          'sample_video.mp4 (48.5 MB)\nReady to play',
+                          null,
+                          sampleUri ? [{ content: 'Open Folder', arguments: sampleUri, type: 'protocol' }] : []
+                        );
+                        onShowToast('Windows notification sent');
+                      }}
+                      className="h-7 px-3 rounded-[6px] bg-[var(--surface-hover)] hover:bg-[var(--raised)] text-[var(--text)] text-[12px] font-medium border border-[var(--border)] transition-colors active:scale-[0.97] cursor-pointer"
+                    >
+                      Send test toast
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          )}
+
+          {/* ══════════ SECTION: PLAYER ══════════ */}
+          {activeTab === 'player' && (
+            <div className="flex flex-col gap-6">
+              <div className="flex flex-col gap-1">
+                <h2 className="text-[20px] font-semibold text-[var(--text)] tracking-tight">Player</h2>
+                <p className="text-[12px] text-[var(--text-3)]">Audio visualizer style, background presentation, and exit behavior</p>
+              </div>
+
+              {/* Presentation container */}
+              <div className="bg-[var(--surface)] border border-[var(--border)] rounded-[12px] divide-y divide-[var(--border)] overflow-hidden">
+                {/* Visualizer style */}
+                <div className="flex items-center justify-between gap-4 px-4 py-3 min-h-[52px]">
+                  <div className="flex flex-col min-w-0 pr-2">
+                    <span className="text-[13px] font-medium text-[var(--text)]">Visualizer style</span>
+                    <span className="text-[12px] text-[var(--text-3)]">Audio frequency spectrum response</span>
+                  </div>
+                  <div className="shrink-0 flex items-center">
+                    <select
+                      value={playerSettings.visualizer_style}
+                      onChange={(e) => handleUpdatePlayerSetting('visualizer_style', e.target.value)}
+                      className="h-7 px-2.5 rounded-[6px] bg-[var(--surface-hover)] border border-[var(--border)] text-[var(--text)] text-[12px] font-medium focus:outline-none focus:ring-1 focus:ring-[var(--accent)] cursor-pointer"
+                    >
+                      <option value="bars">Bars (Default)</option>
+                      <option value="waveform">Waveform</option>
+                      <option value="glow">Glow / Particles</option>
+                      <option value="off">Off</option>
+                    </select>
+                  </div>
+                </div>
+
+                {/* Background mode */}
+                <div className="flex items-center justify-between gap-4 px-4 py-3 min-h-[52px]">
+                  <div className="flex flex-col min-w-0 pr-2">
+                    <span className="text-[13px] font-medium text-[var(--text)]">Background mode</span>
+                    <span className="text-[12px] text-[var(--text-3)]">Full-screen backdrop treatment</span>
+                  </div>
+                  <div className="shrink-0 flex items-center">
+                    <select
+                      value={playerSettings.background_mode}
+                      onChange={(e) => handleUpdatePlayerSetting('background_mode', e.target.value)}
+                      className="h-7 px-2.5 rounded-[6px] bg-[var(--surface-hover)] border border-[var(--border)] text-[var(--text)] text-[12px] font-medium focus:outline-none focus:ring-1 focus:ring-[var(--accent)] cursor-pointer"
+                    >
+                      <option value="blurred">Blurred Art (Default)</option>
+                      <option value="full_bleed">Full-bleed Art</option>
+                      <option value="gradient">Palette Gradient</option>
+                      <option value="solid">Solid Color</option>
+                    </select>
+                  </div>
+                </div>
+
+                {/* Album art display */}
+                <div className="flex items-center justify-between gap-4 px-4 py-3 min-h-[52px]">
+                  <div className="flex flex-col min-w-0 pr-2">
+                    <span className="text-[13px] font-medium text-[var(--text)]">Album art display</span>
+                    <span className="text-[12px] text-[var(--text-3)]">Foreground album card presentation</span>
+                  </div>
+                  <div className="shrink-0 flex items-center">
+                    <select
+                      value={playerSettings.art_display}
+                      onChange={(e) => handleUpdatePlayerSetting('art_display', e.target.value)}
+                      className="h-7 px-2.5 rounded-[6px] bg-[var(--surface-hover)] border border-[var(--border)] text-[var(--text)] text-[12px] font-medium focus:outline-none focus:ring-1 focus:ring-[var(--accent)] cursor-pointer"
+                    >
+                      <option value="card">Centered Card (Default)</option>
+                      <option value="full_bleed">Full-bleed Only</option>
+                    </select>
+                  </div>
+                </div>
+
+                {/* Dynamic art colors */}
+                <div className="flex items-center justify-between gap-4 px-4 py-3 min-h-[52px]">
+                  <div className="flex flex-col min-w-0 pr-2">
+                    <span className="text-[13px] font-medium text-[var(--text)]">Dynamic art colors</span>
+                    <span className="text-[12px] text-[var(--text-3)]">Extract vibrant accent and background colors per track</span>
+                  </div>
+                  <div className="shrink-0 flex items-center">
+                    <ToggleSwitch
+                      checked={playerSettings.use_art_colors}
+                      ariaLabel="Dynamic art colors"
+                      onChange={(checked) => handleUpdatePlayerSetting('use_art_colors', checked)}
+                    />
+                  </div>
+                </div>
+
+                {/* Beat pulse */}
+                <div className="flex items-center justify-between gap-4 px-4 py-3 min-h-[52px]">
+                  <div className="flex flex-col min-w-0 pr-2">
+                    <span className="text-[13px] font-medium text-[var(--text)]">Beat pulse</span>
+                    <span className="text-[12px] text-[var(--text-3)]">Subtly pulse the album art card to kick drums and bass</span>
+                  </div>
+                  <div className="shrink-0 flex items-center gap-2">
+                    {playerSettings.beat_pulse && (
+                      <select
+                        value={playerSettings.beat_pulse_intensity}
+                        onChange={(e) => handleUpdatePlayerSetting('beat_pulse_intensity', e.target.value)}
+                        className="h-7 px-2 rounded-[6px] bg-[var(--surface-hover)] border border-[var(--border)] text-[var(--text)] text-[11px] font-medium focus:outline-none cursor-pointer"
+                      >
+                        <option value="subtle">Subtle</option>
+                        <option value="normal">Normal</option>
+                        <option value="off">Off</option>
+                      </select>
+                    )}
+                    <ToggleSwitch
+                      checked={playerSettings.beat_pulse}
+                      ariaLabel="Beat pulse"
+                      onChange={(checked) => handleUpdatePlayerSetting('beat_pulse', checked)}
+                    />
+                  </div>
+                </div>
+
+                {/* Sensitivity */}
+                <div className="flex items-center justify-between gap-4 px-4 py-3 min-h-[52px]">
+                  <div className="flex flex-col min-w-0 pr-2">
+                    <span className="text-[13px] font-medium text-[var(--text)]">Sensitivity</span>
+                    <span className="text-[12px] text-[var(--text-3)]">Audio amplitude response multiplier</span>
+                  </div>
+                  <div className="shrink-0 flex items-center gap-3">
                     <input
                       type="range"
                       min="0.5"
@@ -1291,21 +1062,22 @@ export default function SettingsView({
                       step="0.1"
                       value={playerSettings.sensitivity}
                       onChange={(e) => handleUpdatePlayerSetting('sensitivity', parseFloat(e.target.value))}
-                      className="w-full accent-brand-acc h-1.5 bg-surface-3 rounded-lg cursor-pointer"
-                      aria-label="Visualizer Sensitivity"
+                      className="w-24 sm:w-32 accent-[var(--accent)] h-1.5 bg-[var(--surface-hover)] rounded-[6px] cursor-pointer"
+                      aria-label="Visualizer sensitivity"
                     />
-                    <div className="flex justify-between text-[10px] text-slate-500">
-                      <span>0.5x (Gentle)</span>
-                      <span>1.0x (Default)</span>
-                      <span>2.0x (Energetic)</span>
-                    </div>
+                    <span className="font-mono text-[11px] text-[var(--text-2)] tabular-nums w-8 text-right">
+                      {playerSettings.sensitivity.toFixed(1)}x
+                    </span>
                   </div>
+                </div>
 
-                  <div className="flex flex-col gap-2">
-                    <div className="flex items-center justify-between">
-                      <span className="font-semibold text-slate-200 text-xs">Frequency Smoothing</span>
-                      <span className="font-mono text-slate-300 text-xs">{playerSettings.smoothing.toFixed(2)}</span>
-                    </div>
+                {/* Smoothing */}
+                <div className="flex items-center justify-between gap-4 px-4 py-3 min-h-[52px]">
+                  <div className="flex flex-col min-w-0 pr-2">
+                    <span className="text-[13px] font-medium text-[var(--text)]">Smoothing</span>
+                    <span className="text-[12px] text-[var(--text-3)]">Frequency response damping rate</span>
+                  </div>
+                  <div className="shrink-0 flex items-center gap-3">
                     <input
                       type="range"
                       min="0.50"
@@ -1313,992 +1085,702 @@ export default function SettingsView({
                       step="0.05"
                       value={playerSettings.smoothing}
                       onChange={(e) => handleUpdatePlayerSetting('smoothing', parseFloat(e.target.value))}
-                      className="w-full accent-brand-acc h-1.5 bg-surface-3 rounded-lg cursor-pointer"
-                      aria-label="Frequency Smoothing"
+                      className="w-24 sm:w-32 accent-[var(--accent)] h-1.5 bg-[var(--surface-hover)] rounded-[6px] cursor-pointer"
+                      aria-label="Frequency smoothing"
                     />
-                    <div className="flex justify-between text-[10px] text-slate-500">
-                      <span>0.50 (Snappy)</span>
-                      <span>0.80 (Default)</span>
-                      <span>0.95 (Liquid)</span>
-                    </div>
-                  </div>
-                </div>
-
-                {/* ── Performance Mode Subsection ── */}
-                <div className="flex flex-col gap-3 pt-4 border-t border-border-subtle/40">
-                  <div className="flex items-center justify-between">
-                    <div className="flex flex-col gap-0.5">
-                      <span className="font-semibold text-slate-200 text-xs">Performance Mode</span>
-                      <span className="text-[11px] text-slate-400">
-                        Select between full 60 FPS animation fidelity or low power consumption
-                      </span>
-                    </div>
-                    <div className="flex items-center gap-1.5">
-                      {[
-                        { id: 60, label: 'Full (60 FPS)' },
-                        { id: 30, label: 'Low Power (30 FPS)' },
-                      ].map((opt) => (
-                        <button
-                          key={opt.id}
-                          type="button"
-                          onClick={() => handleUpdatePlayerSetting('performance_fps', opt.id)}
-                          className={`px-3 py-1.5 rounded-lg text-xs font-medium border transition-all ${
-                            playerSettings.performance_fps === opt.id
-                              ? 'bg-brand-acc text-slate-950 border-brand-acc font-semibold'
-                              : 'bg-surface-2 text-slate-300 border-border-subtle hover:bg-surface-3'
-                          }`}
-                        >
-                          {opt.label}
-                        </button>
-                      ))}
-                    </div>
-                  </div>
-                </div>
-
-                {/* ── Fullscreen Exit Behavior Subsections ── */}
-                <div className="flex flex-col gap-4 pt-4 border-t border-border-subtle/40">
-                  <div className="flex flex-col gap-3">
-                    <div className="flex items-center gap-2 text-slate-200 font-semibold text-xs">
-                      <Music className="w-4 h-4 text-sky-400" />
-                      <span>When leaving fullscreen (audio files):</span>
-                    </div>
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                      {[
-                        {
-                          id: 'mini',
-                          label: 'Switch to mini-player (recommended)',
-                          sub: 'Keep audio playing smoothly in the floating mini-player',
-                        },
-                        {
-                          id: 'exit',
-                          label: 'Exit player',
-                          sub: 'Stop audio playback and close player completely',
-                        },
-                      ].map((opt) => {
-                        const isSelected = playerAudioExit === opt.id;
-                        return (
-                          <button
-                            key={opt.id}
-                            type="button"
-                            onClick={() => {
-                              setPlayerAudioExit(opt.id);
-                              localStorage.setItem('md_player_audio_exit', opt.id);
-                              window.dispatchEvent(new Event('md-player-settings-changed'));
-                              onShowToast(opt.id === 'mini' ? 'Audio will switch to mini-player on leave' : 'Audio will exit on leave');
-                            }}
-                            className={`flex items-start justify-between p-3.5 rounded-xl border text-left transition-all ${
-                              isSelected
-                                ? 'bg-surface-3/90 text-white border-brand-acc/50 ring-1 ring-brand-acc/30 shadow-sm'
-                                : 'bg-surface-2/60 text-slate-300 border-border-subtle hover:bg-surface-2 hover:border-white/10'
-                            }`}
-                          >
-                            <div className="flex flex-col gap-0.5 pr-2">
-                              <span className="font-semibold text-slate-100 text-xs">{opt.label}</span>
-                              <span className="text-[11px] text-slate-400 leading-relaxed">{opt.sub}</span>
-                            </div>
-                            <div
-                              className={`w-4 h-4 rounded-full border flex items-center justify-center shrink-0 mt-0.5 transition-colors ${
-                                isSelected ? 'border-brand-acc bg-brand-dim' : 'border-slate-500/60 bg-transparent'
-                              }`}
-                            >
-                              {isSelected && <div className="w-1.5 h-1.5 rounded-full bg-brand-acc" />}
-                            </div>
-                          </button>
-                        );
-                      })}
-                    </div>
-                  </div>
-
-                  <div className="flex flex-col gap-3 pt-2">
-                    <div className="flex items-center gap-2 text-slate-200 font-semibold text-xs">
-                      <Film className="w-4 h-4 text-sky-400" />
-                      <span>When leaving fullscreen (video files):</span>
-                    </div>
-                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
-                      {[
-                        {
-                          id: 'ask',
-                          label: 'Ask every time (default)',
-                          sub: 'Display confirmation prompt to choose mini-player or exit',
-                        },
-                        {
-                          id: 'mini',
-                          label: 'Switch to mini-player',
-                          sub: 'Seamlessly continue video in picture-in-picture mini-player',
-                        },
-                        {
-                          id: 'exit',
-                          label: 'Exit player',
-                          sub: 'Stop video playback and return to the application immediately',
-                        },
-                      ].map((opt) => {
-                        const isSelected = playerVideoExit === opt.id;
-                        return (
-                          <button
-                            key={opt.id}
-                            type="button"
-                            onClick={() => {
-                              setPlayerVideoExit(opt.id);
-                              localStorage.setItem('md_player_video_exit', opt.id);
-                              window.dispatchEvent(new Event('md-player-settings-changed'));
-                              onShowToast(
-                                opt.id === 'mini'
-                                  ? 'Video will switch to mini-player on leave'
-                                  : opt.id === 'exit'
-                                  ? 'Video will exit on leave'
-                                  : 'Video will prompt on leave'
-                              );
-                            }}
-                            className={`flex items-start justify-between p-3.5 rounded-xl border text-left transition-all ${
-                              isSelected
-                                ? 'bg-surface-3/90 text-white border-brand-acc/50 ring-1 ring-brand-acc/30 shadow-sm'
-                                : 'bg-surface-2/60 text-slate-300 border-border-subtle hover:bg-surface-2 hover:border-white/10'
-                            }`}
-                          >
-                            <div className="flex flex-col gap-0.5 pr-2">
-                              <span className="font-semibold text-slate-100 text-xs">{opt.label}</span>
-                              <span className="text-[11px] text-slate-400 leading-relaxed">{opt.sub}</span>
-                            </div>
-                            <div
-                              className={`w-4 h-4 rounded-full border flex items-center justify-center shrink-0 mt-0.5 transition-colors ${
-                                isSelected ? 'border-brand-acc bg-brand-dim' : 'border-slate-500/60 bg-transparent'
-                              }`}
-                            >
-                              {isSelected && <div className="w-1.5 h-1.5 rounded-full bg-brand-acc" />}
-                            </div>
-                          </button>
-                        );
-                      })}
-                    </div>
-                  </div>
-                </div>
-
-                {/* ── Reset to Defaults button ── */}
-                <div className="flex items-center justify-between pt-4 border-t border-border-subtle/40">
-                  <div className="flex flex-col">
-                    <span className="text-slate-200 font-medium text-xs">Reset All Media Player Settings</span>
-                    <span className="text-slate-400 text-[11px]">
-                      Restore visualizer appearance, dynamic colors, beat pulse, and fullscreen exit behaviors to factory defaults
+                    <span className="font-mono text-[11px] text-[var(--text-2)] tabular-nums w-8 text-right">
+                      {playerSettings.smoothing.toFixed(2)}
                     </span>
                   </div>
+                </div>
+
+                {/* Frame rate */}
+                <div className="flex items-center justify-between gap-4 px-4 py-3 min-h-[52px]">
+                  <div className="flex flex-col min-w-0 pr-2">
+                    <span className="text-[13px] font-medium text-[var(--text)]">Frame rate</span>
+                    <span className="text-[12px] text-[var(--text-3)]">Animation rendering target</span>
+                  </div>
+                  <div className="shrink-0 flex items-center gap-1.5">
+                    {[
+                      { id: 60, label: '60 FPS' },
+                      { id: 30, label: '30 FPS' },
+                    ].map((opt) => (
+                      <button
+                        key={opt.id}
+                        type="button"
+                        onClick={() => handleUpdatePlayerSetting('performance_fps', opt.id)}
+                        className={`h-7 px-2.5 rounded-[6px] text-[11px] font-mono transition-colors active:scale-[0.97] cursor-pointer ${
+                          playerSettings.performance_fps === opt.id
+                            ? 'bg-[var(--accent)] text-[var(--on-accent)] font-semibold'
+                            : 'bg-[var(--surface-hover)] text-[var(--text-2)] hover:text-[var(--text)] border border-[var(--border)]'
+                        }`}
+                      >
+                        {opt.label}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              </div>
+
+              {/* Exit behavior container */}
+              <div className="flex flex-col gap-2">
+                <span className="text-[13px] font-medium text-[var(--text-2)] pl-1">Fullscreen exit behavior</span>
+                <div className="bg-[var(--surface)] border border-[var(--border)] rounded-[12px] divide-y divide-[var(--border)] overflow-hidden">
+                  {/* Audio exit */}
+                  <div className="flex items-center justify-between gap-4 px-4 py-3 min-h-[52px]">
+                    <div className="flex flex-col min-w-0 pr-2">
+                      <span className="text-[13px] font-medium text-[var(--text)]">When leaving fullscreen (audio)</span>
+                      <span className="text-[12px] text-[var(--text-3)]">Action when exiting full-screen audio playback</span>
+                    </div>
+                    <div className="shrink-0 flex items-center">
+                      <select
+                        value={playerAudioExit}
+                        onChange={(e) => {
+                          const val = e.target.value;
+                          setPlayerAudioExit(val);
+                          localStorage.setItem('md_player_audio_exit', val);
+                          window.dispatchEvent(new Event('md-player-settings-changed'));
+                          onShowToast(val === 'mini' ? 'Audio will switch to mini-player on leave' : 'Audio will exit on leave');
+                        }}
+                        className="h-7 px-2.5 rounded-[6px] bg-[var(--surface-hover)] border border-[var(--border)] text-[var(--text)] text-[12px] font-medium focus:outline-none focus:ring-1 focus:ring-[var(--accent)] cursor-pointer"
+                      >
+                        <option value="mini">Switch to mini-player</option>
+                        <option value="exit">Exit player</option>
+                      </select>
+                    </div>
+                  </div>
+
+                  {/* Video exit */}
+                  <div className="flex items-center justify-between gap-4 px-4 py-3 min-h-[52px]">
+                    <div className="flex flex-col min-w-0 pr-2">
+                      <span className="text-[13px] font-medium text-[var(--text)]">When leaving fullscreen (video)</span>
+                      <span className="text-[12px] text-[var(--text-3)]">Action when exiting full-screen video playback</span>
+                    </div>
+                    <div className="shrink-0 flex items-center">
+                      <select
+                        value={playerVideoExit}
+                        onChange={(e) => {
+                          const val = e.target.value;
+                          setPlayerVideoExit(val);
+                          localStorage.setItem('md_player_video_exit', val);
+                          window.dispatchEvent(new Event('md-player-settings-changed'));
+                          onShowToast(
+                            val === 'mini'
+                              ? 'Video will switch to mini-player on leave'
+                              : val === 'exit'
+                              ? 'Video will exit on leave'
+                              : 'Video will prompt on leave'
+                          );
+                        }}
+                        className="h-7 px-2.5 rounded-[6px] bg-[var(--surface-hover)] border border-[var(--border)] text-[var(--text)] text-[12px] font-medium focus:outline-none focus:ring-1 focus:ring-[var(--accent)] cursor-pointer"
+                      >
+                        <option value="ask">Ask every time</option>
+                        <option value="mini">Switch to mini-player</option>
+                        <option value="exit">Exit player</option>
+                      </select>
+                    </div>
+                  </div>
+
+                  {/* Reset defaults */}
+                  <div className="flex items-center justify-between gap-4 px-4 py-3 min-h-[52px]">
+                    <div className="flex flex-col min-w-0 pr-2">
+                      <span className="text-[13px] font-medium text-[var(--text)]">Reset player settings</span>
+                      <span className="text-[12px] text-[var(--text-3)]">Restore visualizer and exit behavior to defaults</span>
+                    </div>
+                    <div className="shrink-0 flex items-center">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          const defaults = {
+                            art_display: 'card',
+                            background_mode: 'blurred',
+                            visualizer_style: 'bars',
+                            use_art_colors: true,
+                            beat_pulse: true,
+                            beat_pulse_intensity: 'subtle',
+                            sensitivity: 1.0,
+                            smoothing: 0.8,
+                            performance_fps: 60,
+                          };
+                          setPlayerSettings(defaults);
+                          api.setMediaPlayerSettings(defaults);
+                          setPlayerAudioExit('mini');
+                          setPlayerVideoExit('ask');
+                          localStorage.setItem('md_player_audio_exit', 'mini');
+                          localStorage.setItem('md_player_video_exit', 'ask');
+                          window.dispatchEvent(new Event('md-player-settings-changed'));
+                          onShowToast('Player settings restored to defaults');
+                        }}
+                        className="h-7 px-3 rounded-[6px] bg-[var(--surface-hover)] hover:bg-[var(--raised)] text-[var(--text)] text-[12px] font-medium border border-[var(--border)] transition-colors active:scale-[0.97] cursor-pointer flex items-center gap-1.5"
+                      >
+                        <RotateCcw className="w-3.5 h-3.5" />
+                        <span>Reset to defaults</span>
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          )}
+
+          {/* ══════════ SECTION: UPDATES ══════════ */}
+          {activeTab === 'updates' && (
+            <div className="flex flex-col gap-6">
+              <div className="flex items-center justify-between flex-wrap gap-3">
+                <div className="flex flex-col gap-1">
+                  <h2 className="text-[20px] font-semibold text-[var(--text)] tracking-tight">Updates</h2>
+                  <p className="text-[12px] text-[var(--text-3)]">Application releases and extractor components</p>
+                </div>
+                <div className="flex items-center gap-2">
                   <button
                     type="button"
-                    onClick={() => {
-                      const defaults = {
-                        art_display: 'card',
-                        background_mode: 'blurred',
-                        visualizer_style: 'bars',
-                        use_art_colors: true,
-                        beat_pulse: true,
-                        beat_pulse_intensity: 'subtle',
-                        sensitivity: 1.0,
-                        smoothing: 0.8,
-                        performance_fps: 60,
-                      };
-                      setPlayerSettings(defaults);
-                      api.setMediaPlayerSettings(defaults);
-                      setPlayerAudioExit('mini');
-                      setPlayerVideoExit('ask');
-                      localStorage.setItem('md_player_audio_exit', 'mini');
-                      localStorage.setItem('md_player_video_exit', 'ask');
-                      window.dispatchEvent(new Event('md-player-settings-changed'));
-                      onShowToast('Media player settings restored to defaults');
-                    }}
-                    className="px-3.5 py-1.5 rounded-xl bg-surface-3 hover:bg-surface-4 text-slate-300 hover:text-white font-semibold text-xs border border-border-subtle transition-all flex items-center gap-1.5"
+                    onClick={handleCheckAllUpdates}
+                    disabled={isCheckingAll || isAutoUpdatingAll}
+                    className="h-7 px-3 rounded-[6px] bg-[var(--surface-hover)] hover:bg-[var(--raised)] disabled:opacity-50 text-[var(--text)] text-[12px] font-medium border border-[var(--border)] transition-colors active:scale-[0.97] flex items-center gap-1.5 cursor-pointer"
                   >
-                    <RotateCcw className="w-3.5 h-3.5" />
-                    <span>Reset to Defaults</span>
+                    <RefreshCw className={`w-3.5 h-3.5 ${isCheckingAll ? 'animate-spin text-[var(--accent)]' : ''}`} />
+                    <span>{isCheckingAll ? 'Checking…' : 'Check all'}</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={handleAutoUpdateAll}
+                    disabled={isAutoUpdatingAll || isCheckingAll}
+                    className="h-7 px-3 rounded-[6px] bg-[var(--accent)] hover:opacity-95 disabled:opacity-50 text-[var(--on-accent)] text-[12px] font-semibold transition-opacity active:scale-[0.97] flex items-center gap-1.5 cursor-pointer"
+                  >
+                    <Zap className="w-3.5 h-3.5" />
+                    <span>{isAutoUpdatingAll ? 'Updating…' : 'Auto-update all'}</span>
                   </button>
                 </div>
               </div>
-            )}
-          </div>
-        </div>
-      </div>
 
-      {/* ── SECTION 3: EXTRACTOR ENGINES & UPDATES (WINDOWS 11 STYLE) ── */}
-      <div className="flex flex-col gap-2.5 w-full">
-        <span className="text-xs font-bold text-slate-400/90 uppercase tracking-wider pl-1 select-none">
-          Extractor Engines & Updates
-        </span>
-        <div className="flex flex-col gap-3">
-          {/* Row 5: Updates & Extractor Engines Suite */}
-          <div className="flex flex-col w-full">
-            <div
-              onClick={() => toggleSection('updates')}
-              className="px-5 py-4 min-h-[68px] sm:min-h-[72px] flex items-center justify-between cursor-pointer hover:bg-surface-2/60 transition-colors select-none gap-4 rounded-2xl bg-surface-1/90 backdrop-blur-md border border-border-subtle hover:border-white/10 shadow-sm"
-            >
-              <div className="flex items-center gap-4 min-w-0">
-                <div className="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-surface-2/90 border border-border-subtle/70 flex items-center justify-center text-slate-300 shrink-0 shadow-sm">
-                  <DownloadCloud className="w-5 h-5 text-brand-acc" />
+              {isAutoUpdatingAll && autoUpdateStatusMsg && (
+                <div className="p-3 rounded-[6px] bg-[var(--surface-hover)] border border-[var(--border)] flex items-center gap-2.5 text-[12px] text-[var(--accent)]">
+                  <RefreshCw className="w-3.5 h-3.5 animate-spin shrink-0" />
+                  <span>{autoUpdateStatusMsg}</span>
                 </div>
-                <div className="flex flex-col min-w-0">
-                  <div className="flex items-center gap-2">
-                    <span className="text-[15px] font-semibold text-slate-100 tracking-tight leading-snug">
-                      Updates & Engines Suite
-                    </span>
-                    {anyUpdateAvailable && (
-                      <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-500/20 text-amber-400 border border-amber-500/30 animate-pulse">
-                        Update Available
-                      </span>
-                    )}
+              )}
+
+              {/* Automated updates container */}
+              <div className="bg-[var(--surface)] border border-[var(--border)] rounded-[12px] divide-y divide-[var(--border)] overflow-hidden">
+                <div className="flex items-center justify-between gap-4 px-4 py-3 min-h-[52px]">
+                  <div className="flex flex-col min-w-0 pr-2">
+                    <span className="text-[13px] font-medium text-[var(--text)]">Auto-update engines in background</span>
+                    <span className="text-[12px] text-[var(--text-3)]">Automatically install extractor component updates</span>
                   </div>
-                  <span className="text-xs text-slate-400 font-normal leading-normal mt-0.5 truncate">
-                    Independent engine updates & auto-updater (yt-dlp, gallery-dl, FFmpeg)
-                  </span>
+                  <div className="shrink-0 flex items-center">
+                    <ToggleSwitch
+                      checked={autoDownloadEngines}
+                      ariaLabel="Auto-update engines in background"
+                      onChange={(val) => {
+                        setAutoDownloadEngines(val);
+                        localStorage.setItem('md_auto_download_engines', String(val));
+                        onShowToast(val ? 'Engine auto-update enabled' : 'Engine auto-update disabled');
+                      }}
+                    />
+                  </div>
+                </div>
+
+                <div className="flex items-center justify-between gap-4 px-4 py-3 min-h-[52px]">
+                  <div className="flex flex-col min-w-0 pr-2">
+                    <span className="text-[13px] font-medium text-[var(--text)]">Check for updates on launch</span>
+                    <span className="text-[12px] text-[var(--text-3)]">Scan upstream repositories on application startup</span>
+                  </div>
+                  <div className="shrink-0 flex items-center">
+                    <ToggleSwitch
+                      checked={autoUpdateEnabled}
+                      ariaLabel="Check for updates on launch"
+                      onChange={(val) => {
+                        setAutoUpdateEnabled(val);
+                        localStorage.setItem('md_auto_update', String(val));
+                        onShowToast(val ? 'Startup update checks enabled' : 'Startup update checks disabled');
+                      }}
+                    />
+                  </div>
                 </div>
               </div>
 
-              {/* Win11 Right-side status badge & Chevron */}
-              <div className="flex items-center gap-3 shrink-0">
-                {anyUpdateAvailable ? (
-                  <span className="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-amber-500/10 text-amber-400 border border-amber-500/30">
-                    <ArrowUpCircle className="w-3.5 h-3.5" />
-                    Update Available
-                  </span>
-                ) : (
-                  <span className="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
-                    <Check className="w-3.5 h-3.5" />
-                    All Engines Ready
-                  </span>
-                )}
-                <ChevronDown
-                  className={`w-4.5 h-4.5 text-slate-400 transition-transform duration-200 ${
-                    activeSection === 'updates' ? 'rotate-180 text-brand-acc' : ''
-                  }`}
-                />
-              </div>
-            </div>
-
-            {activeSection === 'updates' && (
-              <div className="mt-1.5 p-6 rounded-2xl bg-surface-1/90 backdrop-blur-md border border-border-subtle shadow-md flex flex-col gap-5 text-xs animate-fade-in">
-                {/* Header Action Bar */}
-                <div className="flex items-center justify-between flex-wrap gap-3 pb-3 border-b border-border-subtle/40">
-                  <div className="flex flex-col">
-                    <span className="text-slate-200 font-semibold text-xs">Centralized Update Management</span>
-                    <span className="text-slate-400 text-[11px]">
-                      Engines and core application can check & update independently
-                    </span>
-                  </div>
-                  <div className="flex items-center gap-2">
-                    <button
-                      onClick={handleCheckAllUpdates}
-                      disabled={isCheckingAll || isAutoUpdatingAll}
-                      className="px-3.5 py-1.5 rounded-xl bg-surface-3 hover:bg-surface-4 disabled:opacity-50 text-slate-200 font-semibold text-xs flex items-center gap-1.5 transition-all border border-border-subtle"
-                    >
-                      <RefreshCw className={`w-3.5 h-3.5 ${isCheckingAll ? 'animate-spin text-brand-acc' : ''}`} />
-                      <span>{isCheckingAll ? 'Checking All…' : 'Check All'}</span>
-                    </button>
-                    <button
-                      onClick={handleAutoUpdateAll}
-                      disabled={isAutoUpdatingAll || isCheckingAll}
-                      className="px-3.5 py-1.5 rounded-xl bg-brand-acc hover:opacity-95 disabled:opacity-50 text-slate-950 font-bold text-xs shadow-glow flex items-center gap-1.5 transition-all"
-                    >
-                      <Zap className={`w-3.5 h-3.5 ${isAutoUpdatingAll ? 'animate-bounce' : ''}`} />
-                      <span>{isAutoUpdatingAll ? 'Auto-Updating…' : 'Auto-Update All'}</span>
-                    </button>
-                  </div>
-                </div>
-
-                {/* Auto Update Status Banner */}
-                {isAutoUpdatingAll && autoUpdateStatusMsg && (
-                  <div className="p-3.5 rounded-xl bg-brand-dim border border-brand-border flex items-center gap-2.5 text-xs text-brand-acc font-medium animate-pulse">
-                    <RefreshCw className="w-4 h-4 animate-spin shrink-0" />
-                    <span>{autoUpdateStatusMsg}</span>
-                  </div>
-                )}
-
-                {/* Top Subgrid: Automation Settings + App Update Card */}
-                <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 w-full">
-                  {/* 1. Automation Preferences (TOGGLE SWITCHES) */}
-                  <div className="p-4 rounded-xl bg-surface-2/80 border border-border-subtle flex flex-col justify-between gap-3">
-                    <div className="flex flex-col gap-3">
-                      <span className="text-slate-300 font-semibold text-[11px] uppercase tracking-wider block">
-                        Automated Updates
+              {/* Desktop App Card */}
+              <div className="flex flex-col gap-2">
+                <span className="text-[13px] font-medium text-[var(--text-2)] pl-1">Desktop application</span>
+                <div className="bg-[var(--surface)] border border-[var(--border)] rounded-[12px] p-4 flex flex-col gap-3">
+                  <div className="flex items-center justify-between flex-wrap gap-2">
+                    <div className="flex items-center gap-2">
+                      <span className="text-[13px] font-semibold text-[var(--text)]">NovaDrop Desktop</span>
+                      <span className="font-mono text-[11px] text-[var(--text-2)] bg-[var(--surface-hover)] px-1.5 py-0.5 rounded-[4px] border border-[var(--border)]">
+                        v{versions.app || '0.5.5'}
                       </span>
-                      <div className="flex items-center justify-between gap-3">
-                        <div className="flex flex-col">
-                          <span className="text-slate-200 font-medium text-xs">Auto-update engines in background</span>
-                          <span className="text-slate-400 text-[11px]">Automatically install extractor engine patches</span>
-                        </div>
-                        <ToggleSwitch
-                          checked={autoDownloadEngines}
-                          ariaLabel="Auto-update engines in background"
-                          onChange={(val) => {
-                            setAutoDownloadEngines(val);
-                            localStorage.setItem('md_auto_download_engines', String(val));
-                            onShowToast(val ? 'Engine auto-update enabled' : 'Engine auto-update disabled');
-                          }}
-                        />
-                      </div>
-
-                      <div className="flex items-center justify-between gap-3 pt-2 border-t border-border-subtle/30">
-                        <div className="flex flex-col">
-                          <span className="text-slate-200 font-medium text-xs">Check for updates on launch</span>
-                          <span className="text-slate-400 text-[11px]">Scan upstream repositories on startup</span>
-                        </div>
-                        <ToggleSwitch
-                          checked={autoUpdateEnabled}
-                          ariaLabel="Check for updates on launch"
-                          onChange={(val) => {
-                            setAutoUpdateEnabled(val);
-                            localStorage.setItem('md_auto_update', String(val));
-                            onShowToast(val ? 'Startup update checks enabled' : 'Startup update checks disabled');
-                          }}
-                        />
-                      </div>
                     </div>
-                    <div className="pt-2 border-t border-border-subtle/40 flex items-center justify-between text-[11px] text-slate-400">
-                      <span>Applies to: yt-dlp, gallery-dl & FFmpeg</span>
-                      <span className="text-brand-acc font-medium">Zero UAC required</span>
-                    </div>
-                  </div>
-
-                  {/* 2. NovaDrop Desktop App Card */}
-                  <div className="p-4 rounded-xl bg-surface-2/80 border border-border-subtle flex flex-col justify-between gap-3 hover:border-white/10 transition-all">
-                    <div>
-                      <div className="flex items-center justify-between flex-wrap gap-2 mb-2">
-                        <div className="flex items-center gap-2.5">
-                          <div className="w-8 h-8 rounded-xl overflow-hidden border border-white/10 bg-black flex items-center justify-center shadow-sm shrink-0">
-                            <img src={novadropIcon} alt="NovaDrop" className="w-full h-full object-contain" />
-                          </div>
-                          <div className="flex flex-col">
-                            <div className="flex items-center gap-2">
-                              <span className="font-bold text-slate-100 text-xs">NovaDrop Desktop App</span>
-                              <span className="px-2 py-0.5 rounded-full text-[10px] font-mono font-semibold bg-surface-3 text-slate-300 border border-border-subtle">
-                                v{versions.app || '0.5.5'}
-                              </span>
-                            </div>
-                            <span className="text-[10px] text-slate-400">Core Windows 11 Runtime</span>
-                          </div>
-                        </div>
-
-                        {/* App Status Pill */}
-                        <div className="flex items-center gap-2">
-                          {appState.downloading ? (
-                            <span className="px-2.5 py-1 rounded-full text-[10px] font-semibold bg-blue-500/20 text-blue-400 border border-blue-500/30 flex items-center gap-1.5 animate-pulse">
-                              <RefreshCw className="w-3 h-3 animate-spin" />
-                              Downloading…
-                            </span>
-                          ) : appState.installerPath ? (
-                            <span className="px-2.5 py-1 rounded-full text-[10px] font-semibold bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 flex items-center gap-1.5">
-                              <CheckCircle2 className="w-3 h-3" />
-                              Ready to Install
-                            </span>
-                          ) : appState.info?.update_available ? (
-                            <span className="px-2.5 py-1 rounded-full text-[10px] font-semibold bg-amber-500/20 text-amber-300 border border-amber-500/40 flex items-center gap-1.5 shadow-sm">
-                              <ArrowUpCircle className="w-3 h-3 text-amber-400" />
-                              v{appState.info.latest_version} Available
-                            </span>
-                          ) : appState.info ? (
-                            <span className="px-2.5 py-1 rounded-full text-[10px] font-semibold bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 flex items-center gap-1.5">
-                              <Check className="w-3 h-3" />
-                              Up to date
-                            </span>
-                          ) : (appState.checking || isCheckingAll) ? (
-                            <span className="px-2.5 py-1 rounded-full text-[10px] font-semibold bg-brand-dim text-brand-acc border border-brand-border flex items-center gap-1.5 animate-pulse">
-                              <RefreshCw className="w-3 h-3 animate-spin" />
-                              Checking…
-                            </span>
-                          ) : (
-                            <span className="px-2.5 py-1 rounded-full text-[10px] font-semibold bg-surface-3 text-slate-400 border border-border-subtle flex items-center gap-1.5">
-                              <ShieldCheck className="w-3 h-3 text-slate-400" />
-                              Ready
-                            </span>
-                          )}
-                        </div>
-                      </div>
-
-                      <p className="text-[11px] text-slate-400">
-                        {appState.info?.latest_version
-                          ? `Latest release upstream: v${appState.info.latest_version}`
-                          : 'Desktop client, integrated media players, and system tray integration'}
-                      </p>
-                    </div>
-
-                    {/* Progress bar for App */}
-                    {appState.downloading && appState.progress && (
-                      <div className="flex flex-col gap-1.5">
-                        <div className="flex justify-between text-[11px] text-slate-400 font-mono">
-                          <span>Downloading installer…</span>
-                          <span>{appState.progress.percent}% · {appState.progress.speed}</span>
-                        </div>
-                        <div className="w-full h-1.5 rounded-full bg-surface-3 overflow-hidden">
-                          <div
-                            className="h-full bg-brand-acc rounded-full transition-all duration-200"
-                            style={{ width: `${appState.progress.percent}%` }}
-                          />
-                        </div>
-                      </div>
-                    )}
-
-                    {/* App Action Buttons */}
-                    <div className="flex items-center justify-between pt-2 border-t border-border-subtle/40">
-                      <span className="text-[11px] text-slate-400">
-                        {appState.installerPath ? 'Ready to install' : 'Official GitHub Releases'}
-                      </span>
-                      <div className="flex items-center gap-2">
+                    <div className="flex items-center gap-2">
+                      {appState.downloading ? (
+                        <span className="text-[11px] font-mono text-[var(--accent)] flex items-center gap-1.5">
+                          <RefreshCw className="w-3 h-3 animate-spin" />
+                          <span>Downloading… {appState.progress?.percent || 0}%</span>
+                        </span>
+                      ) : appState.installerPath ? (
                         <button
+                          type="button"
+                          onClick={handleInstallApp}
+                          className="h-7 px-3 rounded-[6px] bg-[var(--accent)] hover:opacity-95 text-[var(--on-accent)] text-[12px] font-semibold transition-opacity active:scale-[0.97] flex items-center gap-1.5 cursor-pointer"
+                        >
+                          <Zap className="w-3.5 h-3.5" />
+                          <span>Install and relaunch</span>
+                        </button>
+                      ) : appState.info?.update_available ? (
+                        (appState.info?.has_direct_installer !== false && (appState.info?.asset_url || appState.info?.download_url)) ? (
+                          <button
+                            type="button"
+                            onClick={handleDownloadApp}
+                            disabled={appState.downloading}
+                            className="h-7 px-3 rounded-[6px] bg-[var(--accent)] hover:opacity-95 text-[var(--on-accent)] text-[12px] font-semibold transition-opacity active:scale-[0.97] flex items-center gap-1.5 cursor-pointer"
+                          >
+                            <Download className="w-3.5 h-3.5" />
+                            <span>Download v{appState.info.latest_version}</span>
+                          </button>
+                        ) : (
+                          <button
+                            type="button"
+                            onClick={() => {
+                              const url = appState.info?.html_url || 'https://github.com/Brandon-Morision/Media-Downloader/releases';
+                              onShowToast('Opening release page…');
+                              api.openUrlExternal(url);
+                            }}
+                            className="h-7 px-3 rounded-[6px] bg-[var(--surface-hover)] hover:bg-[var(--raised)] text-[var(--text)] text-[12px] font-medium border border-[var(--border)] transition-colors active:scale-[0.97] flex items-center gap-1.5 cursor-pointer"
+                          >
+                            <ExternalLink className="w-3.5 h-3.5" />
+                            <span>View on GitHub</span>
+                          </button>
+                        )
+                      ) : (
+                        <button
+                          type="button"
                           onClick={handleCheckApp}
                           disabled={appState.checking || appState.downloading || isCheckingAll}
-                          className="px-3 py-1.5 rounded-xl bg-surface-3 hover:bg-surface-4 disabled:opacity-50 text-slate-200 font-semibold text-xs flex items-center gap-1.5 border border-border-subtle transition-all cursor-pointer"
+                          className="h-7 px-3 rounded-[6px] bg-[var(--surface-hover)] hover:bg-[var(--raised)] disabled:opacity-50 text-[var(--text)] text-[12px] font-medium border border-[var(--border)] transition-colors active:scale-[0.97] flex items-center gap-1.5 cursor-pointer"
                         >
-                          <RefreshCw className={`w-3.5 h-3.5 ${appState.checking || isCheckingAll ? 'animate-spin text-brand-acc' : ''}`} />
+                          <RefreshCw className={`w-3.5 h-3.5 ${appState.checking || isCheckingAll ? 'animate-spin text-[var(--accent)]' : ''}`} />
                           <span>{appState.checking || isCheckingAll ? 'Checking…' : 'Check'}</span>
                         </button>
-
-                        {appState.installerPath ? (
-                          <button
-                            onClick={handleInstallApp}
-                            className="px-3.5 py-1.5 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-slate-950 font-bold text-xs flex items-center gap-1.5 shadow-glow transition-all cursor-pointer"
-                          >
-                            <Zap className="w-3.5 h-3.5" />
-                            <span>Install & Relaunch</span>
-                          </button>
-                        ) : appState.info?.update_available ? (
-                          (appState.info?.has_direct_installer !== false && (appState.info?.asset_url || appState.info?.download_url)) ? (
-                            <button
-                              onClick={handleDownloadApp}
-                              disabled={appState.downloading}
-                              className="px-3 py-1.5 rounded-xl bg-brand-acc hover:opacity-95 text-slate-950 font-bold text-xs flex items-center gap-1.5 shadow-glow transition-all cursor-pointer"
-                            >
-                              <Download className="w-3.5 h-3.5" />
-                              <span>Download Update</span>
-                            </button>
-                          ) : (
-                            <button
-                              onClick={() => {
-                                const url = appState.info?.html_url || 'https://github.com/Brandon-Morision/Media-Downloader/releases';
-                                onShowToast('Opening release page…');
-                                api.openUrlExternal(url);
-                              }}
-                              className="px-3 py-1.5 rounded-xl bg-surface-3 hover:bg-surface-4 text-brand-acc font-semibold text-xs flex items-center gap-1.5 border border-brand-acc/30 transition-all cursor-pointer"
-                            >
-                              <ExternalLink className="w-3.5 h-3.5" />
-                              <span>View on GitHub</span>
-                            </button>
-                          )
-                        ) : null}
-                      </div>
+                      )}
                     </div>
                   </div>
+
+                  {/* App progress bar */}
+                  {appState.downloading && appState.progress && (
+                    <div className="w-full bg-[var(--surface-hover)] h-1 rounded-[6px] overflow-hidden">
+                      <div
+                        className="h-full bg-[var(--accent)] transition-transform duration-150 origin-left"
+                        style={{ transform: `scaleX(${(appState.progress.percent || 0) / 100})` }}
+                      />
+                    </div>
+                  )}
                 </div>
+              </div>
 
-                {/* 3. Individual Extractor Engines Suite (DYNAMIC RESPONSIVE GRID) */}
-                <div className="flex flex-col gap-3 w-full">
-                  <div className="flex items-center justify-between">
-                    <span className="text-slate-300 font-semibold text-[11px] uppercase tracking-wider">
-                      Independent Extractor Engines
-                    </span>
-                    <span className="text-slate-400 text-[11px]">
-                      Isolated tool binaries with automatic fallback
-                    </span>
-                  </div>
+              {/* Extractor Engines container */}
+              <div className="flex flex-col gap-2">
+                <span className="text-[13px] font-medium text-[var(--text-2)] pl-1">Extractor engines</span>
+                <div className="bg-[var(--surface)] border border-[var(--border)] rounded-[12px] divide-y divide-[var(--border)] overflow-hidden">
+                  {ENGINE_METADATA.map((engine) => {
+                    const state = engineStates[engine.id] || {};
+                    const currentVer = versions[engine.id];
+                    const hasUpdate = state.info?.update_available;
+                    const latestVer = state.info?.latest_version;
+                    const isUserTool = toolMeta[engine.id]?.is_user_tool;
 
-                  <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4 w-full">
-                    {ENGINE_METADATA.map((engine) => {
-                      const state = engineStates[engine.id] || {};
-                      const currentVer = versions[engine.id];
-                      const hasUpdate = state.info?.update_available;
-                      const latestVer = state.info?.latest_version;
-                      const isUserTool = toolMeta[engine.id]?.is_user_tool;
-
-                      return (
-                        <div
-                          key={engine.id}
-                          className="p-4 rounded-xl bg-surface-2/80 border border-border-subtle flex flex-col justify-between gap-3.5 hover:border-white/10 transition-all shadow-sm"
-                        >
-                          <div>
-                            {/* Card Header */}
-                            <div className="flex items-center justify-between gap-2 mb-2">
-                              <div className="flex items-center gap-2.5 min-w-0">
-                                <div className={`w-8 h-8 rounded-xl bg-surface-3 flex items-center justify-center shrink-0 border ${engine.color.split(' ')[0]}`}>
-                                  <Cpu className={`w-4 h-4 ${engine.iconColor}`} />
-                                </div>
-                                <div className="flex flex-col min-w-0">
-                                  <span className="font-bold text-slate-100 text-xs truncate">{engine.name}</span>
-                                  <span className="text-[10px] text-slate-400 truncate">{engine.tag}</span>
-                                </div>
-                              </div>
-
-                              {/* Status Badge */}
-                              <div className="shrink-0">
-                                {state.updating ? (
-                                  <span className="px-2.5 py-1 rounded-full text-[10px] font-semibold bg-blue-500/20 text-blue-400 border border-blue-500/30 flex items-center gap-1.5 animate-pulse">
-                                    <RefreshCw className="w-3 h-3 animate-spin" />
-                                    Updating…
-                                  </span>
-                                ) : (state.checking || isCheckingAll) ? (
-                                  <span className="px-2.5 py-1 rounded-full text-[10px] font-semibold bg-brand-dim text-brand-acc border border-brand-border flex items-center gap-1.5 animate-pulse">
-                                    <RefreshCw className="w-3 h-3 animate-spin" />
-                                    Checking…
-                                  </span>
-                                ) : hasUpdate ? (
-                                  <span className="px-2.5 py-1 rounded-full text-[10px] font-semibold bg-amber-500/20 text-amber-300 border border-amber-500/40 flex items-center gap-1.5 shadow-sm">
-                                    <ArrowUpCircle className="w-3 h-3 text-amber-400" />
-                                    Update Available
-                                  </span>
-                                ) : state.info ? (
-                                  <span className="px-2.5 py-1 rounded-full text-[10px] font-semibold bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 flex items-center gap-1.5">
-                                    <CheckCircle2 className="w-3 h-3" />
-                                    Up to date
-                                  </span>
-                                ) : state.error ? (
-                                  <span className="px-2.5 py-1 rounded-full text-[10px] font-semibold bg-rose-500/15 text-rose-400 border border-rose-500/30 flex items-center gap-1.5">
-                                    <AlertTriangle className="w-3 h-3" />
-                                    Check failed
-                                  </span>
-                                ) : (
-                                  <span className="px-2.5 py-1 rounded-full text-[10px] font-semibold bg-surface-3 text-slate-400 border border-border-subtle flex items-center gap-1.5">
-                                    <ShieldCheck className="w-3 h-3 text-slate-400" />
-                                    Ready
-                                  </span>
-                                )}
-                              </div>
+                    return (
+                      <div key={engine.id} className="flex flex-col px-4 py-3 gap-2">
+                        <div className="flex items-center justify-between gap-4">
+                          <div className="flex flex-col min-w-0 pr-2">
+                            <div className="flex items-center gap-2">
+                              <span className="text-[13px] font-medium text-[var(--text)]">{engine.name}</span>
+                              {isUserTool !== undefined && (
+                                <span className="font-mono text-[10px] text-[var(--text-3)] bg-[var(--surface-hover)] px-1 rounded-[4px] border border-[var(--border)]">
+                                  {isUserTool ? 'Patch' : 'Core'}
+                                </span>
+                              )}
                             </div>
-
-                            <p className="text-[11px] text-slate-400 min-h-[32px] line-clamp-2">{engine.desc}</p>
+                            <span className="text-[12px] text-[var(--text-3)] truncate">{engine.desc}</span>
                           </div>
 
-                          {/* Version & Status Matrix Box */}
-                          <div className="bg-surface-3/40 p-3 rounded-xl border border-border-subtle/60 flex flex-col gap-2.5">
-                            <div className="grid grid-cols-2 gap-2 text-xs">
-                              {/* Installed Box */}
-                              <div className="flex flex-col gap-1 p-2 rounded-lg bg-surface-1/50 border border-border-subtle/40">
-                                <div className="flex items-center justify-between">
-                                  <span className="text-[10px] font-medium uppercase tracking-wider text-slate-400">Installed</span>
-                                  {isUserTool !== undefined && (
-                                    <span className={`text-[9px] px-1 rounded font-medium ${isUserTool ? 'bg-brand-dim text-brand-acc' : 'bg-surface-3 text-slate-400'}`}>
-                                      {isUserTool ? 'Patch' : 'Core'}
-                                    </span>
-                                  )}
-                                </div>
-                                <div className="flex items-center gap-1.5 min-w-0">
-                                  {isLoadingVersions ? (
-                                    <span className="text-[11px] text-slate-400 flex items-center gap-1">
-                                      <RefreshCw className="w-3 h-3 animate-spin text-brand-acc" /> Detecting…
-                                    </span>
-                                  ) : (
-                                    <span className="font-mono text-[11px] font-semibold text-slate-200 truncate" title={currentVer}>
-                                      {currentVer || 'Not detected'}
-                                    </span>
-                                  )}
-                                </div>
-                              </div>
-
-                              {/* Latest Release Box */}
-                              <div className={`flex flex-col gap-1 p-2 rounded-lg border ${
-                                hasUpdate 
-                                  ? 'bg-amber-500/10 border-amber-500/30' 
-                                  : 'bg-surface-1/50 border-border-subtle/40'
-                              }`}>
-                                <span className="text-[10px] font-medium uppercase tracking-wider text-slate-400">Latest Release</span>
-                                <div className="flex items-center gap-1.5 min-w-0">
-                                  {(state.checking || isCheckingAll) ? (
-                                    <span className="text-[11px] text-brand-acc flex items-center gap-1">
-                                      <RefreshCw className="w-3 h-3 animate-spin" /> Scanning…
-                                    </span>
-                                  ) : latestVer ? (
-                                    <span className={`font-mono text-[11px] font-bold truncate ${hasUpdate ? 'text-amber-300' : 'text-emerald-400'}`}>
-                                      v{latestVer}
-                                    </span>
-                                  ) : (
-                                    <span className="text-[11px] text-slate-400 font-mono">Not checked</span>
-                                  )}
-                                </div>
-                              </div>
-                            </div>
-
-                            {/* Notice if update available */}
-                            {hasUpdate && (
-                              <div className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-amber-500/10 border border-amber-500/20 text-amber-300 text-[11px]">
-                                <Sparkles className="w-3.5 h-3.5 shrink-0 text-amber-400" />
-                                <span className="truncate">New upstream release ready to install</span>
-                              </div>
-                            )}
-
-                            {/* Progress bar if updating */}
-                            {state.updating && state.progress && (
-                              <div className="flex flex-col gap-1.5 pt-1">
-                                <div className="flex justify-between text-[11px] text-slate-300 font-mono">
-                                  <span className="flex items-center gap-1">
-                                    <DownloadCloud className="w-3.5 h-3.5 text-brand-acc animate-bounce" />
-                                    Downloading…
-                                  </span>
-                                  <span className="font-semibold text-brand-acc">
-                                    {state.progress.percent}% · {state.progress.speed}
-                                  </span>
-                                </div>
-                                <div className="w-full h-1.5 rounded-full bg-surface-3 overflow-hidden">
-                                  <div
-                                    className="h-full bg-brand-acc rounded-full transition-all duration-200"
-                                    style={{ width: `${state.progress.percent}%` }}
-                                  />
-                                </div>
-                              </div>
-                            )}
-
-                            {/* Error display */}
-                            {state.error && (
-                              <div className="p-2 rounded-lg bg-rose-500/10 border border-rose-500/20 text-rose-400 text-[11px]">
-                                {state.error}
-                              </div>
-                            )}
-                          </div>
-
-                          {/* Action Buttons */}
-                          <div className="flex items-center gap-2 pt-1">
+                          <div className="shrink-0 flex items-center gap-2">
                             <button
+                              type="button"
                               onClick={() => handleCheckSingleEngine(engine.id)}
                               disabled={state.checking || state.updating || isCheckingAll}
-                              className="flex-1 px-3 py-1.5 rounded-xl bg-surface-3 hover:bg-surface-4 disabled:opacity-50 text-slate-200 font-semibold text-xs flex items-center justify-center gap-1.5 border border-border-subtle transition-all cursor-pointer"
+                              className="h-7 px-3 rounded-[6px] bg-[var(--surface-hover)] hover:bg-[var(--raised)] disabled:opacity-50 text-[var(--text)] text-[12px] font-medium border border-[var(--border)] transition-colors active:scale-[0.97] flex items-center gap-1.5 cursor-pointer"
                             >
-                              <RefreshCw className={`w-3.5 h-3.5 ${state.checking || isCheckingAll ? 'animate-spin text-brand-acc' : ''}`} />
+                              <RefreshCw className={`w-3.5 h-3.5 ${state.checking || isCheckingAll ? 'animate-spin text-[var(--accent)]' : ''}`} />
                               <span>{state.checking || isCheckingAll ? 'Checking…' : 'Check'}</span>
                             </button>
 
                             {hasUpdate ? (
                               <button
+                                type="button"
                                 onClick={() => handleUpdateSingleEngine(engine.id)}
                                 disabled={state.updating}
-                                className="flex-1 px-3 py-1.5 rounded-xl bg-brand-acc hover:opacity-95 text-slate-950 font-bold text-xs flex items-center justify-center gap-1.5 shadow-glow transition-all cursor-pointer"
+                                className="h-7 px-3 rounded-[6px] bg-[var(--accent)] hover:opacity-95 text-[var(--on-accent)] text-[12px] font-semibold transition-opacity active:scale-[0.97] flex items-center gap-1.5 cursor-pointer"
                               >
                                 <Download className="w-3.5 h-3.5" />
                                 <span>Update</span>
                               </button>
                             ) : (
                               <button
+                                type="button"
                                 onClick={() => handleUpdateSingleEngine(engine.id)}
                                 disabled={state.updating || state.checking || isCheckingAll}
                                 title="Re-download and verify this engine binary"
-                                className="px-3 py-1.5 rounded-xl bg-surface-3/70 hover:bg-surface-3 disabled:opacity-40 text-slate-300 hover:text-white text-xs flex items-center justify-center gap-1.5 border border-border-subtle/50 transition-all cursor-pointer"
+                                className="h-7 px-3 rounded-[6px] bg-[var(--surface-hover)] hover:bg-[var(--raised)] disabled:opacity-40 text-[var(--text-2)] hover:text-[var(--text)] text-[12px] font-medium border border-[var(--border)] transition-colors active:scale-[0.97] cursor-pointer"
                               >
-                                <Download className="w-3 h-3 text-slate-400" />
                                 <span>Re-sync</span>
                               </button>
                             )}
                           </div>
                         </div>
-                      );
-                    })}
-                  </div>
 
-                  {/* Third-Party Notices & Open Source Attribution */}
-                  <div className="p-4 rounded-xl bg-surface-2/60 border border-border-subtle/70 flex flex-col gap-2.5 text-xs mt-1">
-                    <div className="flex items-center justify-between flex-wrap gap-2">
-                      <span className="font-semibold text-slate-200 flex items-center gap-2">
-                        <ShieldCheck className="w-4 h-4 text-brand-acc" />
-                        Third-Party Open Source Components
-                      </span>
-                      <span className="text-[11px] text-slate-400">Respectfully powered by upstream engines</span>
-                    </div>
-                    <p className="text-[11px] text-slate-400 leading-relaxed">
-                      NovaDrop orchestrates independent open-source CLI tools to provide robust media extraction. Each component remains subject to its respective upstream license:
-                    </p>
-                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 pt-1">
-                      <div className="p-3 rounded-lg bg-surface-1/60 border border-border-subtle/50 flex flex-col gap-1">
-                        <div className="flex items-center justify-between">
-                          <span className="font-bold text-slate-200">yt-dlp</span>
-                          <span className="text-[10px] font-mono text-slate-400">The Unlicense</span>
+                        {/* Version info line */}
+                        <div className="flex items-center gap-4 text-[11px] font-mono text-[var(--text-3)]">
+                          <span>
+                            Installed:{' '}
+                            <strong className="text-[var(--text-2)] font-normal">
+                              {isLoadingVersions ? 'Detecting…' : currentVer || 'Not detected'}
+                            </strong>
+                          </span>
+                          {latestVer && (
+                            <span>
+                              Latest:{' '}
+                              <strong className={`font-normal ${hasUpdate ? 'text-[var(--accent)]' : 'text-[var(--text-2)]'}`}>
+                                v{latestVer}
+                              </strong>
+                            </span>
+                          )}
+                          {hasUpdate && (
+                            <span className="text-[var(--accent)] font-sans text-[11px] font-medium">Update available</span>
+                          )}
                         </div>
-                        <span className="text-[10px] text-slate-400">Core media extractor</span>
-                        <button
-                          type="button"
-                          onClick={() => api.openUrlExternal('https://github.com/yt-dlp/yt-dlp')}
-                          className="text-[10px] text-brand-acc hover:underline flex items-center gap-1 mt-1 text-left w-fit"
-                        >
-                          <span>github.com/yt-dlp/yt-dlp</span>
-                          <ExternalLink className="w-2.5 h-2.5" />
-                        </button>
+
+                        {/* Progress bar if updating */}
+                        {state.updating && state.progress && (
+                          <div className="w-full bg-[var(--surface-hover)] h-1 rounded-[6px] overflow-hidden mt-1">
+                            <div
+                              className="h-full bg-[var(--accent)] transition-transform duration-150 origin-left"
+                              style={{ transform: `scaleX(${(state.progress.percent || 0) / 100})` }}
+                            />
+                          </div>
+                        )}
+
+                        {/* Error line */}
+                        {state.error && (
+                          <div className="text-[11px] text-[var(--danger)] mt-0.5">
+                            {state.error}
+                          </div>
+                        )}
                       </div>
-
-                      <div className="p-3 rounded-lg bg-surface-1/60 border border-border-subtle/50 flex flex-col gap-1">
-                        <div className="flex items-center justify-between">
-                          <span className="font-bold text-slate-200">gallery-dl</span>
-                          <span className="text-[10px] font-mono text-slate-400">GPL-2.0</span>
-                        </div>
-                        <span className="text-[10px] text-slate-400">Image board & gallery scraper</span>
-                        <button
-                          type="button"
-                          onClick={() => api.openUrlExternal('https://github.com/mikf/gallery-dl')}
-                          className="text-[10px] text-brand-acc hover:underline flex items-center gap-1 mt-1 text-left w-fit"
-                        >
-                          <span>github.com/mikf/gallery-dl</span>
-                          <ExternalLink className="w-2.5 h-2.5" />
-                        </button>
-                      </div>
-
-                      <div className="p-3 rounded-lg bg-surface-1/60 border border-border-subtle/50 flex flex-col gap-1">
-                        <div className="flex items-center justify-between">
-                          <span className="font-bold text-slate-200">FFmpeg</span>
-                          <span className="text-[10px] font-mono text-slate-400">LGPL-2.1+ / GPL</span>
-                        </div>
-                        <span className="text-[10px] text-slate-400">Muxing & audio transcoding</span>
-                        <button
-                          type="button"
-                          onClick={() => api.openUrlExternal('https://ffmpeg.org')}
-                          className="text-[10px] text-brand-acc hover:underline flex items-center gap-1 mt-1 text-left w-fit"
-                        >
-                          <span>ffmpeg.org</span>
-                          <ExternalLink className="w-2.5 h-2.5" />
-                        </button>
-                      </div>
-                    </div>
-                  </div>
+                    );
+                  })}
                 </div>
-              </div>
-            )}
-          </div>
-        </div>
-      </div>
-
-      {/* ── SECTION 4: INTEGRATIONS & SYSTEM (WINDOWS 11 STYLE) ── */}
-      <div className="flex flex-col gap-2.5 w-full">
-        <span className="text-xs font-bold text-slate-400/90 uppercase tracking-wider pl-1 select-none">
-          Integrations & System
-        </span>
-        <div className="flex flex-col gap-3">
-          {/* Row 6: Browser Extension */}
-          <div className="flex flex-col w-full">
-            <div
-              onClick={() => toggleSection('extension')}
-              className="px-5 py-4 min-h-[68px] sm:min-h-[72px] flex items-center justify-between cursor-pointer hover:bg-surface-2/60 transition-colors select-none gap-4 rounded-2xl bg-surface-1/90 backdrop-blur-md border border-border-subtle hover:border-white/10 shadow-sm"
-            >
-              <div className="flex items-center gap-4 min-w-0">
-                <div className="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-surface-2/90 border border-border-subtle/70 flex items-center justify-center text-slate-300 shrink-0 shadow-sm">
-                  <Puzzle className="w-5 h-5 text-brand-acc" />
-                </div>
-                <div className="flex flex-col min-w-0">
-                  <span className="text-[15px] font-semibold text-slate-100 tracking-tight leading-snug">
-                    Browser Extension
-                  </span>
-                  <span className="text-xs text-slate-400 font-normal leading-normal mt-0.5 truncate">
-                    Chrome, Edge, Brave pairing & stream sniffer
-                  </span>
-                </div>
-              </div>
-
-              {/* Win11 Right-side badge & Chevron */}
-              <div className="flex items-center gap-3 shrink-0">
-                <span className="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-brand-acc bg-brand-dim border border-brand-border font-semibold font-mono text-[11px]">
-                  <span className="w-1.5 h-1.5 rounded-full bg-brand-acc animate-pulse" />
-                  Port 6789
-                </span>
-                <ChevronDown
-                  className={`w-4.5 h-4.5 text-slate-400 transition-transform duration-200 ${
-                    activeSection === 'extension' ? 'rotate-180 text-brand-acc' : ''
-                  }`}
-                />
               </div>
             </div>
+          )}
 
-            {activeSection === 'extension' && (
-              <div className="mt-1.5 p-6 rounded-2xl bg-surface-1/90 backdrop-blur-md border border-border-subtle shadow-md flex flex-col gap-4 text-xs animate-fade-in">
-                <div className="flex items-center justify-between">
-                  <span className="text-slate-400 font-medium">Bridge Server</span>
-                  <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-brand-acc bg-brand-dim border border-brand-border font-semibold font-mono text-[11px]">
-                    <span className="w-1.5 h-1.5 rounded-full bg-brand-acc animate-pulse" />
-                    Active · 127.0.0.1:6789
-                  </span>
-                </div>
-
-                <div className="p-3.5 rounded-xl bg-surface-2 border border-border-subtle flex flex-col gap-2">
-                  <span className="text-slate-300 font-semibold">How to Install (Chrome, Edge, Brave):</span>
-                  <ol className="list-decimal list-inside text-slate-400 space-y-1 pl-1">
-                    <li>Open <code className="text-slate-200 bg-surface-3 px-1.5 py-0.5 rounded font-mono text-[11px]">chrome://extensions</code> or <code className="text-slate-200 bg-surface-3 px-1.5 py-0.5 rounded font-mono text-[11px]">edge://extensions</code></li>
-                    <li>Enable <strong className="text-slate-200">Developer mode</strong> in the top-right corner</li>
-                    <li>Click <strong className="text-slate-200">Load unpacked</strong> and select the extension directory</li>
-                  </ol>
-                </div>
-
-                <div className="flex items-center justify-between pt-1">
-                  <span className="text-slate-400">Extension Directory</span>
-                  <button
-                    onClick={async () => {
-                      try {
-                        await api.openExtensionFolder();
-                        onShowToast('Opened browser_extension folder');
-                      } catch (e) {
-                        onShowToast(`Failed to open folder: ${e.message}`, false);
-                      }
-                    }}
-                    className="px-3.5 py-1.5 rounded-xl bg-brand-acc hover:opacity-95 text-slate-950 font-bold text-xs shadow-glow flex items-center gap-1.5 transition-all"
-                  >
-                    <Folder className="w-3.5 h-3.5" />
-                    <span>Open Extension Folder</span>
-                  </button>
-                </div>
-              </div>
-            )}
-          </div>
-
-          {/* Row 7: About NovaDrop (Quick Share Style Sub-card) */}
-          <div className="flex flex-col w-full">
-            <div
-              onClick={() => toggleSection('about')}
-              className="px-5 py-4 min-h-[68px] sm:min-h-[72px] flex items-center justify-between cursor-pointer hover:bg-surface-2/60 transition-colors select-none gap-4 rounded-2xl bg-surface-1/90 backdrop-blur-md border border-border-subtle hover:border-white/10 shadow-sm"
-            >
-              <div className="flex items-center gap-4 min-w-0">
-                <div className="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-surface-2/90 border border-border-subtle/70 flex items-center justify-center text-slate-300 shrink-0 shadow-sm">
-                  <Info className="w-5 h-5 text-brand-acc" />
-                </div>
-                <div className="flex flex-col min-w-0">
-                  <span className="text-[15px] font-semibold text-slate-100 tracking-tight leading-snug">
-                    About NovaDrop
-                  </span>
-                  <span className="text-xs text-slate-400 font-normal leading-normal mt-0.5 truncate">
-                    Project details, open-source repository & license
-                  </span>
-                </div>
+          {/* ══════════ SECTION: BROWSER EXTENSION ══════════ */}
+          {activeTab === 'extension' && (
+            <div className="flex flex-col gap-6">
+              <div className="flex flex-col gap-1">
+                <h2 className="text-[20px] font-semibold text-[var(--text)] tracking-tight">Browser extension</h2>
+                <p className="text-[12px] text-[var(--text-3)]">Companion extension for Chrome, Edge, and Brave browsers</p>
               </div>
 
-              {/* Win11 Right-side badge & Chevron */}
-              <div className="flex items-center gap-3 shrink-0">
-                <span className="hidden sm:inline-flex items-center px-2.5 py-1 rounded-full text-[11px] font-mono font-semibold bg-surface-2 text-slate-300 border border-border-subtle">
-                  v{versions.app || '0.4.0'}
-                </span>
-                <ChevronDown
-                  className={`w-4.5 h-4.5 text-slate-400 transition-transform duration-200 ${
-                    activeSection === 'about' ? 'rotate-180 text-brand-acc' : ''
-                  }`}
-                />
+              <div className="bg-[var(--surface)] border border-[var(--border)] rounded-[12px] divide-y divide-[var(--border)] overflow-hidden">
+                {/* Bridge Status */}
+                <div className="flex items-center justify-between gap-4 px-4 py-3 min-h-[52px]">
+                  <div className="flex flex-col min-w-0 pr-2">
+                    <span className="text-[13px] font-medium text-[var(--text)]">Bridge server</span>
+                    <span className="text-[12px] text-[var(--text-3)]">Local WebSocket companion listener</span>
+                  </div>
+                  <div className="shrink-0 flex items-center gap-2">
+                    <span className="w-2 h-2 rounded-full bg-[var(--accent)]" />
+                    <span className="font-mono text-[11px] text-[var(--text-2)]">Active · 127.0.0.1:6789</span>
+                  </div>
+                </div>
+
+                {/* Extension Directory */}
+                <div className="flex items-center justify-between gap-4 px-4 py-3 min-h-[52px]">
+                  <div className="flex flex-col min-w-0 pr-2">
+                    <span className="text-[13px] font-medium text-[var(--text)]">Extension files</span>
+                    <span className="text-[12px] text-[var(--text-3)]">Directory containing unpacked browser extension</span>
+                  </div>
+                  <div className="shrink-0 flex items-center">
+                    <button
+                      type="button"
+                      onClick={async () => {
+                        try {
+                          await api.openExtensionFolder();
+                          onShowToast('Opened browser_extension folder');
+                        } catch (e) {
+                          onShowToast(`Failed to open folder: ${e.message}`, false);
+                        }
+                      }}
+                      className="h-7 px-3 rounded-[6px] bg-[var(--surface-hover)] hover:bg-[var(--raised)] text-[var(--text)] text-[12px] font-medium border border-[var(--border)] transition-colors active:scale-[0.97] cursor-pointer"
+                    >
+                      Open folder
+                    </button>
+                  </div>
+                </div>
+
+                {/* Quiet Details Disclosure for port & setup */}
+                <div className="px-4 py-3 bg-[var(--surface)]">
+                  <details className="group">
+                    <summary className="text-[12px] text-[var(--text-3)] hover:text-[var(--text)] cursor-pointer select-none font-medium flex items-center gap-1.5 list-none">
+                      <ChevronRight className="w-3.5 h-3.5 transition-transform duration-150 group-open:rotate-90 text-[var(--text-3)]" />
+                      <span>Connection details and manual installation</span>
+                    </summary>
+                    <div className="mt-3 pl-5 space-y-2.5 text-[12px] text-[var(--text-2)]">
+                      <div className="flex items-center gap-3">
+                        <span className="text-[var(--text-3)]">Port:</span>
+                        <code className="px-1.5 py-0.5 rounded-[4px] bg-[var(--surface-hover)] border border-[var(--border)] font-mono text-[11px] text-[var(--text)]">
+                          6789
+                        </code>
+                      </div>
+                      <div className="flex items-center gap-3">
+                        <span className="text-[var(--text-3)]">Host:</span>
+                        <code className="px-1.5 py-0.5 rounded-[4px] bg-[var(--surface-hover)] border border-[var(--border)] font-mono text-[11px] text-[var(--text)]">
+                          127.0.0.1
+                        </code>
+                      </div>
+                      <div className="pt-1 text-[var(--text-3)] leading-relaxed">
+                        To install:
+                        <ol className="list-decimal list-inside space-y-1 mt-1 pl-1 text-[var(--text-2)]">
+                          <li>
+                            Open <code className="text-[var(--text)] font-mono">chrome://extensions</code> or{' '}
+                            <code className="text-[var(--text)] font-mono">edge://extensions</code>
+                          </li>
+                          <li>Enable Developer mode in the top right</li>
+                          <li>Click Load unpacked and choose the extension directory</li>
+                        </ol>
+                      </div>
+                    </div>
+                  </details>
+                </div>
               </div>
             </div>
+          )}
 
-            {activeSection === 'about' && (
-              <div className="mt-1.5 px-6 py-5 rounded-2xl bg-surface-1/90 backdrop-blur-md border border-border-subtle shadow-md flex flex-col gap-3.5 text-xs sm:text-[13px] animate-fade-in select-text">
-                <div className="flex flex-col gap-1 text-slate-300 leading-relaxed">
-                  <span>Copyright 2024–2026 Brandon Morision. All rights reserved.</span>
-                  <button
-                    type="button"
-                    onClick={() => api.openUrlExternal('https://github.com/Brandon-Morision/Media-Downloader')}
-                    className="text-brand-acc hover:underline cursor-pointer text-left font-normal transition-colors w-fit"
-                  >
-                    NovaDrop is made possible by open source software.
-                  </button>
+          {/* ══════════ SECTION: ABOUT AND LICENCES ══════════ */}
+          {activeTab === 'about' && (
+            <div className="flex flex-col gap-6">
+              <div className="flex flex-col gap-1">
+                <h2 className="text-[20px] font-semibold text-[var(--text)] tracking-tight">About and licences</h2>
+                <p className="text-[12px] text-[var(--text-3)]">Project details, open-source repository, and third-party notices</p>
+              </div>
+
+              <div className="bg-[var(--surface)] border border-[var(--border)] rounded-[12px] divide-y divide-[var(--border)] overflow-hidden">
+                {/* App Version Row */}
+                <div className="flex items-center justify-between gap-4 px-4 py-3 min-h-[52px]">
+                  <div className="flex flex-col min-w-0 pr-2">
+                    <span className="text-[13px] font-medium text-[var(--text)]">NovaDrop</span>
+                    <span className="font-mono text-[11px] text-[var(--text-3)]">v{versions.app || '0.5.5'}</span>
+                  </div>
+                  <div className="shrink-0 flex items-center">
+                    <span className="text-[12px] text-[var(--text-3)]">© 2024–2026 Brandon Morision</span>
+                  </div>
                 </div>
 
-                <div className="flex items-center flex-wrap gap-2.5 pt-1.5">
-                  <button
-                    type="button"
-                    onClick={() => setShowTermsModal(true)}
-                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-surface-3 hover:bg-surface-4 text-slate-200 hover:text-white font-semibold text-xs border border-border-subtle transition-all cursor-pointer shadow-sm"
-                  >
-                    <FileText className="w-3.5 h-3.5 text-brand-acc" />
-                    <span>Terms of Use & Legal Notices</span>
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => api.openUrlExternal('https://github.com/Brandon-Morision/Media-Downloader')}
-                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-surface-2 hover:bg-surface-3 text-slate-400 hover:text-slate-200 text-xs border border-border-subtle/60 transition-all cursor-pointer"
-                  >
-                    <ExternalLink className="w-3.5 h-3.5" />
-                    <span>GitHub Repository</span>
-                  </button>
+                {/* Terms of use */}
+                <div className="flex items-center justify-between gap-4 px-4 py-3 min-h-[52px]">
+                  <div className="flex flex-col min-w-0 pr-2">
+                    <span className="text-[13px] font-medium text-[var(--text)]">Terms of use and legal notices</span>
+                    <span className="text-[12px] text-[var(--text-3)]">Software license, acceptable use, and privacy disclosure</span>
+                  </div>
+                  <div className="shrink-0 flex items-center">
+                    <button
+                      type="button"
+                      onClick={() => setShowTermsModal(true)}
+                      className="h-7 px-3 rounded-[6px] bg-[var(--surface-hover)] hover:bg-[var(--raised)] text-[var(--text)] text-[12px] font-medium border border-[var(--border)] transition-colors active:scale-[0.97] cursor-pointer flex items-center gap-1.5"
+                    >
+                      <FileText className="w-3.5 h-3.5 text-[var(--text-3)]" />
+                      <span>View terms</span>
+                    </button>
+                  </div>
+                </div>
+
+                {/* Source code */}
+                <div className="flex items-center justify-between gap-4 px-4 py-3 min-h-[52px]">
+                  <div className="flex flex-col min-w-0 pr-2">
+                    <span className="text-[13px] font-medium text-[var(--text)]">Source code repository</span>
+                    <span className="text-[12px] text-[var(--text-3)]">Project page, issues, and release notes on GitHub</span>
+                  </div>
+                  <div className="shrink-0 flex items-center">
+                    <button
+                      type="button"
+                      onClick={() => api.openUrlExternal('https://github.com/Brandon-Morision/Media-Downloader')}
+                      className="h-7 px-3 rounded-[6px] bg-[var(--surface-hover)] hover:bg-[var(--raised)] text-[var(--text)] text-[12px] font-medium border border-[var(--border)] transition-colors active:scale-[0.97] cursor-pointer flex items-center gap-1.5"
+                    >
+                      <ExternalLink className="w-3.5 h-3.5 text-[var(--text-3)]" />
+                      <span>GitHub</span>
+                    </button>
+                  </div>
                 </div>
               </div>
-            )}
-          </div>
-        </div>
-      </div>
 
-      {/* ── TERMS OF USE & LEGAL MODAL ── */}
+              {/* Open source components list */}
+              <div className="flex flex-col gap-2">
+                <span className="text-[13px] font-medium text-[var(--text-2)] pl-1">Third-party open-source components</span>
+                <div className="bg-[var(--surface)] border border-[var(--border)] rounded-[12px] divide-y divide-[var(--border)] overflow-hidden">
+                  <div className="flex items-center justify-between gap-4 px-4 py-3 min-h-[52px]">
+                    <div className="flex flex-col min-w-0 pr-2">
+                      <div className="flex items-center gap-2">
+                        <span className="text-[13px] font-medium text-[var(--text)]">yt-dlp</span>
+                        <span className="font-mono text-[10px] text-[var(--text-3)] bg-[var(--surface-hover)] px-1 rounded-[4px] border border-[var(--border)]">
+                          The Unlicense
+                        </span>
+                      </div>
+                      <span className="text-[12px] text-[var(--text-3)]">Core media extractor</span>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => api.openUrlExternal('https://github.com/yt-dlp/yt-dlp')}
+                      className="text-[12px] text-[var(--accent)] hover:underline flex items-center gap-1 cursor-pointer"
+                    >
+                      <span>Repository</span>
+                      <ExternalLink className="w-3 h-3" />
+                    </button>
+                  </div>
+
+                  <div className="flex items-center justify-between gap-4 px-4 py-3 min-h-[52px]">
+                    <div className="flex flex-col min-w-0 pr-2">
+                      <div className="flex items-center gap-2">
+                        <span className="text-[13px] font-medium text-[var(--text)]">gallery-dl</span>
+                        <span className="font-mono text-[10px] text-[var(--text-3)] bg-[var(--surface-hover)] px-1 rounded-[4px] border border-[var(--border)]">
+                          GPL-2.0
+                        </span>
+                      </div>
+                      <span className="text-[12px] text-[var(--text-3)]">Image board and gallery scraper</span>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => api.openUrlExternal('https://github.com/mikf/gallery-dl')}
+                      className="text-[12px] text-[var(--accent)] hover:underline flex items-center gap-1 cursor-pointer"
+                    >
+                      <span>Repository</span>
+                      <ExternalLink className="w-3 h-3" />
+                    </button>
+                  </div>
+
+                  <div className="flex items-center justify-between gap-4 px-4 py-3 min-h-[52px]">
+                    <div className="flex flex-col min-w-0 pr-2">
+                      <div className="flex items-center gap-2">
+                        <span className="text-[13px] font-medium text-[var(--text)]">FFmpeg</span>
+                        <span className="font-mono text-[10px] text-[var(--text-3)] bg-[var(--surface-hover)] px-1 rounded-[4px] border border-[var(--border)]">
+                          LGPL-2.1+ / GPL
+                        </span>
+                      </div>
+                      <span className="text-[12px] text-[var(--text-3)]">Media muxing and conversion</span>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => api.openUrlExternal('https://ffmpeg.org')}
+                      className="text-[12px] text-[var(--accent)] hover:underline flex items-center gap-1 cursor-pointer"
+                    >
+                      <span>ffmpeg.org</span>
+                      <ExternalLink className="w-3 h-3" />
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          )}
+        </div>
+      </main>
+
+      {/* ── TERMS OF USE MODAL ── */}
       {showTermsModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-md animate-fade-in">
-          <div className="bg-surface-1/95 border border-white/10 rounded-2xl w-full max-w-2xl max-h-[85vh] flex flex-col shadow-2xl overflow-hidden select-text">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[rgba(10,10,9,0.62)] backdrop-blur-sm animate-fade-in">
+          <div className="bg-[var(--surface)] border border-[var(--border-strong)] rounded-[12px] w-full max-w-2xl max-h-[85vh] flex flex-col shadow-2xl overflow-hidden select-text">
             {/* Modal Header */}
-            <div className="flex items-center justify-between px-6 py-4 border-b border-border-subtle/80 bg-surface-2/60">
+            <div className="flex items-center justify-between px-6 py-4 border-b border-[var(--border)] bg-[var(--surface-hover)]">
               <div className="flex items-center gap-3">
-                <div className="w-9 h-9 rounded-xl bg-brand-dim border border-brand-border flex items-center justify-center text-brand-acc">
-                  <ShieldCheck className="w-5 h-5" />
-                </div>
+                <ShieldCheck className="w-5 h-5 text-[var(--accent)]" />
                 <div className="flex flex-col">
-                  <span className="text-sm font-bold text-slate-100">NovaDrop — Terms of Use & Legal Notices</span>
-                  <span className="text-[11px] text-slate-400">Software License, Acceptable Use & Privacy Disclosure</span>
+                  <span className="text-[14px] font-semibold text-[var(--text)]">Terms of Use and Legal Notices</span>
+                  <span className="text-[11px] text-[var(--text-3)]">Software license, acceptable use, and privacy disclosure</span>
                 </div>
               </div>
               <button
                 type="button"
                 onClick={() => setShowTermsModal(false)}
-                className="w-8 h-8 rounded-lg bg-surface-3 hover:bg-surface-4 text-slate-400 hover:text-white flex items-center justify-center transition-all cursor-pointer"
+                className="w-7 h-7 rounded-[6px] bg-[var(--surface)] hover:bg-[var(--raised)] text-[var(--text-2)] hover:text-[var(--text)] flex items-center justify-center transition-colors cursor-pointer"
               >
                 <X className="w-4 h-4" />
               </button>
             </div>
 
-            {/* Modal Body (Scrollable) */}
-            <div className="flex-1 overflow-y-auto p-6 space-y-5 text-xs text-slate-300 leading-relaxed font-sans">
-              <div className="p-3.5 rounded-xl bg-brand-dim/50 border border-brand-border/70 text-slate-200">
-                <p className="font-semibold text-brand-acc mb-1">Important Summary for Users</p>
-                <p className="text-[11px] text-slate-300 leading-normal">
+            {/* Modal Body */}
+            <div className="flex-1 overflow-y-auto p-6 space-y-5 text-[12px] text-[var(--text-2)] leading-relaxed font-sans">
+              <div className="p-3.5 rounded-[6px] bg-[var(--surface-hover)] border border-[var(--border)] text-[var(--text)]">
+                <p className="font-semibold text-[var(--accent)] mb-1">Important Summary for Users</p>
+                <p className="text-[11px] text-[var(--text-2)] leading-normal">
                   NovaDrop is a local-first client-side desktop software utility. You are solely responsible for all content retrieved. The software does not host or proxy media and operates strictly on your local machine.
                 </p>
               </div>
 
-              {/* Section 1 */}
               <div>
-                <h3 className="font-bold text-slate-100 text-xs uppercase tracking-wider mb-1.5 flex items-center gap-1.5">
-                  <span className="text-brand-acc">1.</span> Nature of the Software & Client Architecture
+                <h3 className="font-semibold text-[var(--text)] text-[12px] mb-1.5 flex items-center gap-1.5">
+                  <span className="text-[var(--accent)]">1.</span> Nature of the Software and Client Architecture
                 </h3>
-                <p className="text-slate-400">
-                  NovaDrop functions as a client-side automation parser. It does not operate remote servers, cache media streams, index third-party works, or distribute audio/video content. Network requests occur directly between your device and upstream host servers. The browser companion bridge operates strictly on loopback interface (<code className="text-brand-acc font-mono">127.0.0.1:6789</code>) protected by cryptographic tokens.
+                <p className="text-[var(--text-3)]">
+                  NovaDrop functions as a client-side automation parser. It does not operate remote servers, cache media streams, index third-party works, or distribute audio/video content. Network requests occur directly between your device and upstream host servers. The browser companion bridge operates strictly on loopback interface (<code className="text-[var(--accent)] font-mono">127.0.0.1:6789</code>) protected by cryptographic tokens.
                 </p>
               </div>
 
-              {/* Section 2 */}
               <div>
-                <h3 className="font-bold text-slate-100 text-xs uppercase tracking-wider mb-1.5 flex items-center gap-1.5">
-                  <span className="text-brand-acc">2.</span> Copyright Compliance & User Responsibility
+                <h3 className="font-semibold text-[var(--text)] text-[12px] mb-1.5 flex items-center gap-1.5">
+                  <span className="text-[var(--accent)]">2.</span> Copyright Compliance and User Responsibility
                 </h3>
-                <p className="text-slate-400">
+                <p className="text-[var(--text-3)]">
                   You agree to respect intellectual property rights. You warrant that you hold legitimate licenses, permissions, or valid statutory exemptions (such as Fair Use, fair dealing, or personal format shifting in your jurisdiction) for any media URLs you submit. The software must not be used for unauthorized commercial distribution or monetization.
                 </p>
               </div>
 
-              {/* Section 3 */}
               <div>
-                <h3 className="font-bold text-slate-100 text-xs uppercase tracking-wider mb-1.5 flex items-center gap-1.5">
-                  <span className="text-brand-acc">3.</span> Acceptable Use & DRM Policy
+                <h3 className="font-semibold text-[var(--text)] text-[12px] mb-1.5 flex items-center gap-1.5">
+                  <span className="text-[var(--accent)]">3.</span> Acceptable Use and DRM Policy
                 </h3>
-                <p className="text-slate-400">
+                <p className="text-[var(--text-3)]">
                   You agree not to use NovaDrop to circumvent Digital Rights Management (DRM) or access controls (such as Widevine or FairPlay) in violation of applicable laws (e.g. 17 U.S.C. § 1201). You agree not to overwhelm remote servers, abuse network bandwidth, or violate applicable rate limits.
                 </p>
               </div>
 
-              {/* Section 4 */}
               <div>
-                <h3 className="font-bold text-slate-100 text-xs uppercase tracking-wider mb-1.5 flex items-center gap-1.5">
-                  <span className="text-brand-acc">4.</span> Third-Party Open Source Engines
+                <h3 className="font-semibold text-[var(--text)] text-[12px] mb-1.5 flex items-center gap-1.5">
+                  <span className="text-[var(--accent)]">4.</span> Third-Party Open Source Engines
                 </h3>
-                <p className="text-slate-400">
-                  NovaDrop interacts with independent open-source projects including <strong className="text-slate-200">yt-dlp</strong> (The Unlicense), <strong className="text-slate-200">gallery-dl</strong> (GPL-2.0), and <strong className="text-slate-200">FFmpeg</strong> (GPL-3.0, built with --enable-gpl --enable-version3). These components remain subject to their respective upstream licenses.
+                <p className="text-[var(--text-3)]">
+                  NovaDrop interacts with independent open-source projects including <strong className="text-[var(--text)]">yt-dlp</strong> (The Unlicense), <strong className="text-[var(--text)]">gallery-dl</strong> (GPL-2.0), and <strong className="text-[var(--text)]">FFmpeg</strong> (GPL-3.0, built with --enable-gpl --enable-version3). These components remain subject to their respective upstream licenses.
                 </p>
               </div>
 
-              {/* Section 5 */}
               <div>
-                <h3 className="font-bold text-slate-100 text-xs uppercase tracking-wider mb-1.5 flex items-center gap-1.5">
-                  <span className="text-brand-acc">5.</span> Privacy & Zero-Telemetry Guarantee
+                <h3 className="font-semibold text-[var(--text)] text-[12px] mb-1.5 flex items-center gap-1.5">
+                  <span className="text-[var(--accent)]">5.</span> Privacy and Zero-Telemetry Guarantee
                 </h3>
-                <p className="text-slate-400">
+                <p className="text-[var(--text-3)]">
                   NovaDrop enforces a strict zero-telemetry policy. We do not collect, monitor, track, or transmit your URLs, download history, or personal identifiers. All configuration files and media libraries are saved strictly on your local disk.
                 </p>
               </div>
 
-              {/* Section 6 */}
               <div>
-                <h3 className="font-bold text-slate-100 text-xs uppercase tracking-wider mb-1.5 flex items-center gap-1.5">
-                  <span className="text-brand-acc">6.</span> Warranty Disclaimer & Limitation of Liability
+                <h3 className="font-semibold text-[var(--text)] text-[12px] mb-1.5 flex items-center gap-1.5">
+                  <span className="text-[var(--accent)]">6.</span> Warranty Disclaimer and Limitation of Liability
                 </h3>
-                <p className="text-slate-400">
+                <p className="text-[var(--text-3)]">
                   The software is provided "AS IS", without warranty of any kind. To the fullest extent permitted by law, Brandon Morision and contributors disclaim liability for any direct, indirect, incidental, or consequential damages resulting from the use or inability to use this software.
                 </p>
               </div>
             </div>
 
             {/* Modal Footer */}
-            <div className="flex items-center justify-between px-6 py-4 border-t border-border-subtle/80 bg-surface-2/60">
-              <span className="text-[11px] text-slate-400">
+            <div className="flex items-center justify-between px-6 py-3.5 border-t border-[var(--border)] bg-[var(--surface-hover)]">
+              <span className="text-[11px] text-[var(--text-3)]">
                 Author: Brandon Morision · © 2024–2026
               </span>
               <div className="flex items-center gap-2.5">
@@ -2307,17 +1789,17 @@ export default function SettingsView({
                   onClick={() => {
                     api.openUrlExternal('https://github.com/Brandon-Morision/Media-Downloader/blob/main/TERMS_OF_USE.md');
                   }}
-                  className="px-3 py-1.5 rounded-xl bg-surface-3 hover:bg-surface-4 text-slate-300 hover:text-white text-xs font-semibold border border-border-subtle transition-all cursor-pointer flex items-center gap-1.5"
+                  className="h-7 px-3 rounded-[6px] bg-[var(--surface)] hover:bg-[var(--raised)] text-[var(--text-2)] hover:text-[var(--text)] text-[12px] font-medium border border-[var(--border)] transition-colors active:scale-[0.97] cursor-pointer flex items-center gap-1.5"
                 >
                   <ExternalLink className="w-3.5 h-3.5" />
-                  <span>Full Document</span>
+                  <span>Full document</span>
                 </button>
                 <button
                   type="button"
                   onClick={() => setShowTermsModal(false)}
-                  className="px-4 py-1.5 rounded-xl bg-brand-acc hover:opacity-95 text-slate-950 text-xs font-bold shadow-glow transition-all cursor-pointer"
+                  className="h-7 px-3.5 rounded-[6px] bg-[var(--accent)] hover:opacity-95 text-[var(--on-accent)] text-[12px] font-semibold transition-opacity active:scale-[0.97] cursor-pointer"
                 >
-                  I Understand & Close
+                  Close
                 </button>
               </div>
             </div>
