@@ -496,7 +496,7 @@ export default function AudioVisualizer({
           >
             {/* Ambient Card Shadow Glow */}
             <div
-              className={`absolute -inset-3 rounded-3xl transition-all duration-700 blur-2xl ${
+              className={`absolute -inset-3 rounded-[12px] transition-[opacity,transform,background-color,border-color,color] duration-700 blur-2xl ${
                 isPlaying ? 'opacity-60 scale-105' : 'opacity-20 scale-95'
               }`}
               style={{
@@ -505,7 +505,7 @@ export default function AudioVisualizer({
             />
 
             {/* Sharp Centered Album Card */}
-            <div className="relative w-56 h-56 sm:w-64 sm:h-64 rounded-2xl overflow-hidden shadow-2xl border border-white/15 bg-surface-3 flex items-center justify-center ring-1 ring-white/10">
+            <div className="relative w-56 h-56 sm:w-64 sm:h-64 rounded-[12px] overflow-hidden  border border-white/15 bg-surface-3 flex items-center justify-center ring-1 ring-white/10">
               <div key={coverArtUrl || title} className="w-full h-full animate-art-crossfade">
                 {coverArtUrl ? (
                   <img

@@ -124,7 +124,7 @@ export default function DownloadInspectorDialog({
           background: 'var(--surface)',
           border: '1px solid var(--border-strong)',
           borderRadius: '12px',
-          boxShadow: '0 24px 64px -12px rgba(0,0,0,0.6)',
+          boxShadow: 'none',
         }}
       >
         {/* Header */}

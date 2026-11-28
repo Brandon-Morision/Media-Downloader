@@ -10,7 +10,7 @@ import { fmtBytes, fmtDate } from '../../lib/formatters';
 /* ────────────────────────────────────────────────────────────────────────────
    DESIGN TOKENS
    Surfaces (darkest → lightest):  canvas #060a14 · shell #0a0f1d · panel #0c1221 · raised #131b2c
-   Accent: sky-400.  Radius: rounded-2xl for panels, rounded-xl for controls.
+   Accent: sky-400.  Radius: rounded-[12px] for panels, rounded-xl for controls.
    Controls: 36px hit area (w-9 h-9), 18px icons.
 ──────────────────────────────────────────────────────────────────────────── */
 
@@ -520,7 +520,7 @@ export default function GalleryModal({ isOpen, onClose, downloadItem }) {
 
   return (
     <div
-      className={`fixed inset-0 z-50 bg-black/70 backdrop-blur-md flex items-center justify-center select-none animate-fade-in motion-reduce:!animate-none ${
+      className={`fixed inset-0 z-50 bg-[rgba(10,10,9,0.62)] flex items-center justify-center select-none animate-fade-in motion-reduce:!animate-none ${
         isMaximized ? 'p-0' : 'p-2 sm:p-6'
       }`}
       onMouseDown={(e) => { if (e.target === e.currentTarget) handleClose(); }}
@@ -530,7 +530,7 @@ export default function GalleryModal({ isOpen, onClose, downloadItem }) {
         ref={shellRef}
         tabIndex={-1}
         className={`bg-[#0a0f1d]/95 backdrop-blur-2xl shadow-[0_25px_60px_-15px_rgba(0,0,0,0.9)] flex flex-col overflow-hidden animate-scale-in motion-reduce:!animate-none outline-none ${
-          isMaximized ? 'w-full h-full rounded-none border-0' : 'w-full max-w-7xl h-[90vh] rounded-3xl border border-white/10'
+          isMaximized ? 'w-full h-full rounded-none border-0' : 'w-full max-w-7xl h-[90vh] rounded-[12px] border border-[var(--border)]'
         }`}
       >
         {/* ── HEADER ── */}
@@ -564,7 +564,7 @@ export default function GalleryModal({ isOpen, onClose, downloadItem }) {
               {showMoreMenu && (
                 <>
                   <div className="fixed inset-0 z-40" onClick={() => setShowMoreMenu(false)} />
-                  <div className="absolute right-0 top-11 w-52 bg-[#101726] border border-white/10 rounded-2xl shadow-2xl p-1.5 z-50 text-xs text-slate-200 animate-fadeIn origin-top-right">
+                  <div className="absolute right-0 top-11 w-52 bg-[#101726] border border-white/10 rounded-[12px]  p-1.5 z-50 text-xs text-slate-200 animate-fadeIn origin-top-right">
                     <button
                       onClick={copyPath}
                       className="w-full px-3 py-2 rounded-xl text-left hover:bg-white/10 flex items-center gap-2.5 transition-colors"
@@ -630,9 +630,9 @@ export default function GalleryModal({ isOpen, onClose, downloadItem }) {
                       ref={(el) => { thumbRefs.current[i] = el; }}
                       onClick={() => setCurrentIndex(i)}
                       title={`${file.name || `Item ${i + 1}`} ${isVid ? '(Video)' : '(Photo)'}`}
-                      className={`w-16 h-12 rounded-xl overflow-hidden shrink-0 relative group transition-all duration-200 focus:outline-none ${
+                      className={`w-16 h-12 rounded-xl overflow-hidden shrink-0 relative group transition-[opacity,transform,background-color,border-color,color] duration-200 focus:outline-none ${
                         isActive
-                          ? 'ring-2 ring-sky-400 shadow-[0_0_14px_rgba(56,189,248,0.45)] opacity-100'
+                          ? 'ring-2 ring-[var(--accent)] opacity-100'
                           : 'ring-1 ring-white/10 opacity-55 hover:opacity-100 hover:ring-white/30'
                       }`}
                     >
@@ -667,7 +667,7 @@ export default function GalleryModal({ isOpen, onClose, downloadItem }) {
               onPointerUp={endDrag}
               onPointerCancel={endDrag}
               onDoubleClick={handleDoubleClick}
-              className={`group flex-1 min-h-0 relative rounded-2xl border border-white/5 overflow-hidden flex items-center justify-center touch-none bg-[radial-gradient(ellipse_at_center,#0d1426_0%,#060a14_100%)] ${
+              className={`group flex-1 min-h-0 relative rounded-[12px] border border-[var(--border)] overflow-hidden flex items-center justify-center touch-none bg-[var(--surface)] ${
                 canPan ? (isDragging ? 'cursor-grabbing' : 'cursor-grab') : 'cursor-default'
               }`}
             >
@@ -678,7 +678,7 @@ export default function GalleryModal({ isOpen, onClose, downloadItem }) {
                 </div>
               ) : loadError ? (
                 <div className="flex flex-col items-center gap-3 text-center max-w-xs">
-                  <div className="w-14 h-14 rounded-2xl bg-[#111827] border border-white/10 flex items-center justify-center">
+                  <div className="w-14 h-14 rounded-[12px] bg-[#111827] border border-white/10 flex items-center justify-center">
                     <ImageOff className="w-6 h-6 text-slate-500" />
                   </div>
                   <div>
@@ -703,7 +703,7 @@ export default function GalleryModal({ isOpen, onClose, downloadItem }) {
                     onLoadedMetadata={(e) =>
                       setNaturalDims({ width: e.target.videoWidth, height: e.target.videoHeight })
                     }
-                    className="max-w-full max-h-full rounded-xl bg-black shadow-2xl outline-none"
+                    className="max-w-full max-h-full rounded-xl bg-black  outline-none"
                   />
                 </div>
               ) : (
@@ -716,7 +716,7 @@ export default function GalleryModal({ isOpen, onClose, downloadItem }) {
                     setNaturalDims({ width: e.target.naturalWidth, height: e.target.naturalHeight })
                   }
                   onError={() => setLoadError(true)}
-                  className="shrink-0 select-none shadow-2xl"
+                  className="shrink-0 select-none "
                   style={{
                     width: naturalDims?.width,
                     height: naturalDims?.height,
@@ -739,7 +739,7 @@ export default function GalleryModal({ isOpen, onClose, downloadItem }) {
                     onClick={handlePrev}
                     title="Previous (←)"
                     aria-label="Previous"
-                    className="absolute left-3 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-[#0e1628]/80 backdrop-blur-md border border-white/10 text-white flex items-center justify-center shadow-xl opacity-0 group-hover:opacity-100 focus-visible:opacity-100 hover:bg-sky-400 hover:text-slate-950 active:scale-95 transition-all z-20"
+                    className="absolute left-3 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-[#0e1628]/80  border border-white/10 text-white flex items-center justify-center  opacity-0 group-hover:opacity-100 focus-visible:opacity-100 hover:bg-sky-400 hover:text-slate-950 active:scale-95 transition-[opacity,transform,background-color,border-color,color] z-20"
                   >
                     <ChevronLeft className="w-5 h-5" />
                   </button>
@@ -747,7 +747,7 @@ export default function GalleryModal({ isOpen, onClose, downloadItem }) {
                     onClick={handleNext}
                     title="Next (→)"
                     aria-label="Next"
-                    className="absolute right-3 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-[#0e1628]/80 backdrop-blur-md border border-white/10 text-white flex items-center justify-center shadow-xl opacity-0 group-hover:opacity-100 focus-visible:opacity-100 hover:bg-sky-400 hover:text-slate-950 active:scale-95 transition-all z-20"
+                    className="absolute right-3 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-[#0e1628]/80  border border-white/10 text-white flex items-center justify-center  opacity-0 group-hover:opacity-100 focus-visible:opacity-100 hover:bg-sky-400 hover:text-slate-950 active:scale-95 transition-[opacity,transform,background-color,border-color,color] z-20"
                   >
                     <ChevronRight className="w-5 h-5" />
                   </button>
@@ -757,7 +757,7 @@ export default function GalleryModal({ isOpen, onClose, downloadItem }) {
 
             {/* ── TOOLBAR (docked below the canvas, never covers the image) ── */}
             <div className="flex justify-center shrink-0">
-              <div className="flex items-center p-1.5 rounded-2xl bg-[#0e1628]/80 backdrop-blur-xl border border-white/10 shadow-xl text-slate-300">
+              <div className="flex items-center p-1.5 rounded-[12px] bg-[var(--surface)] border border-white/10  text-slate-300">
                 {isCurVideo ? (
                   <>
                     <ToolButton
@@ -823,7 +823,7 @@ export default function GalleryModal({ isOpen, onClose, downloadItem }) {
           >
             <div className="w-80 h-full flex flex-col p-4 gap-4 overflow-y-auto">
               {/* Segmented tabs */}
-              <div className="grid grid-cols-2 p-1 rounded-2xl bg-[#0e1628] border border-white/5 shrink-0">
+              <div className="grid grid-cols-2 p-1 rounded-[12px] bg-[#0e1628] border border-white/5 shrink-0">
                 {[
                   { id: 'details', label: 'Details' },
                   { id: 'notes', label: comments.length ? `Notes (${comments.length})` : 'Notes' },
@@ -831,9 +831,9 @@ export default function GalleryModal({ isOpen, onClose, downloadItem }) {
                   <button
                     key={tab.id}
                     onClick={() => setActiveTab(tab.id)}
-                    className={`py-1.5 text-xs font-semibold rounded-xl transition-all ${
+                    className={`py-1.5 text-xs font-semibold rounded-xl transition-[opacity,transform,background-color,border-color,color] ${
                       activeTab === tab.id
-                        ? 'bg-[#182338] text-white shadow-sm'
+                        ? 'bg-[#182338] text-white '
                         : 'text-slate-400 hover:text-slate-200'
                     }`}
                   >
@@ -844,7 +844,7 @@ export default function GalleryModal({ isOpen, onClose, downloadItem }) {
 
               {activeTab === 'details' ? (
                 <div className="flex flex-col gap-3">
-                  <dl className="rounded-2xl bg-[#111827]/60 border border-white/5 divide-y divide-white/5">
+                  <dl className="rounded-[12px] bg-[#111827]/60 border border-white/5 divide-y divide-white/5">
                     {detailRows.map(({ icon: Icon, label, value }) => (
                       <div key={label} className="px-3.5 py-3 flex items-start gap-3">
                         <Icon className="w-4 h-4 text-slate-500 mt-0.5 shrink-0" />
@@ -857,7 +857,7 @@ export default function GalleryModal({ isOpen, onClose, downloadItem }) {
                   </dl>
 
                   {currentFile?.path && !currentFile.path.startsWith('http') && (
-                    <div className="rounded-2xl bg-[#111827]/60 border border-white/5 p-3.5">
+                    <div className="rounded-[12px] bg-[#111827]/60 border border-white/5 p-3.5">
                       <div className="flex items-center justify-between mb-1.5">
                         <span className="text-[11px] text-slate-500 font-medium">Path</span>
                         <button
@@ -886,7 +886,7 @@ export default function GalleryModal({ isOpen, onClose, downloadItem }) {
                       type="submit"
                       disabled={!newComment.trim()}
                       aria-label="Add note"
-                      className="w-9 h-9 shrink-0 rounded-xl bg-sky-500 hover:bg-sky-400 disabled:opacity-40 text-slate-950 flex items-center justify-center transition-all"
+                      className="w-9 h-9 shrink-0 rounded-xl bg-sky-500 hover:bg-sky-400 disabled:opacity-40 text-slate-950 flex items-center justify-center transition-[opacity,transform,background-color,border-color,color]"
                     >
                       <Send className="w-4 h-4" />
                     </button>
@@ -894,7 +894,7 @@ export default function GalleryModal({ isOpen, onClose, downloadItem }) {
 
                   <div className="flex flex-col gap-2">
                     {comments.length === 0 ? (
-                      <div className="p-4 rounded-2xl bg-[#111827]/40 border border-white/5 text-center text-slate-500 text-xs">
+                      <div className="p-4 rounded-[12px] bg-[#111827]/40 border border-white/5 text-center text-slate-500 text-xs">
                         No notes yet for this item.
                       </div>
                     ) : (
@@ -913,7 +913,7 @@ export default function GalleryModal({ isOpen, onClose, downloadItem }) {
               <button
                 onClick={handleOpenFolder}
                 title="Open folder in File Explorer"
-                className="mt-auto w-full bg-[#111827]/80 hover:bg-[#1a253a] border border-white/5 rounded-2xl p-3.5 flex items-center justify-between text-slate-200 hover:text-white transition-all group shrink-0"
+                className="mt-auto w-full bg-[#111827]/80 hover:bg-[#1a253a] border border-white/5 rounded-[12px] p-3.5 flex items-center justify-between text-slate-200 hover:text-white transition-[opacity,transform,background-color,border-color,color] group shrink-0"
               >
                 <span className="flex items-center gap-2.5">
                   <Folder className="w-4 h-4 text-sky-400" />

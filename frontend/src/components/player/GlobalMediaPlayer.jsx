@@ -816,7 +816,7 @@ export default function GlobalMediaPlayer({
 
       {/* Main Fullscreen / Media Player Surface */}
       <div
-        className={`fixed inset-0 bg-black flex items-center justify-center select-none transition-all duration-300 ${
+        className={`fixed inset-0 bg-black flex items-center justify-center select-none transition-[opacity,transform,background-color,border-color,color] duration-300 ${
           isMinimized
             ? 'invisible pointer-events-none opacity-0 -z-50 scale-95'
             : 'visible pointer-events-auto opacity-100 z-50 scale-100'
@@ -840,7 +840,7 @@ export default function GlobalMediaPlayer({
         >
           {/* ── WINDOWS 11 MEDIA PLAYER TOP BAR ── */}
           <div
-            className={`absolute top-0 left-0 right-0 z-30 h-16 px-5 bg-gradient-to-b from-black/90 via-black/50 to-transparent flex items-center justify-between transition-all duration-300 ${
+            className={`absolute top-0 left-0 right-0 z-30 h-16 px-5 bg-gradient-to-b from-black/90 via-black/50 to-transparent flex items-center justify-between transition-[opacity,transform,background-color,border-color,color] duration-300 ${
               controlsVisible && !isMinimized
                 ? 'opacity-100 translate-y-0 pointer-events-auto'
                 : 'opacity-0 -translate-y-2 pointer-events-none'
@@ -851,7 +851,7 @@ export default function GlobalMediaPlayer({
               <button
                 type="button"
                 onClick={handleBackOrEscape}
-                className="w-9 h-9 rounded-full flex items-center justify-center text-slate-200 hover:text-white hover:bg-white/10 active:scale-95 transition-all"
+                className="w-9 h-9 rounded-full flex items-center justify-center text-slate-200 hover:text-white hover:bg-white/10 active:scale-95 transition-[opacity,transform,background-color,border-color,color]"
                 title="Back (Esc)"
                 aria-label="Back"
               >
@@ -860,7 +860,7 @@ export default function GlobalMediaPlayer({
 
               <div className="flex items-center gap-2 select-none">
                 {/* Windows 11 Media Player Play Icon Badge */}
-                <div className="w-5 h-5 rounded-full bg-brand-acc/20 border border-brand-acc/40 flex items-center justify-center text-brand-acc shadow-sm">
+                <div className="w-5 h-5 rounded-full bg-brand-acc/20 border border-brand-acc/40 flex items-center justify-center text-brand-acc ">
                   <Play className="w-2.5 h-2.5 fill-current ml-0.5" />
                 </div>
                 <span className="text-[13px] font-semibold text-slate-200 tracking-tight">
@@ -901,7 +901,7 @@ export default function GlobalMediaPlayer({
           <div className="absolute inset-0 w-full h-full bg-black flex items-center justify-center overflow-hidden">
             {playbackError ? (
               <div className="w-full h-full flex flex-col items-center justify-center p-6 text-center bg-[#0d0e12] gap-4 select-none">
-                <div className="w-16 h-16 rounded-2xl bg-rose-500/10 border border-rose-500/25 flex items-center justify-center text-rose-400 shadow-lg">
+                <div className="w-16 h-16 rounded-[12px] bg-rose-500/10 border border-rose-500/25 flex items-center justify-center text-rose-400 ">
                   <AlertCircle className="w-8 h-8" />
                 </div>
                 <div className="flex flex-col gap-1 max-w-sm">
@@ -925,7 +925,7 @@ export default function GlobalMediaPlayer({
                     <button
                       type="button"
                       onClick={handleNext}
-                      className="h-9 px-3.5 rounded-xl text-xs font-semibold flex items-center gap-2 bg-brand-acc text-slate-950 hover:brightness-110 active:scale-95 transition-all"
+                      className="h-9 px-3.5 rounded-xl text-xs font-semibold flex items-center gap-2 bg-brand-acc text-slate-950 hover:brightness-110 active:scale-95 transition-[opacity,transform,background-color,border-color,color]"
                     >
                       <SkipForward className="w-4 h-4 fill-current" /> Next track
                     </button>
@@ -998,7 +998,7 @@ export default function GlobalMediaPlayer({
                 />
                 {!isPlaying && (
                   <div className="absolute inset-0 flex items-center justify-center bg-black/35 pointer-events-none transition-opacity">
-                    <div className="w-16 h-16 rounded-full bg-surface-1/90 border border-white/20 text-white flex items-center justify-center shadow-2xl transition-transform group-hover:scale-105">
+                    <div className="w-16 h-16 rounded-full bg-surface-1/90 border border-white/20 text-white flex items-center justify-center  transition-transform group-hover:scale-105">
                       <Play className="w-7 h-7 ml-0.5 fill-current text-white" />
                     </div>
                   </div>
@@ -1009,7 +1009,7 @@ export default function GlobalMediaPlayer({
             {/* Slide-out Queue / Playlist Drawer (Windows 11 Media Player side drawer) */}
             {safeFiles.length > 1 && !isMinimized && (
               <div
-                className={`absolute top-0 right-0 bottom-0 w-80 max-w-[85vw] z-40 bg-[#111216]/95 backdrop-blur-2xl border-l border-white/10 shadow-2xl flex flex-col transition-transform duration-300 ${
+                className={`absolute top-0 right-0 bottom-0 w-80 max-w-[85vw] z-40 bg-[#111216]/95 backdrop-blur-2xl border-l border-white/10  flex flex-col transition-transform duration-300 ${
                   isQueueOpen ? 'translate-x-0' : 'translate-x-full'
                 }`}
                 onClick={(e) => e.stopPropagation()}
@@ -1044,7 +1044,7 @@ export default function GlobalMediaPlayer({
                         onClick={() => {
                           setCurrentIndex(idx);
                         }}
-                        className={`p-2.5 rounded-xl flex items-center justify-between cursor-pointer transition-all ${
+                        className={`p-2.5 rounded-xl flex items-center justify-between cursor-pointer transition-[opacity,transform,background-color,border-color,color] ${
                           isActive
                             ? 'bg-brand-acc/15 border border-brand-acc/35 text-white font-medium'
                             : 'hover:bg-white/5 text-slate-300 border border-transparent'
@@ -1083,7 +1083,7 @@ export default function GlobalMediaPlayer({
 
           {/* ── WINDOWS 11 MEDIA PLAYER BOTTOM CONTROLS BAR ── */}
           <div
-            className={`absolute bottom-0 left-0 right-0 z-30 pt-12 pb-4 bg-gradient-to-t from-black/95 via-black/65 to-transparent transition-all duration-300 ${
+            className={`absolute bottom-0 left-0 right-0 z-30 pt-12 pb-4 bg-gradient-to-t from-black/95 via-black/65 to-transparent transition-[opacity,transform,background-color,border-color,color] duration-300 ${
               controlsVisible && !isMinimized
                 ? 'opacity-100 translate-y-0 pointer-events-auto'
                 : 'opacity-0 translate-y-2 pointer-events-none'
@@ -1107,7 +1107,7 @@ export default function GlobalMediaPlayer({
                   value={currentTime}
                   onChange={handleSeek}
                   aria-label="Seek time"
-                  className="w-full h-1 group-hover:h-1.5 rounded-full appearance-none cursor-pointer bg-white/20 transition-all focus:outline-none"
+                  className="w-full h-1 group-hover:h-1.5 rounded-full appearance-none cursor-pointer bg-white/20 transition-[opacity,transform,background-color,border-color,color] focus:outline-none"
                   style={{
                     background: `linear-gradient(to right, var(--acc, #38bdf8) 0%, var(--acc, #38bdf8) ${progressPercent}%, rgba(255,255,255,0.28) ${progressPercent}%, rgba(255,255,255,0.28) ${bufferedPercent}%, rgba(255,255,255,0.12) ${bufferedPercent}%)`,
                     accentColor: 'var(--acc, #38bdf8)',
@@ -1139,7 +1139,7 @@ export default function GlobalMediaPlayer({
                 <button
                   type="button"
                   onClick={toggleShuffle}
-                  className={`w-9 h-9 rounded-full flex items-center justify-center transition-all ${
+                  className={`w-9 h-9 rounded-full flex items-center justify-center transition-[opacity,transform,background-color,border-color,color] ${
                     isShuffling
                       ? 'text-brand-acc bg-brand-acc/10'
                       : 'text-slate-400 hover:text-white hover:bg-white/10'
@@ -1155,7 +1155,7 @@ export default function GlobalMediaPlayer({
                 <button
                   type="button"
                   onClick={handlePrev}
-                  className="w-9 h-9 rounded-full flex items-center justify-center text-slate-300 hover:text-white hover:bg-white/10 active:scale-95 transition-all"
+                  className="w-9 h-9 rounded-full flex items-center justify-center text-slate-300 hover:text-white hover:bg-white/10 active:scale-95 transition-[opacity,transform,background-color,border-color,color]"
                   title="Previous track"
                   aria-label="Previous track"
                 >
@@ -1166,7 +1166,7 @@ export default function GlobalMediaPlayer({
                 <button
                   type="button"
                   onClick={handleRewind10}
-                  className="w-9 h-9 rounded-full flex items-center justify-center text-slate-300 hover:text-white hover:bg-white/10 active:scale-95 transition-all"
+                  className="w-9 h-9 rounded-full flex items-center justify-center text-slate-300 hover:text-white hover:bg-white/10 active:scale-95 transition-[opacity,transform,background-color,border-color,color]"
                   title="Rewind 10 seconds (Left Arrow)"
                   aria-label="Rewind 10 seconds"
                 >
@@ -1177,7 +1177,7 @@ export default function GlobalMediaPlayer({
                 <button
                   type="button"
                   onClick={togglePlay}
-                  className="w-12 h-12 sm:w-13 sm:h-13 rounded-full bg-[#1c1c22] hover:bg-[#25252c] border-[2.5px] border-brand-acc flex items-center justify-center shadow-[0_0_16px_var(--acc-glow,rgba(56,189,248,0.3))] hover:scale-105 active:scale-95 transition-all cursor-pointer mx-1 shrink-0"
+                  className="w-12 h-12 sm:w-13 sm:h-13 rounded-full bg-[#1c1c22] hover:bg-[#25252c] border-[2.5px] border-brand-acc flex items-center justify-center shadow-[0_0_16px_var(--acc-glow,rgba(56,189,248,0.3))] hover:scale-105 active:scale-95 transition-[opacity,transform,background-color,border-color,color] cursor-pointer mx-1 shrink-0"
                   title={isPlaying ? 'Pause (Space)' : 'Play (Space)'}
                   aria-label={isPlaying ? 'Pause' : 'Play'}
                 >
@@ -1192,7 +1192,7 @@ export default function GlobalMediaPlayer({
                 <button
                   type="button"
                   onClick={handleForward30}
-                  className="w-9 h-9 rounded-full flex items-center justify-center text-slate-300 hover:text-white hover:bg-white/10 active:scale-95 transition-all"
+                  className="w-9 h-9 rounded-full flex items-center justify-center text-slate-300 hover:text-white hover:bg-white/10 active:scale-95 transition-[opacity,transform,background-color,border-color,color]"
                   title="Forward 30 seconds (Right Arrow)"
                   aria-label="Forward 30 seconds"
                 >
@@ -1203,7 +1203,7 @@ export default function GlobalMediaPlayer({
                 <button
                   type="button"
                   onClick={handleNext}
-                  className="w-9 h-9 rounded-full flex items-center justify-center text-slate-300 hover:text-white hover:bg-white/10 active:scale-95 transition-all"
+                  className="w-9 h-9 rounded-full flex items-center justify-center text-slate-300 hover:text-white hover:bg-white/10 active:scale-95 transition-[opacity,transform,background-color,border-color,color]"
                   title="Next track"
                   aria-label="Next track"
                 >
@@ -1216,7 +1216,7 @@ export default function GlobalMediaPlayer({
                   onClick={toggleRepeat}
                   aria-label={`Repeat: ${repeatMode}`}
                   aria-pressed={repeatMode !== 'off'}
-                  className={`w-9 h-9 rounded-full flex items-center justify-center transition-all active:scale-95 ${
+                  className={`w-9 h-9 rounded-full flex items-center justify-center transition-[opacity,transform,background-color,border-color,color] active:scale-95 ${
                     repeatMode !== 'off'
                       ? 'text-brand-acc bg-brand-acc/15 border border-brand-acc/30 shadow-[0_0_12px_rgba(0,229,153,0.25)]'
                       : 'text-slate-400 hover:text-white hover:bg-white/10'
@@ -1243,7 +1243,7 @@ export default function GlobalMediaPlayer({
                 <button
                   type="button"
                   onClick={handleMinimizeToMini}
-                  className="w-9 h-9 rounded-full flex items-center justify-center text-slate-400 hover:text-white hover:bg-white/10 active:scale-95 transition-all"
+                  className="w-9 h-9 rounded-full flex items-center justify-center text-slate-400 hover:text-white hover:bg-white/10 active:scale-95 transition-[opacity,transform,background-color,border-color,color]"
                   title="Mini Player (Picture in Picture)"
                   aria-label="Switch to mini player"
                 >
@@ -1255,7 +1255,7 @@ export default function GlobalMediaPlayer({
                   <button
                     type="button"
                     onClick={toggleMute}
-                    className="w-9 h-9 rounded-full flex items-center justify-center text-slate-400 hover:text-white hover:bg-white/10 transition-all"
+                    className="w-9 h-9 rounded-full flex items-center justify-center text-slate-400 hover:text-white hover:bg-white/10 transition-[opacity,transform,background-color,border-color,color]"
                     title={isMuted ? 'Unmute (M)' : 'Mute (M)'}
                     aria-label={isMuted ? 'Unmute' : 'Mute'}
                   >
@@ -1265,7 +1265,7 @@ export default function GlobalMediaPlayer({
                       <Volume2 className="w-4.5 h-4.5" />
                     )}
                   </button>
-                  <div className="w-0 group-hover/vol:w-20 transition-all duration-200 overflow-hidden flex items-center pr-1">
+                  <div className="w-0 group-hover/vol:w-20 transition-[opacity,transform,background-color,border-color,color] duration-200 overflow-hidden flex items-center pr-1">
                     <input
                       type="range"
                       min={0}
@@ -1285,7 +1285,7 @@ export default function GlobalMediaPlayer({
                 <button
                   type="button"
                   onClick={toggleFullscreen}
-                  className="w-9 h-9 rounded-full flex items-center justify-center text-slate-400 hover:text-white hover:bg-white/10 active:scale-95 transition-all"
+                  className="w-9 h-9 rounded-full flex items-center justify-center text-slate-400 hover:text-white hover:bg-white/10 active:scale-95 transition-[opacity,transform,background-color,border-color,color]"
                   title={isFullscreen ? 'Exit Fullscreen (F)' : 'Fullscreen (F)'}
                   aria-label={isFullscreen ? 'Exit fullscreen' : 'Enter fullscreen'}
                 >
@@ -1301,7 +1301,7 @@ export default function GlobalMediaPlayer({
                   <button
                     type="button"
                     onClick={() => setIsQueueOpen((prev) => !prev)}
-                    className={`w-9 h-9 rounded-full flex items-center justify-center transition-all ${
+                    className={`w-9 h-9 rounded-full flex items-center justify-center transition-[opacity,transform,background-color,border-color,color] ${
                       isQueueOpen
                         ? 'text-brand-acc bg-brand-acc/15'
                         : 'text-slate-400 hover:text-white hover:bg-white/10'
@@ -1319,7 +1319,7 @@ export default function GlobalMediaPlayer({
                   <button
                     type="button"
                     onClick={() => setShowSpeedMenu((prev) => !prev)}
-                    className={`h-9 min-w-[44px] px-2 rounded-full flex items-center justify-center gap-0.5 text-xs font-semibold tabular-nums transition-all ${
+                    className={`h-9 min-w-[44px] px-2 rounded-full flex items-center justify-center gap-0.5 text-xs font-semibold tabular-nums transition-[opacity,transform,background-color,border-color,color] ${
                       showSpeedMenu || playbackRate !== 1
                         ? 'text-brand-acc bg-brand-acc/15 border border-brand-acc/30'
                         : 'text-slate-400 hover:text-white hover:bg-white/10'
@@ -1334,7 +1334,7 @@ export default function GlobalMediaPlayer({
                   {/* Windows 11 Fluent Context Menu */}
                   {showSpeedMenu && !isMinimized && (
                     <div
-                      className="absolute right-0 bottom-11 w-44 bg-[#18191e]/95 backdrop-blur-xl border border-white/10 rounded-2xl shadow-2xl p-1.5 flex flex-col gap-1 z-50 text-xs animate-fade-in origin-bottom-right"
+                      className="absolute right-0 bottom-11 w-44 bg-[#18191e]/95 backdrop-blur-xl border border-white/10 rounded-[12px]  p-1.5 flex flex-col gap-1 z-50 text-xs animate-fade-in origin-bottom-right"
                       onClick={(e) => e.stopPropagation()}
                     >
                       <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider px-2 py-1">
@@ -1374,7 +1374,7 @@ export default function GlobalMediaPlayer({
           onClick={() => setShowExitConfirmDialog(false)}
         >
           <div
-            className="bg-[#18191e]/95 border border-white/15 rounded-2xl p-6 shadow-2xl max-w-md w-full flex flex-col gap-4 text-left animate-scale-up"
+            className="bg-[#18191e]/95 border border-white/15 rounded-[12px] p-6  max-w-md w-full flex flex-col gap-4 text-left animate-scale-up"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-start gap-3.5">
@@ -1442,7 +1442,7 @@ export default function GlobalMediaPlayer({
                   setShowExitConfirmDialog(false);
                   handleMinimizeToMini();
                 }}
-                className="w-full sm:w-auto px-4 py-2 rounded-xl text-xs font-bold bg-brand-acc text-slate-950 hover:brightness-110 shadow-glow transition-all order-1 sm:order-3"
+                className="w-full sm:w-auto px-4 py-2 rounded-xl text-xs font-bold bg-brand-acc text-slate-950 hover:brightness-110  transition-[opacity,transform,background-color,border-color,color] order-1 sm:order-3"
               >
                 Switch to mini-player
               </button>

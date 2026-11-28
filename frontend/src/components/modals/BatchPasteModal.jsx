@@ -149,7 +149,7 @@ export default function BatchPasteModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 bg-black/80 backdrop-blur-md flex items-center justify-center p-4 animate-fade-in motion-reduce:animate-none select-none"
+      className="fixed inset-0 z-50 bg-[rgba(10,10,9,0.62)] flex items-center justify-center p-4 animate-fade-in motion-reduce:animate-none select-none"
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}
@@ -159,7 +159,7 @@ export default function BatchPasteModal({
         role="dialog"
         aria-modal="true"
         aria-labelledby="batch-modal-title"
-        className="bg-surface-1 border border-white/10 rounded-3xl max-w-xl w-full p-6 shadow-2xl flex flex-col gap-4 animate-scale-in motion-reduce:animate-none"
+        className="bg-surface-1 border border-white/10 rounded-[12px] max-w-xl w-full p-6 flex flex-col gap-4 animate-scale-in motion-reduce:animate-none"
       >
         {/* Header */}
         <div className="flex items-center justify-between pb-3 border-b border-border-subtle">
@@ -220,7 +220,7 @@ export default function BatchPasteModal({
             onChange={(e) => setRawText(e.target.value)}
             placeholder={'https://www.youtube.com/watch?v=...\nhttps://www.instagram.com/p/...\nhttps://soundcloud.com/...'}
             spellCheck={false}
-            className="w-full p-3 rounded-2xl bg-surface-2 border border-border-subtle text-slate-100 text-xs font-mono placeholder-slate-500 focus:outline-none focus:border-brand-acc focus:ring-1 focus:ring-brand-acc resize-y min-h-[110px]"
+            className="w-full p-3 rounded-[12px] bg-surface-2 border border-border-subtle text-slate-100 text-xs font-mono placeholder-slate-500 focus:outline-none focus:border-brand-acc focus:ring-1 focus:ring-brand-acc resize-y min-h-[110px]"
           />
         </div>
 
@@ -250,7 +250,7 @@ export default function BatchPasteModal({
 
         {/* Error Breakdown (if any invalid lines) */}
         {parsed.invalidLines.length > 0 && (
-          <div className="rounded-2xl border border-rose-500/30 bg-rose-950/20 p-3 flex flex-col gap-1.5 text-xs animate-fade-in motion-reduce:animate-none">
+          <div className="rounded-[12px] border border-rose-500/30 bg-rose-950/20 p-3 flex flex-col gap-1.5 text-xs animate-fade-in motion-reduce:animate-none">
             <div className="flex items-center justify-between text-rose-300 font-semibold">
               <span className="flex items-center gap-1.5">
                 <AlertCircle className="w-3.5 h-3.5 text-rose-400 shrink-0" />
@@ -364,7 +364,7 @@ export default function BatchPasteModal({
                 }`}
               >
                 <div
-                  className={`w-4 h-4 rounded-full bg-white shadow-md transform transition-transform ${
+                  className={`w-4 h-4 rounded-full bg-white  transform transition-transform ${
                     sponsorblock ? 'translate-x-4' : 'translate-x-0'
                   }`}
                 />
@@ -387,7 +387,7 @@ export default function BatchPasteModal({
             type="button"
             onClick={handleSubmit}
             disabled={parsed.validUrls.length === 0}
-            className="h-9 px-5 rounded-xl bg-brand-acc hover:brightness-110 disabled:opacity-40 disabled:hover:brightness-100 disabled:pointer-events-none text-slate-950 font-bold text-xs shadow-glow transition-all active:scale-[0.98] motion-reduce:active:scale-100 flex items-center gap-1.5 focus:outline-none focus-visible:ring-2 focus-visible:ring-white/60"
+            className="h-9 px-5 rounded-xl bg-brand-acc hover:brightness-110 disabled:opacity-40 disabled:hover:brightness-100 disabled:pointer-events-none text-slate-950 font-bold text-xs  transition-[opacity,transform,background-color,border-color,color] active:scale-[0.98] motion-reduce:active:scale-100 flex items-center gap-1.5 focus:outline-none focus-visible:ring-2 focus-visible:ring-white/60"
           >
             Queue {parsed.validUrls.length} Download{parsed.validUrls.length === 1 ? '' : 's'}
           </button>

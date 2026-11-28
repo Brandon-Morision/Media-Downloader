@@ -20,8 +20,8 @@ export default function NightOwlModal({ isOpen, onClose, nightOwlSettings, onSav
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
-      <div className="w-full max-w-md bg-surface-1 rounded-2xl border border-border-highlight/50 shadow-2xl overflow-hidden p-6 flex flex-col gap-5 animate-scale-in">
+    <div className="fixed inset-0 z-50 bg-[rgba(10,10,9,0.62)] flex items-center justify-center p-4">
+      <div className="w-full max-w-md bg-surface-1 rounded-[12px] border border-border overflow-hidden p-6 flex flex-col gap-5 animate-scale-in">
         {/* Header */}
         <div className="flex items-center justify-between pb-3 border-b border-border-subtle">
           <div className="flex items-center gap-2.5">
@@ -56,7 +56,7 @@ export default function NightOwlModal({ isOpen, onClose, nightOwlSettings, onSav
             }`}
           >
             <div
-              className={`w-5 h-5 rounded-full bg-white shadow-md transform transition-transform ${
+              className={`w-5 h-5 rounded-full bg-white  transform transition-transform ${
                 enabled ? 'translate-x-5' : 'translate-x-0'
               }`}
             />
@@ -119,7 +119,7 @@ export default function NightOwlModal({ isOpen, onClose, nightOwlSettings, onSav
           </button>
           <button
             onClick={handleSave}
-            className="px-5 py-2 rounded-xl bg-brand-acc text-white text-xs font-semibold shadow-glow hover:opacity-90 flex items-center gap-1.5"
+            className="px-5 py-2 rounded-xl bg-brand-acc text-white text-xs font-semibold  hover:opacity-90 flex items-center gap-1.5"
           >
             <Check className="w-3.5 h-3.5" />
             <span>Save Schedule</span>

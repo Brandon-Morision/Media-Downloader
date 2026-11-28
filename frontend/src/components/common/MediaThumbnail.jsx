@@ -180,7 +180,7 @@ export default function MediaThumbnail({
 
   if (isAudio) {
     return (
-      <div className={`${fallbackClassName} bg-gradient-to-br from-indigo-500 via-purple-600 to-pink-500 text-white`}>
+      <div className={`${fallbackClassName} bg-[var(--raised)] text-[var(--text)]`}>
         <Music className={`${iconClassName} opacity-90`} />
       </div>
     );

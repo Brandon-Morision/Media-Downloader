@@ -41,8 +41,8 @@ export default function VideoDownloadModal({
   };
 
   return (
-    <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-md flex items-center justify-center p-4 animate-fade-in select-none">
-      <div className="bg-surface-1 border border-white/10 rounded-3xl max-w-lg w-full p-6 shadow-2xl flex flex-col gap-4 animate-scale-in">
+    <div className="fixed inset-0 z-50 bg-[rgba(10,10,9,0.62)] flex items-center justify-center p-4 animate-fade-in select-none">
+      <div className="bg-surface-1 border border-white/10 rounded-[12px] max-w-lg w-full p-6  flex flex-col gap-4 animate-scale-in">
         {/* Modal Header */}
         <div className="flex items-center justify-between pb-2 border-b border-border-subtle">
           <div className="flex items-center gap-2">
@@ -76,7 +76,7 @@ export default function VideoDownloadModal({
               <Film className="w-8 h-8 text-slate-500" />
             )}
             <div className="absolute inset-0 bg-black/30 flex items-center justify-center">
-              <div className="w-8 h-8 rounded-full bg-brand-acc text-slate-950 flex items-center justify-center shadow-glow">
+              <div className="w-8 h-8 rounded-full bg-brand-acc text-slate-950 flex items-center justify-center ">
                 <Play className="w-4 h-4 ml-0.5 fill-current" />
               </div>
             </div>
@@ -103,9 +103,9 @@ export default function VideoDownloadModal({
                   setSelectedQuality('1080p');
                 }
               }}
-              className={`px-4 py-2 rounded-xl text-xs font-semibold flex items-center gap-2 transition-all ${
+              className={`px-4 py-2 rounded-xl text-xs font-semibold flex items-center gap-2 transition-[opacity,transform,background-color,border-color,color] ${
                 selectedFormat === 'video'
-                  ? 'bg-brand-acc text-slate-950 shadow-glow font-bold'
+                  ? 'bg-brand-acc text-slate-950  font-bold'
                   : 'bg-surface-2 text-slate-300 border border-border-subtle hover:bg-surface-3'
               }`}
             >
@@ -119,9 +119,9 @@ export default function VideoDownloadModal({
                   setSelectedQuality('mp3');
                 }
               }}
-              className={`px-4 py-2 rounded-xl text-xs font-semibold flex items-center gap-2 transition-all ${
+              className={`px-4 py-2 rounded-xl text-xs font-semibold flex items-center gap-2 transition-[opacity,transform,background-color,border-color,color] ${
                 selectedFormat === 'audio'
-                  ? 'bg-brand-acc text-slate-950 shadow-glow font-bold'
+                  ? 'bg-brand-acc text-slate-950  font-bold'
                   : 'bg-surface-2 text-slate-300 border border-border-subtle hover:bg-surface-3'
               }`}
             >
@@ -141,7 +141,7 @@ export default function VideoDownloadModal({
                 <div
                   key={opt.id}
                   onClick={() => setSelectedQuality(opt.id)}
-                  className={`p-2.5 rounded-xl border flex items-center justify-between cursor-pointer transition-all ${
+                  className={`p-2.5 rounded-xl border flex items-center justify-between cursor-pointer transition-[opacity,transform,background-color,border-color,color] ${
                     isSelected
                       ? 'bg-brand-dim border-brand-border'
                       : 'bg-surface-2 border-border-subtle hover:bg-surface-3'
@@ -191,7 +191,7 @@ export default function VideoDownloadModal({
         {/* Big Emerald Download CTA */}
         <button
           onClick={handleDownloadClick}
-          className="w-full h-11 rounded-xl bg-brand-acc hover:opacity-95 text-slate-950 font-bold text-sm flex items-center justify-center gap-2 shadow-glow transition-transform active:scale-[0.97] mt-1"
+          className="w-full h-11 rounded-xl bg-brand-acc hover:opacity-95 text-slate-950 font-bold text-sm flex items-center justify-center gap-2  transition-transform active:scale-[0.97] mt-1"
         >
           <Download className="w-4 h-4" />
           <span>

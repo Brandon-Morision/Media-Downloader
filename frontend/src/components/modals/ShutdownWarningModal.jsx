@@ -29,8 +29,8 @@ export default function ShutdownWarningModal({ isOpen, onClose, remainingSeconds
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 z-50 bg-black/85 backdrop-blur-md flex items-center justify-center p-4">
-      <div className="w-full max-w-sm bg-surface-1 rounded-2xl border border-rose-500/40 p-6 flex flex-col items-center text-center gap-4 shadow-2xl animate-scale-in">
+    <div className="fixed inset-0 z-50 bg-[rgba(10,10,9,0.62)] flex items-center justify-center p-4">
+      <div className="w-full max-w-sm bg-surface-1 rounded-[12px] border border-rose-500/40 p-6 flex flex-col items-center text-center gap-4  animate-scale-in">
         <div className="w-14 h-14 rounded-full bg-rose-500/20 text-rose-500 flex items-center justify-center border border-rose-500/30 animate-pulse">
           <Power className="w-7 h-7" />
         </div>
@@ -48,7 +48,7 @@ export default function ShutdownWarningModal({ isOpen, onClose, remainingSeconds
 
         <button
           onClick={handleAbort}
-          className="w-full h-11 rounded-xl bg-rose-600 hover:bg-rose-500 text-white font-semibold text-sm shadow-lg shadow-rose-900/30 active:scale-95 transition-all mt-2"
+          className="w-full h-11 rounded-xl bg-rose-600 hover:bg-rose-500 text-white font-semibold text-sm  shadow-rose-900/30 active:scale-95 transition-[opacity,transform,background-color,border-color,color] mt-2"
         >
           Cancel Shutdown
         </button>

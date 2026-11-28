@@ -9,8 +9,8 @@ import { api } from '../../lib/api';
 
 /* ────────────────────────────────────────────────────────────────────────────
    Uses the app's existing theme tokens: surface-1..4, border-subtle,
-   border-highlight, brand-acc / brand-dim / brand-border, shadow-glow, --acc.
-   Controls: 36px hit areas, 18px icons, rounded-xl; panels rounded-2xl/3xl.
+   border-highlight, brand-acc / brand-dim / brand-border, , --acc.
+   Controls: 36px hit areas, 18px icons, rounded-xl; panels rounded-[12px]/3xl.
 ──────────────────────────────────────────────────────────────────────────── */
 
 const RATES = [0.5, 0.75, 1, 1.25, 1.5, 2];
@@ -436,13 +436,13 @@ export default function MediaPlayerModal({ isOpen, onClose, files = [], title = 
 
   const shellClass = immersive
     ? 'w-full h-full max-w-none rounded-none'
-    : `w-full ${hasQueue && queueOpen ? 'max-w-5xl' : 'max-w-4xl'} h-[min(88vh,680px)] rounded-3xl`;
+    : `w-full ${hasQueue && queueOpen ? 'max-w-5xl' : 'max-w-4xl'} h-[min(88vh,680px)] rounded-[12px]`;
 
   const fade = `transition-opacity duration-300 ${chromeHidden ? 'opacity-0 pointer-events-none' : 'opacity-100'}`;
 
   return (
     <div
-      className={`fixed inset-0 z-50 bg-black/80 backdrop-blur-md flex items-center justify-center animate-fadeIn ${
+      className={`fixed inset-0 z-50 bg-[rgba(10,10,9,0.62)] flex items-center justify-center animate-fadeIn ${
         immersive ? 'p-0' : 'p-4'
       }`}
       onMouseDown={(e) => { if (e.target === e.currentTarget && !immersive) onClose(); }}
@@ -450,7 +450,7 @@ export default function MediaPlayerModal({ isOpen, onClose, files = [], title = 
       <div
         ref={containerRef}
         onMouseMove={poke}
-        className={`relative flex flex-col bg-surface-1 border border-border-highlight/50 shadow-2xl overflow-hidden transition-[max-width,border-radius] duration-200 ${shellClass} ${
+        className={`relative flex flex-col bg-surface-1 border border-border-highlight/50  overflow-hidden transition-[max-width,border-radius] duration-200 ${shellClass} ${
           chromeHidden ? 'cursor-none' : ''
         }`}
       >
@@ -501,7 +501,7 @@ export default function MediaPlayerModal({ isOpen, onClose, files = [], title = 
                 </div>
               ) : hasError ? (
                 <div className="absolute inset-0 flex flex-col items-center justify-center gap-4 p-6 text-center">
-                  <div className="w-14 h-14 rounded-2xl bg-surface-2 border border-border-subtle flex items-center justify-center">
+                  <div className="w-14 h-14 rounded-[12px] bg-surface-2 border border-border-subtle flex items-center justify-center">
                     <AlertCircle className="w-6 h-6 text-slate-400" />
                   </div>
                   <div className="max-w-xs">
@@ -544,7 +544,7 @@ export default function MediaPlayerModal({ isOpen, onClose, files = [], title = 
                       }`}
                       style={{ background: 'var(--acc)' }}
                     />
-                    <div className="relative w-36 h-36 rounded-[28px] bg-brand-dim border border-brand-border flex items-center justify-center text-brand-acc shadow-glow">
+                    <div className="relative w-36 h-36 rounded-[28px] bg-brand-dim border border-brand-border flex items-center justify-center text-brand-acc ">
                       <Music className="w-14 h-14" />
                     </div>
                   </div>
@@ -644,7 +644,7 @@ export default function MediaPlayerModal({ isOpen, onClose, files = [], title = 
                     disabled={isLoading || hasError}
                     title={isPlaying ? 'Pause (Space)' : 'Play (Space)'}
                     aria-label={isPlaying ? 'Pause' : 'Play'}
-                    className="w-11 h-11 mx-1 rounded-full bg-brand-acc text-white flex items-center justify-center shadow-glow hover:brightness-110 active:scale-95 transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-white/60 disabled:opacity-40 disabled:pointer-events-none"
+                    className="w-11 h-11 mx-1 rounded-full bg-brand-acc text-white flex items-center justify-center  hover:brightness-110 active:scale-95 transition-[opacity,transform,background-color,border-color,color] focus:outline-none focus-visible:ring-2 focus-visible:ring-white/60 disabled:opacity-40 disabled:pointer-events-none"
                   >
                     {isPlaying ? <Pause className="w-5 h-5 fill-current" /> : <Play className="w-5 h-5 ml-0.5 fill-current" />}
                   </button>
@@ -678,7 +678,7 @@ export default function MediaPlayerModal({ isOpen, onClose, files = [], title = 
                     {showSpeed && (
                       <>
                         <div className="fixed inset-0 z-30" onClick={() => setShowSpeed(false)} />
-                        <div className="absolute bottom-full right-0 mb-2 w-28 p-1.5 rounded-2xl bg-surface-3 border border-border-subtle shadow-2xl z-40 animate-fadeIn">
+                        <div className="absolute bottom-full right-0 mb-2 w-28 p-1.5 rounded-[12px] bg-surface-3 border border-border-subtle  z-40 animate-fadeIn">
                           {RATES.map((r) => (
                             <button
                               key={r}

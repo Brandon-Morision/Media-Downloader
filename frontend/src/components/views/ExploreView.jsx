@@ -340,7 +340,7 @@ export default function ExploreView({
                   return (
                     <div
                       key={r.id || idx}
-                      className="animate-card-enter flex flex-col rounded-[6px] overflow-hidden group motion-reduce:!animate-none"
+                      className="flex flex-col rounded-[6px] overflow-hidden group"
                       style={{
                         background: 'var(--surface)',
                         border: '1px solid var(--border)',

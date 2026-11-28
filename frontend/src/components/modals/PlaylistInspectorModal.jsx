@@ -86,12 +86,12 @@ export default function PlaylistInspectorModal({
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 z-50 bg-black/85 backdrop-blur-md flex items-center justify-center p-4">
-      <div className="w-full max-w-4xl h-[85vh] bg-surface-1 rounded-2xl border border-border-highlight/50 shadow-2xl flex flex-col overflow-hidden relative">
+    <div className="fixed inset-0 z-50 bg-[rgba(10,10,9,0.62)] flex items-center justify-center p-4">
+      <div className="w-full max-w-4xl h-[85vh] bg-surface-1 rounded-[12px] border border-border-highlight/50  flex flex-col overflow-hidden relative">
         {/* Header */}
         <div className="p-4 bg-surface-2 border-b border-border-subtle flex items-center justify-between shrink-0">
           <div className="flex items-center gap-3 min-w-0">
-            <div className="w-10 h-10 rounded-xl bg-brand-dim text-brand-acc flex items-center justify-center border border-brand-border shrink-0 shadow-glow">
+            <div className="w-10 h-10 rounded-xl bg-brand-dim text-brand-acc flex items-center justify-center border border-brand-border shrink-0 ">
               <ListMusic className="w-5 h-5" />
             </div>
             <div className="flex flex-col min-w-0">
@@ -187,9 +187,9 @@ export default function PlaylistInspectorModal({
                 <div
                   key={track.index || i}
                   onClick={() => toggleTrack(i)}
-                  className={`flex items-center gap-3 p-2.5 rounded-xl border cursor-pointer select-none transition-all ${
+                  className={`flex items-center gap-3 p-2.5 rounded-xl border cursor-pointer select-none transition-[opacity,transform,background-color,border-color,color] ${
                     isSelected
-                      ? 'bg-surface-2 border-brand-border shadow-sm'
+                      ? 'bg-surface-2 border-brand-border '
                       : 'bg-surface-1 border-border-subtle opacity-70 hover:opacity-100 hover:bg-surface-2/60'
                   }`}
                 >
@@ -267,7 +267,7 @@ export default function PlaylistInspectorModal({
             <button
               onClick={handleDownload}
               disabled={selectedIndices.size === 0}
-              className="px-5 py-2 rounded-xl bg-brand-acc text-white text-xs font-semibold shadow-glow hover:opacity-90 disabled:opacity-40 flex items-center gap-2 transition-opacity"
+              className="px-5 py-2 rounded-xl bg-brand-acc text-white text-xs font-semibold  hover:opacity-90 disabled:opacity-40 flex items-center gap-2 transition-opacity"
             >
               <Download className="w-4 h-4" />
               <span>Queue {selectedIndices.size} Tracks</span>

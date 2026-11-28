@@ -48,7 +48,7 @@
   /* Legacy aliases kept for components that still reference --acc vars */
   --acc: var(--accent);
   --acc-dim: rgba(212, 245, 106, 0.12);
-  --acc-glow: rgba(212, 245, 106, 0.30);
+  --acc-glow: transparent;
   --acc-border: rgba(212, 245, 106, 0.35);
   --acc-gradient: none;
 
@@ -157,7 +157,7 @@
 .glass-panel-elevated {
   background: var(--raised);
   border: 1px solid var(--border-strong);
-  box-shadow: 0 12px 32px -8px rgba(0, 0, 0, 0.45);
+  box-shadow: none;
 }
 
 /* Legacy glow-focus — border-color only, no box-shadow glow (spec) */
@@ -357,6 +357,23 @@
 
 .animate-card-fade-in {
   animation: card-fade-in 0.22s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+/* ── Shared interaction polish ── */
+button, [role='button'], a[href] {
+  transition-property: color, background-color, border-color, opacity, transform;
+  transition-duration: 150ms;
+  transition-timing-function: var(--ease-out);
+}
+
+button:active, [role='button']:active, a[href]:active {
+  transform: scale(0.97);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  button, [role='button'], a[href] {
+    -webkit-tap-highlight-color: transparent;
+  }
 }
 
 /* ── Reduced motion ── */

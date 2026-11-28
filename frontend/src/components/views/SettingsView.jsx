@@ -803,7 +803,7 @@ export default function SettingsView({
                     >
                       <div className="flex items-center gap-3">
                         <span
-                          className="w-3.5 h-3.5 rounded-full shrink-0 shadow-sm border border-[rgba(236,233,228,0.15)]"
+                          className="w-3.5 h-3.5 rounded-full shrink-0  border border-[rgba(236,233,228,0.15)]"
                           style={{ backgroundColor: theme.color }}
                         />
                         <span className={`text-[13px] ${isSelected ? 'font-semibold text-[var(--text)]' : 'font-medium text-[var(--text-2)]'}`}>
@@ -1694,8 +1694,8 @@ export default function SettingsView({
 
       {/* ── TERMS OF USE MODAL ── */}
       {showTermsModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[rgba(10,10,9,0.62)] backdrop-blur-sm animate-fade-in">
-          <div className="bg-[var(--surface)] border border-[var(--border-strong)] rounded-[12px] w-full max-w-2xl max-h-[85vh] flex flex-col shadow-2xl overflow-hidden select-text">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[rgba(10,10,9,0.62)] animate-fade-in">
+          <div className="bg-[var(--surface)] border border-[var(--border-strong)] rounded-[12px] w-full max-w-2xl max-h-[85vh] flex flex-col overflow-hidden select-text">
             {/* Modal Header */}
             <div className="flex items-center justify-between px-6 py-4 border-b border-[var(--border)] bg-[var(--surface-hover)]">
               <div className="flex items-center gap-3">

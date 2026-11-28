@@ -92,7 +92,7 @@ export default function MiniPlayer({
     return (
       <div
         onClick={onExpand}
-        className="fixed bottom-5 right-6 z-50 flex items-center gap-3 p-2 pr-3.5 bg-surface-1/90 backdrop-blur-xl border border-white/15 rounded-full shadow-2xl cursor-pointer hover:border-brand-acc/50 hover:shadow-glow transition-all duration-200 select-none group max-w-sm"
+        className="fixed bottom-5 right-6 z-50 flex items-center gap-3 p-2 pr-3.5 bg-surface-1/90 backdrop-blur-xl border border-white/15 rounded-full  cursor-pointer hover:border-brand-acc/50 hover: transition-[opacity,transform,background-color,border-color,color] duration-200 select-none group max-w-sm"
         title="Click to reopen full player"
       >
         {/* Vinyl Disc + Progress Ring */}
@@ -124,7 +124,7 @@ export default function MiniPlayer({
           </svg>
 
           {/* Vinyl disc */}
-          <div className="relative w-8 h-8 rounded-full overflow-hidden vinyl-disc flex items-center justify-center border border-white/20 shadow-md">
+          <div className="relative w-8 h-8 rounded-full overflow-hidden vinyl-disc flex items-center justify-center border border-white/20 ">
             <div
               className={`w-full h-full rounded-full flex items-center justify-center animate-vinyl-spin ${
                 !isPlaying ? 'paused' : ''
@@ -188,7 +188,7 @@ export default function MiniPlayer({
 
           <button
             onClick={onTogglePlay}
-            className="w-7 h-7 rounded-full bg-brand-acc text-white flex items-center justify-center hover:opacity-90 shadow-glow transition-transform active:scale-95"
+            className="w-7 h-7 rounded-full bg-brand-acc text-white flex items-center justify-center hover:opacity-90  transition-transform active:scale-95"
             title={isPlaying ? 'Pause' : 'Play'}
             aria-label={isPlaying ? 'Pause' : 'Play'}
           >
@@ -210,7 +210,7 @@ export default function MiniPlayer({
           {onToggleRepeat && (
             <button
               onClick={onToggleRepeat}
-              className={`p-1 rounded-full transition-all active:scale-95 ${
+              className={`p-1 rounded-full transition-[opacity,transform,background-color,border-color,color] active:scale-95 ${
                 repeatMode !== 'off'
                   ? 'text-brand-acc bg-brand-acc/15'
                   : 'text-slate-400 hover:text-white hover:bg-surface-3'
@@ -259,7 +259,7 @@ export default function MiniPlayer({
 
   return (
     <div
-      className="fixed bottom-5 right-6 z-50 flex flex-col rounded-2xl overflow-hidden shadow-2xl border border-white/15 bg-surface-1/95 backdrop-blur-xl select-none"
+      className="fixed bottom-5 right-6 z-50 flex flex-col rounded-[12px] overflow-hidden  border border-white/15 bg-surface-1/95 backdrop-blur-xl select-none"
       style={{ width: 260 }}
     >
       {/* Live Video Preview */}
@@ -278,12 +278,12 @@ export default function MiniPlayer({
 
         {/* Overlay: play/pause indicator on hover or when paused */}
         <div
-          className={`absolute inset-0 flex items-center justify-center transition-all duration-150 ${
+          className={`absolute inset-0 flex items-center justify-center transition-[opacity,transform,background-color,border-color,color] duration-150 ${
             isPlaying ? 'bg-black/0 group-hover:bg-black/30' : 'bg-black/35'
           }`}
         >
           <div
-            className={`w-10 h-10 rounded-full bg-brand-acc text-slate-950 flex items-center justify-center shadow-glow transition-all duration-200 pointer-events-none ${
+            className={`w-10 h-10 rounded-full bg-brand-acc text-slate-950 flex items-center justify-center  transition-[opacity,transform,background-color,border-color,color] duration-200 pointer-events-none ${
               isPlaying
                 ? 'opacity-0 group-hover:opacity-100 scale-90 group-hover:scale-100'
                 : 'opacity-90 scale-100'
@@ -311,7 +311,7 @@ export default function MiniPlayer({
         {/* Progress bar at bottom of video */}
         <div className="absolute bottom-0 left-0 right-0 h-[3px] bg-white/10 pointer-events-none">
           <div
-            className="h-full bg-brand-acc transition-all duration-300"
+            className="h-full bg-brand-acc transition-[opacity,transform,background-color,border-color,color] duration-300"
             style={{ width: `${duration > 0 ? (currentTime / duration) * 100 : 0}%` }}
           />
         </div>
@@ -345,7 +345,7 @@ export default function MiniPlayer({
 
           <button
             onClick={onTogglePlay}
-            className="w-7 h-7 rounded-full bg-brand-acc text-slate-950 flex items-center justify-center hover:opacity-90 shadow-glow transition-transform active:scale-95"
+            className="w-7 h-7 rounded-full bg-brand-acc text-slate-950 flex items-center justify-center hover:opacity-90  transition-transform active:scale-95"
             title={isPlaying ? 'Pause' : 'Play'}
             aria-label={isPlaying ? 'Pause' : 'Play'}
           >
@@ -370,7 +370,7 @@ export default function MiniPlayer({
           {onToggleRepeat && (
             <button
               onClick={onToggleRepeat}
-              className={`p-1 rounded-full transition-all active:scale-95 ${
+              className={`p-1 rounded-full transition-[opacity,transform,background-color,border-color,color] active:scale-95 ${
                 repeatMode !== 'off'
                   ? 'text-brand-acc bg-brand-acc/15'
                   : 'text-slate-400 hover:text-white hover:bg-surface-3'

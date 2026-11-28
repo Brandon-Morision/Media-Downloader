@@ -28,14 +28,14 @@ export default function HeaderBar({ currentView, themeAccent, setThemeAccent, ou
   };
 
   return (
-    <header className="h-13 bg-surface-1/95 backdrop-blur-md border-b border-border-subtle px-5 flex items-center justify-between shrink-0 select-none z-10">
+    <header className="h-13 bg-[var(--bg-titlebar)] border-b border-[var(--border)] px-5 flex items-center justify-between shrink-0 select-none z-10">
       {/* View Title & Active Indicator */}
       <div className="flex items-center gap-3">
         <h1 className="text-sm font-semibold tracking-wide text-slate-100 flex items-center gap-2">
           <span>{titles[currentView] || 'NovaDrop'}</span>
         </h1>
         {runningCount > 0 && (
-          <span className="px-2 py-0.5 text-[10px] font-semibold tracking-wide uppercase bg-brand-dim text-brand-acc border border-brand-border rounded-full animate-pulse">
+          <span className="px-2 py-0.5 text-[10px] font-semibold tracking-wide bg-[var(--acc-dim)] text-[var(--accent)] border border-[var(--border)] rounded-[6px]">
             {runningCount} downloading
           </span>
         )}
@@ -75,7 +75,7 @@ export default function HeaderBar({ currentView, themeAccent, setThemeAccent, ou
 
         {/* Brand Icon Circle */}
         <div
-          className="w-7 h-7 rounded-full overflow-hidden border border-white/10 bg-surface-3 flex items-center justify-center cursor-default shadow-sm select-none"
+          className="w-7 h-7 rounded-full overflow-hidden border border-white/10 bg-surface-3 flex items-center justify-center cursor-default  select-none"
           title="NovaDrop"
         >
           <img src={novadropIcon} alt="NovaDrop" className="w-full h-full object-contain" />

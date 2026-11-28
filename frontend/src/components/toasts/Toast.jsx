@@ -25,7 +25,7 @@ export function Toast({
       aria-live="polite"
       className="fixed bottom-6 right-6 z-50 animate-scale-in motion-reduce:!animate-none max-w-md select-none"
     >
-      <div className="glass-panel-elevated rounded-2xl px-4 py-3 flex items-center gap-3 border border-border shadow-2xl text-xs font-medium text-slate-100 transition-all">
+      <div className="glass-panel-elevated rounded-[12px] px-4 py-3 flex items-center gap-3 border border-border text-xs font-medium text-[var(--text)] transition-opacity transition-transform active:scale-[0.99]">
         {isSuccess ? (
           <CheckCircle2 className="w-4 h-4 text-brand-acc shrink-0" />
         ) : (
@@ -40,7 +40,7 @@ export function Toast({
               if (action.onClick) action.onClick();
               onClose();
             }}
-            className="px-2.5 py-1 rounded-lg bg-brand-acc text-slate-950 font-bold text-xs hover:opacity-90 active:scale-[0.97] transition-all ml-1 shrink-0 cursor-pointer"
+            className="px-2.5 py-1 rounded-lg bg-brand-acc text-slate-950 font-bold text-xs hover:opacity-90 active:scale-[0.97] transition-[opacity,transform] ml-1 shrink-0 cursor-pointer"
           >
             {action.label}
           </button>
@@ -64,7 +64,7 @@ export function ClipboardToast({ detectedUrl, onStart, onDismiss }) {
 
   return (
     <div className="fixed bottom-6 left-24 z-50 animate-fade-in max-w-md">
-      <div className="glass-panel-elevated rounded-2xl p-4 flex items-center justify-between gap-4 border border-brand-border shadow-2xl">
+      <div className="glass-panel-elevated rounded-[12px] p-4 flex items-center justify-between gap-4 border border-border">
         <div className="flex items-center gap-3 min-w-0">
           <div className="w-8 h-8 rounded-lg bg-brand-dim text-brand-acc flex items-center justify-center shrink-0">
             <Download className="w-4 h-4" />
@@ -88,7 +88,7 @@ export function ClipboardToast({ detectedUrl, onStart, onDismiss }) {
           </button>
           <button
             onClick={() => onStart(detectedUrl)}
-            className="px-3.5 py-1.5 rounded-xl bg-brand-acc text-white text-xs font-semibold shadow-glow hover:opacity-90 transition-opacity"
+            className="px-3.5 py-1.5 rounded-xl bg-brand-acc text-[var(--on-accent)] text-xs font-semibold hover:opacity-90 transition-opacity"
           >
             Download
           </button>
