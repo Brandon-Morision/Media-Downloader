@@ -12,9 +12,10 @@ import PlaylistInspectorModal from './components/modals/PlaylistInspectorModal';
 import NightOwlModal from './components/modals/NightOwlModal';
 import BatchPasteModal from './components/modals/BatchPasteModal';
 import ShutdownWarningModal from './components/modals/ShutdownWarningModal';
+import DownloadInspectorDialog from './components/modals/DownloadInspectorDialog';
 import { Toast, ClipboardToast } from './components/toasts/Toast';
 import { api, waitForApi } from './lib/api';
-import { detectTool, isLikelyUrl } from './lib/formatters';
+import { detectTool, isLikelyUrl, normalizeUrl, toolLabel } from './lib/formatters';
 
 export default function App() {
   const [currentView, setCurrentView] = useState(() => localStorage.getItem('md_current_view') || 'home');
@@ -46,6 +47,17 @@ export default function App() {
     }
   });
   const [shutdownModal, setShutdownModal] = useState({ isOpen: false, remainingSeconds: 30 });
+  const [inspectorModal, setInspectorModal] = useState({
+    isOpen: false,
+    url: '',
+    isAnalyzing: false,
+    data: null,
+    error: '',
+    selectedFormatType: 'video',
+    selectedQualityId: '1080p',
+    galleryLimit: 0,
+    triggerRef: null,
+  });
 
   // Notifications
   const [toast, setToast] = useState({ message: '', isSuccess: true, action: null, duration: 3000 });
@@ -433,6 +445,31 @@ export default function App() {
       showToast(`Link received from browser: ${title || url}`);
     };
 
+    window.onLinkPreview = (_reqId, res) => {
+      setInspectorModal((prev) => {
+        if (res?.ok) {
+          let qId = prev.selectedQualityId;
+          if (res.available_qualities && res.available_qualities.length > 0) {
+            const matchQ = res.available_qualities.find((q) => q.type === prev.selectedFormatType || q.type === 'video');
+            if (matchQ) qId = matchQ.id;
+          }
+          return {
+            ...prev,
+            isAnalyzing: false,
+            data: res,
+            error: '',
+            selectedQualityId: qId,
+          };
+        } else {
+          return {
+            ...prev,
+            isAnalyzing: false,
+            error: res?.error || res?.reason || 'Could not fetch metadata for this link',
+          };
+        }
+      });
+    };
+
     window.onDownloadScheduled = (jobId, targetTimestamp, resetTimeStr, _title) => {
       setDownloads((prev) =>
         prev.map((item) => {
@@ -483,6 +520,7 @@ export default function App() {
       delete window.onSearchError;
       delete window.onPlaylistPreview;
       delete window.onBrowserUrl;
+      delete window.onLinkPreview;
     };
   }, [clipAutostart, defaultFormat, showToast]);
 
@@ -497,18 +535,81 @@ export default function App() {
     }
   }, []);
 
+  const handleInspectLink = useCallback(async (rawUrl, triggerRef = null) => {
+    const text = (rawUrl || '').trim();
+    if (!text) return;
+    const norm = normalizeUrl(text);
+    setInspectorModal({
+      isOpen: true,
+      url: norm,
+      isAnalyzing: true,
+      data: null,
+      error: '',
+      selectedFormatType: 'video',
+      selectedQualityId: '1080p',
+      galleryLimit: 0,
+      triggerRef,
+    });
+    try {
+      await api.previewLink(norm);
+    } catch (e) {
+      setInspectorModal((prev) => ({
+        ...prev,
+        isAnalyzing: false,
+        error: e.message || 'Failed to inspect link',
+      }));
+    }
+  }, []);
+
+  const handleCloseInspector = useCallback(() => {
+    setInspectorModal((prev) => ({ ...prev, isOpen: false, data: null, error: '', url: '' }));
+  }, []);
+
+  const handleConfirmInspectorDownload = (andSwitch = true) => {
+    const { url, data, selectedFormatType, selectedQualityId, galleryLimit } = inspectorModal;
+    if (!url) return;
+    const tool = data?.tool || detectTool(url);
+    const isGallery = tool === 'gallery-dl' || data?.type === 'gallery';
+
+    if (isGallery) {
+      handleAddDownload(url, {
+        tool: 'gallery-dl',
+        title: data?.title || undefined,
+        limit: galleryLimit > 0 ? galleryLimit : undefined,
+      });
+    } else {
+      let formatOption = selectedQualityId || 'mp4';
+      let qualityOption = selectedQualityId ? selectedQualityId.replace('p', '') : 'best';
+      if (selectedFormatType === 'audio') {
+        formatOption = (selectedQualityId || 'mp3').toLowerCase();
+        qualityOption = 'best';
+      }
+      handleAddDownload(url, {
+        tool: 'yt-dlp',
+        format: formatOption,
+        quality: qualityOption,
+        title: data?.title || undefined,
+      });
+    }
+
+    setInspectorModal((prev) => ({ ...prev, isOpen: false, data: null, url: '' }));
+    showToast(`Queued ${toolLabel(tool)} download`);
+    if (andSwitch) {
+      setCurrentView('downloader');
+    }
+  };
+
   const handleAnalyzeUrl = useCallback((input) => {
     const text = (input || '').trim();
     if (!text) return;
     if (isLikelyUrl(text)) {
-      setInitialAnalyzeUrl(text);
-      setCurrentView('explore');
+      handleInspectLink(text);
     } else {
       setInitialSearchQuery(text);
       setCurrentView('explore');
       handleSearch(text);
     }
-  }, [handleSearch]);
+  }, [handleSearch, handleInspectLink]);
 
   // ── Queue Completion Handlers ──
   const handleQueueFinished = async () => {
@@ -838,6 +939,7 @@ export default function App() {
           {currentView === 'home' && (
             <HomeView
               onAnalyzeUrl={handleAnalyzeUrl}
+              onInspectLink={handleInspectLink}
               onAddDownload={handleAddDownload}
               onOpenPlayer={handleOpenPlayer}
               onOpenGallery={handleOpenGallery}
@@ -847,6 +949,9 @@ export default function App() {
               recentClearedAt={recentClearedAt}
               onClearRecent={handleClearRecent}
               onShowToast={showToast}
+              onOpenBatchModal={() => setBatchModalOpen(true)}
+              onPauseDownload={handlePauseDownload}
+              onResumeDownload={handleResumeDownload}
             />
           )}
 
@@ -897,6 +1002,8 @@ export default function App() {
               onOpenPlayer={handleOpenPlayer}
               onSwitchToDownloader={() => setCurrentView('downloader')}
               onShowToast={showToast}
+              outputDir={outputDir}
+              onInspectLink={handleInspectLink}
             />
           )}
 
@@ -984,6 +1091,41 @@ export default function App() {
           remainingSeconds={shutdownModal.remainingSeconds}
         />
       )}
+
+      {/* Centered Link Inspector Dialog (opened over current screen) */}
+      <DownloadInspectorDialog
+        isOpen={inspectorModal.isOpen}
+        onClose={handleCloseInspector}
+        isAnalyzing={inspectorModal.isAnalyzing}
+        analyzedData={inspectorModal.data}
+        analyzeError={inspectorModal.error}
+        selectedFormatType={inspectorModal.selectedFormatType}
+        setSelectedFormatType={(type) => setInspectorModal((prev) => ({ ...prev, selectedFormatType: type }))}
+        selectedQualityId={inspectorModal.selectedQualityId}
+        setSelectedQualityId={(id) => setInspectorModal((prev) => ({ ...prev, selectedQualityId: id }))}
+        qualityOptions={
+          (inspectorModal.data?.available_qualities && inspectorModal.data.available_qualities.length > 0)
+            ? inspectorModal.data.available_qualities.filter((q) => q.type === inspectorModal.selectedFormatType)
+            : inspectorModal.selectedFormatType === 'audio'
+              ? [
+                  { id: 'mp3', label: 'MP3 audio', ext: 'MP3' },
+                  { id: 'm4a', label: 'M4A audio', ext: 'M4A' },
+                ]
+              : [
+                  { id: '1080p', label: '1080p full HD', ext: 'MP4' },
+                  { id: '720p',  label: '720p HD',       ext: 'MP4' },
+                  { id: '480p',  label: '480p',           ext: 'MP4' },
+                  { id: '360p',  label: '360p',           ext: 'MP4' },
+                ]
+        }
+        galleryLimit={inspectorModal.galleryLimit}
+        setGalleryLimit={(limit) => setInspectorModal((prev) => ({ ...prev, galleryLimit: limit }))}
+        outputDir={outputDir}
+        onConfirmDownload={() => handleConfirmInspectorDownload(true)}
+        onAddToQueue={() => handleConfirmInspectorDownload(false)}
+        query={inspectorModal.url}
+        triggerRef={inspectorModal.triggerRef}
+      />
 
       {/* Toast Notification */}
       <Toast

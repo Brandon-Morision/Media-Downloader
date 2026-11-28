@@ -1,22 +1,23 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import {
-  Search, Compass, Download, Play, Sparkles, AlertCircle,
+  Search, Compass, Download, AlertCircle,
   ExternalLink, Film, Music, X, Check, ShieldCheck, ArrowRight,
-  Image
+  Zap,
 } from 'lucide-react';
 import {
-  fmtViews, fmtDuration, fmtBytes,
-  isLikelyUrl, normalizeUrl, detectTool, toolLabel
+  fmtViews, fmtDuration,
+  isLikelyUrl, normalizeUrl,
 } from '../../lib/formatters';
 import { api } from '../../lib/api';
 
+// FORMAT_PRESETS — 'auto' now uses Zap instead of Sparkles (spec: remove AI icons)
 const FORMAT_PRESETS = [
-  { id: 'video-best', type: 'video', format: 'best', quality: 'best', label: 'Best Video', sub: 'Highest resolution available (MP4)', icon: Film },
-  { id: 'video-1080', type: 'video', format: '1080p', quality: '1080', label: '1080p HD', sub: 'Standard Full HD (MP4)', icon: Film },
-  { id: 'audio-mp3', type: 'audio', format: 'mp3', quality: 'best', label: 'MP3 Audio', sub: '320kbps High Quality Audio', icon: Music },
-  { id: 'audio-m4a', type: 'audio', format: 'm4a', quality: 'best', label: 'M4A Audio', sub: 'Fast Apple AAC Audio stream', icon: Music },
-  { id: 'audio-flac', type: 'audio', format: 'flac', quality: 'best', label: 'Lossless FLAC', sub: 'Studio quality lossless compression', icon: Music },
-  { id: 'auto', type: 'auto', format: 'auto', quality: 'best', label: 'Auto (Best)', sub: 'Default extractor resolution', icon: Sparkles },
+  { id: 'video-best', type: 'video', format: 'best',  quality: 'best', label: 'Best video',    sub: 'Highest resolution available (MP4)', icon: Film },
+  { id: 'video-1080', type: 'video', format: '1080p', quality: '1080', label: '1080p HD',       sub: 'Standard full HD (MP4)',              icon: Film },
+  { id: 'audio-mp3',  type: 'audio', format: 'mp3',   quality: 'best', label: 'MP3 audio',      sub: '320 kbps high quality',               icon: Music },
+  { id: 'audio-m4a',  type: 'audio', format: 'm4a',   quality: 'best', label: 'M4A audio',      sub: 'Apple AAC audio stream',              icon: Music },
+  { id: 'audio-flac', type: 'audio', format: 'flac',  quality: 'best', label: 'Lossless FLAC',  sub: 'Studio quality lossless',             icon: Music },
+  { id: 'auto',       type: 'auto',  format: 'auto',  quality: 'best', label: 'Auto (best)',    sub: 'Default extractor resolution',        icon: Zap },
 ];
 
 export default function ExploreView({
@@ -30,58 +31,56 @@ export default function ExploreView({
   initialAnalyzeUrl = '',
   onClearInitialAnalyzeUrl,
   onAddDownload,
-  onOpenPlayer,
+  onOpenPlayer: _onOpenPlayer,
   onSwitchToDownloader,
   onShowToast,
+  outputDir: _outputDir = '',
+  onInspectLink,
 }) {
-  const [query, setQuery] = useState(initialSearchQuery || initialAnalyzeUrl || '');
+  const [query, setQuery]                         = useState(initialSearchQuery || initialAnalyzeUrl || '');
   const [activeSearchQuery, setActiveSearchQuery] = useState(initialSearchQuery || '');
-  const [limit, setLimit] = useState(12);
-  const [recentSearches, setRecentSearches] = useState([]);
+  const [limit, setLimit]                         = useState(12);
+  const [recentSearches, setRecentSearches]       = useState([]);
 
-  // Link analysis state (for pasted media links)
-  const [isAnalyzing, setIsAnalyzing] = useState(false);
-  const [analyzedData, setAnalyzedData] = useState(null);
-  const [analyzeError, setAnalyzeError] = useState('');
-  const [selectedFormatType, setSelectedFormatType] = useState('video'); // video | audio | image
-  const [selectedQualityId, setSelectedQualityId] = useState('1080p');
-  const [galleryLimit, setGalleryLimit] = useState(0);
+  // Result card state
+  const [queuedIds, setQueuedIds]                 = useState(new Set());
 
-  // Result card inline state
-  const [resultFormats, setResultFormats] = useState({});
-  const [queuedIds, setQueuedIds] = useState(new Set());
+  // Format picker dialog (for search result cards)
+  const [selectedItem, setSelectedItem]           = useState(null);
+  const [chosenPreset, setChosenPreset]           = useState('video-best');
+  const [sponsorblock, setSponsorblock]           = useState(false);
 
-  // Detailed Format Picker Dialog state (Inspect Streams)
-  const [selectedItem, setSelectedItem] = useState(null);
-  const [chosenPreset, setChosenPreset] = useState('video-best');
-  const [sponsorblock, setSponsorblock] = useState(false);
+  const inputRef = useRef(null);
+  const inspectorTriggerRef = useRef(null);
 
-  // Register push listener for link preview
-  useEffect(() => {
-    window.onLinkPreview = (reqId, res) => {
-      setIsAnalyzing(false);
-      if (res?.ok) {
-        setAnalyzedData(res);
-        setAnalyzeError('');
-        if (res.available_qualities && res.available_qualities.length > 0) {
-          const videoQ = res.available_qualities.find((q) => q.type === 'video');
-          if (videoQ) setSelectedQualityId(videoQ.id);
-        }
-      } else {
-        setAnalyzeError(res?.error || res?.reason || 'Could not fetch metadata for this link');
-      }
-    };
+  const loadRecentSearches = async () => {
+    try {
+      const res = await api.listSearches();
+      if (res?.ok && res.queries) setRecentSearches(res.queries.slice(0, 8));
+    } catch {}
+  };
 
-    return () => {
-      delete window.onLinkPreview;
-    };
-  }, []);
+  const handleAnalyze = (targetUrl) => {
+    const link = (targetUrl || query).trim();
+    if (!link) return;
+    if (onClearSearch) onClearSearch();
+    setActiveSearchQuery('');
+    if (onInspectLink) {
+      onInspectLink(link, inputRef);
+    }
+  };
 
-  useEffect(() => {
-    loadRecentSearches();
-  }, []);
+  const executeSearch = (targetQuery) => {
+    const q = (targetQuery || query).trim();
+    if (!q) return;
+    if (isLikelyUrl(q)) { handleAnalyze(normalizeUrl(q)); return; }
+    setActiveSearchQuery(q);
+    if (onSearch) onSearch(q, limit);
+    api.saveSearch(q).then(loadRecentSearches).catch(() => {});
+  };
 
-  // Handle query passed from HomeView
+  useEffect(() => { loadRecentSearches(); }, []);
+
   useEffect(() => {
     if (initialSearchQuery) {
       setQuery(initialSearchQuery);
@@ -90,7 +89,6 @@ export default function ExploreView({
     }
   }, [initialSearchQuery, onClearInitialSearchQuery]);
 
-  // Handle URL passed from HomeView for inspection
   useEffect(() => {
     if (initialAnalyzeUrl) {
       const text = initialAnalyzeUrl.trim();
@@ -106,156 +104,17 @@ export default function ExploreView({
     }
   }, [initialAnalyzeUrl, onClearInitialAnalyzeUrl]);
 
-  const loadRecentSearches = async () => {
-    try {
-      const res = await api.listSearches();
-      if (res?.ok && res.queries) {
-        setRecentSearches(res.queries.slice(0, 8));
-      }
-    } catch {}
-  };
-
-  const handleAnalyze = async (targetUrl) => {
-    const link = (targetUrl || query).trim();
-    if (!link) return;
-    const norm = normalizeUrl(link);
-    setIsAnalyzing(true);
-    setAnalyzeError('');
-    setAnalyzedData(null);
-    if (onClearSearch) onClearSearch();
-    setActiveSearchQuery('');
-
-    try {
-      await api.previewLink(norm);
-    } catch (e) {
-      setIsAnalyzing(false);
-      setAnalyzeError(e.message || 'Failed to inspect link');
-    }
-  };
-
-  const handlePaste = async () => {
-    let text = '';
-    try {
-      text = await navigator.clipboard.readText();
-    } catch {}
-    if (!text || !text.trim()) {
-      try {
-        const clipRes = await api.readClipboard();
-        if (clipRes?.ok && clipRes.text) {
-          text = clipRes.text;
-        }
-      } catch {}
-    }
-    if (text && text.trim()) {
-      const trimmed = text.trim();
-      setQuery(trimmed);
-      if (isLikelyUrl(trimmed)) {
-        handleAnalyze(normalizeUrl(trimmed));
-      }
-    }
-  };
-
-  const executeSearch = (targetQuery) => {
-    const q = (targetQuery || query).trim();
-    if (!q) return;
-    if (isLikelyUrl(q)) {
-      handleAnalyze(normalizeUrl(q));
-      return;
-    }
-    setAnalyzedData(null);
-    setAnalyzeError('');
-    setActiveSearchQuery(q);
-    if (onSearch) {
-      onSearch(q, limit);
-    }
-    api.saveSearch(q).then(loadRecentSearches).catch(() => {});
-  };
-
-  const handleSubmit = (e) => {
-    e.preventDefault();
-    executeSearch(query);
-  };
-
-  const handleChipClick = (q) => {
-    setQuery(q);
-    executeSearch(q);
-  };
-
-  const handleClearSearches = async () => {
-    await api.clearSearches();
-    setRecentSearches([]);
-  };
-
+  const handleSubmit = (e) => { e.preventDefault(); executeSearch(query); };
+  const handleChipClick = (q) => { setQuery(q); executeSearch(q); };
+  const handleClearSearches = async () => { await api.clearSearches(); setRecentSearches([]); };
   const handleClearResults = () => {
     if (onClearSearch) onClearSearch();
     setActiveSearchQuery('');
     setQuery('');
   };
 
-  const handleStartDownloadFromAnalysis = () => {
-    const rawUrl = analyzedData?.url || query.trim();
-    if (!rawUrl) return;
-    const norm = normalizeUrl(rawUrl);
-    const tool = analyzedData?.tool || detectTool(norm);
-
-    if (tool === 'gallery-dl' || analyzedData?.type === 'gallery') {
-      onAddDownload(norm, {
-        tool: 'gallery-dl',
-        title: analyzedData?.title || undefined,
-        limit: galleryLimit > 0 ? galleryLimit : undefined,
-      });
-    } else {
-      let formatOption = selectedQualityId || 'mp4';
-      let qualityOption = selectedQualityId ? selectedQualityId.replace('p', '') : 'best';
-
-      if (selectedFormatType === 'audio') {
-        formatOption = (selectedQualityId || 'mp3').toLowerCase();
-        qualityOption = 'best';
-      }
-
-      onAddDownload(norm, {
-        tool: 'yt-dlp',
-        format: formatOption,
-        quality: qualityOption,
-        title: analyzedData?.title || undefined,
-      });
-    }
-
-    setAnalyzedData(null);
-    setQuery('');
-    if (onShowToast) onShowToast(`Queued ${toolLabel(tool)} download (${tool})`);
-    if (onSwitchToDownloader) onSwitchToDownloader();
-  };
-
-  const qualityOptions = (analyzedData?.available_qualities && analyzedData.available_qualities.length > 0)
-    ? analyzedData.available_qualities.filter((q) => q.type === selectedFormatType)
-    : selectedFormatType === 'audio'
-      ? [
-          { id: 'mp3', label: 'MP3 Audio (High Quality)', ext: 'MP3' },
-          { id: 'm4a', label: 'M4A Audio (Apple AAC)', ext: 'M4A' },
-        ]
-      : [
-          { id: '1080p', label: '1080p (Full HD)', ext: 'MP4' },
-          { id: '720p', label: '720p (HD)', ext: 'MP4' },
-          { id: '480p', label: '480p (SD)', ext: 'MP4' },
-          { id: '360p', label: '360p', ext: 'MP4' },
-        ];
-
-  const handleDownloadResult = (item, chosenFormat) => {
-    const fmt = chosenFormat || resultFormats[item.id] || 'mp4';
-    onAddDownload(item.url, {
-      tool: 'yt-dlp',
-      format: fmt,
-      quality: 'best',
-      title: item.title,
-    });
-    setQueuedIds((prev) => new Set([...prev, item.id]));
-    if (onShowToast) {
-      onShowToast(`Queued "${item.title.slice(0, 30)}…" as ${fmt.toUpperCase()}`);
-    }
-  };
-
-  const handleOpenFormatModal = (item) => {
+  const handleOpenFormatModal = (item, triggerEl) => {
+    inspectorTriggerRef.current = triggerEl;
     setSelectedItem(item);
     setChosenPreset('video-best');
   };
@@ -263,7 +122,6 @@ export default function ExploreView({
   const handleConfirmDownloadModal = (andSwitch = false) => {
     if (!selectedItem) return;
     const preset = FORMAT_PRESETS.find((p) => p.id === chosenPreset) || FORMAT_PRESETS[0];
-
     onAddDownload(selectedItem.url, {
       tool: 'yt-dlp',
       format: preset.format,
@@ -271,93 +129,136 @@ export default function ExploreView({
       sponsorblock,
       title: selectedItem.title,
     });
-
     setQueuedIds((prev) => new Set([...prev, selectedItem.id]));
-
-    if (onShowToast) {
-      onShowToast(`Queued "${selectedItem.title.slice(0, 32)}…" as ${preset.label}`);
-    }
-
+    if (onShowToast) onShowToast(`Queued "${selectedItem.title.slice(0, 32)}…" as ${preset.label}`);
     setSelectedItem(null);
-
-    if (andSwitch && onSwitchToDownloader) {
-      onSwitchToDownloader();
-    }
+    if (andSwitch && onSwitchToDownloader) onSwitchToDownloader();
   };
 
+  /* ── Render ─────────────────────────────────────────────────────────── */
   return (
     <div className="flex-1 flex flex-col min-h-0 select-none">
-      {/* ── PERSISTENT STICKY TOP SEARCH BAR ── */}
-      <div className="sticky top-0 z-20 shrink-0 px-6 pt-6 pb-2 bg-surface-0 flex flex-col gap-3 w-full">
+
+      {/* ── STICKY SEARCH BAR ── */}
+      <div
+        className="sticky top-0 z-20 shrink-0 flex flex-col gap-3"
+        style={{
+          padding: '24px 24px 8px',
+          background: 'var(--bg)',
+        }}
+      >
         <form
           onSubmit={handleSubmit}
-          className="flex items-center gap-2 bg-surface-2/90 border border-border-subtle hover:border-border rounded-xl p-1.5 pl-3.5 shadow-md focus-within:border-brand-acc focus-within:shadow-glow transition-all"
+          className="flex items-center gap-2 rounded-[6px] border transition-colors duration-150 focus-within:border-[var(--accent)]"
+          style={{
+            height: '40px',
+            paddingLeft: '12px',
+            paddingRight: '6px',
+            background: 'var(--surface)',
+            border: '1px solid var(--border-strong)',
+          }}
         >
-          <Search className="w-4 h-4 text-sky-400 shrink-0 pointer-events-none" />
+          <Search
+            className="w-4 h-4 shrink-0 pointer-events-none"
+            style={{ color: 'var(--text-3)' }}
+            strokeWidth={1.5}
+          />
 
           <input
+            ref={inputRef}
             type="text"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Search YouTube videos, tracks, podcasts, creators…"
-            className="flex-1 bg-transparent text-sm text-slate-100 placeholder-slate-500 focus:outline-none pr-2"
+            placeholder="Search videos, or paste a link"
+            aria-label="Search videos, or paste a link"
+            className="flex-1 bg-transparent focus:outline-none select-text"
+            style={{ fontSize: '13px', color: 'var(--text)' }}
           />
 
           {query && (
             <button
               type="button"
               onClick={() => setQuery('')}
-              className="p-1 rounded-lg text-slate-400 hover:text-white transition-colors"
-              title="Clear input"
+              className="rounded-[4px] flex items-center justify-center transition-colors duration-150"
+              style={{ width: '24px', height: '24px', color: 'var(--text-3)' }}
+              title="Clear"
             >
-              <X className="w-3.5 h-3.5" />
+              <X className="w-3.5 h-3.5" strokeWidth={1.5} />
             </button>
           )}
 
           <button
             type="button"
             onClick={handlePaste}
-            className="px-3 py-1.5 rounded-lg bg-surface-3 hover:bg-surface-4 text-xs font-semibold text-slate-300 hover:text-white transition-colors"
+            className="rounded-[4px] transition-colors duration-150 active:scale-[0.97]"
+            style={{
+              height: '28px', padding: '0 10px',
+              fontSize: '12px',
+              color: 'var(--text-2)',
+              background: 'var(--raised)',
+              border: '1px solid var(--border)',
+            }}
           >
             Paste
           </button>
 
-          {/* Result limit selector */}
+          {/* Result count selector */}
           <select
             value={limit}
             onChange={(e) => setLimit(Number(e.target.value))}
-            className="bg-surface-3 hover:bg-surface-4 border border-border-subtle text-slate-300 text-xs rounded-lg px-2.5 py-1.5 focus:outline-none focus:border-brand-acc transition-colors cursor-pointer hidden sm:block"
-            title="Max results to fetch"
+            className="rounded-[4px] border focus:outline-none cursor-pointer transition-colors duration-150 hidden sm:block"
+            style={{
+              height: '28px', padding: '0 8px',
+              fontSize: '12px',
+              color: 'var(--text-2)',
+              background: 'var(--raised)',
+              border: '1px solid var(--border)',
+              fontFamily: '"Geist Mono", monospace',
+            }}
+            title="Max results"
           >
-            <option value={12}>12 Results</option>
-            <option value={20}>20 Results</option>
-            <option value={30}>30 Results</option>
+            <option value={12}>12 results</option>
+            <option value={20}>20 results</option>
+            <option value={30}>30 results</option>
           </select>
 
-          {/* Search Button */}
           <button
             type="submit"
             disabled={!query.trim() || isSearching}
-            className="px-5 py-2 rounded-lg font-bold text-xs tracking-wide shadow-glow transition-all active:scale-95 shrink-0 flex items-center gap-1.5 bg-sky-500 text-slate-950 hover:bg-sky-400 shadow-sky-500/20 disabled:opacity-40 disabled:cursor-not-allowed"
+            className="rounded-[6px] font-semibold flex items-center gap-1.5 transition-colors duration-150 active:scale-[0.97] disabled:opacity-40 disabled:cursor-not-allowed shrink-0"
+            style={{
+              height: '28px', padding: '0 14px',
+              fontSize: '13px',
+              background: 'var(--accent)',
+              color: 'var(--on-accent)',
+            }}
           >
             {isSearching ? (
               <>
-                <div className="w-3.5 h-3.5 border-2 border-slate-950 border-t-transparent rounded-full animate-spin" />
+                <div
+                  className="w-3.5 h-3.5 rounded-full border-2 border-t-transparent animate-spin"
+                  style={{ borderColor: 'var(--on-accent) transparent transparent transparent' }}
+                />
                 <span>Searching…</span>
               </>
             ) : (
               <>
-                <Search className="w-3.5 h-3.5" />
+                <Search className="w-3.5 h-3.5" strokeWidth={1.5} />
                 <span>Search</span>
               </>
             )}
           </button>
         </form>
 
-        {/* Recent Searches row */}
+        {/* Hint line */}
+        <p style={{ fontSize: '11px', color: 'var(--text-3)' }}>
+          Type to search. Paste a link and the download options open instead.
+        </p>
+
+        {/* Recent searches */}
         {recentSearches.length > 0 && (
-          <div className="flex flex-wrap items-center gap-1.5 pt-1 text-xs">
-            <span className="text-slate-500 text-[11px] mr-1">Recent:</span>
+          <div className="flex flex-wrap items-center gap-1.5">
+            <span style={{ fontSize: '11px', color: 'var(--text-3)' }}>Recent:</span>
             {recentSearches.map((item, idx) => {
               const qText = typeof item === 'string' ? item : item.query || '';
               return (
@@ -365,7 +266,14 @@ export default function ExploreView({
                   key={idx}
                   type="button"
                   onClick={() => handleChipClick(qText)}
-                  className="px-2.5 py-0.5 rounded-lg bg-surface-2 hover:bg-surface-3 text-slate-300 hover:text-white border border-border-subtle text-[11px] transition-colors"
+                  className="rounded-[6px] transition-colors duration-150 active:scale-[0.97]"
+                  style={{
+                    height: '24px', padding: '0 8px',
+                    fontSize: '11px',
+                    color: 'var(--text-2)',
+                    background: 'var(--raised)',
+                    border: '1px solid var(--border)',
+                  }}
                 >
                   {qText}
                 </button>
@@ -374,7 +282,10 @@ export default function ExploreView({
             <button
               type="button"
               onClick={handleClearSearches}
-              className="text-slate-500 hover:text-rose-400 text-[11px] ml-auto transition-colors"
+              className="transition-colors duration-150"
+              style={{ fontSize: '11px', color: 'var(--text-3)' }}
+              onMouseEnter={(e) => { e.currentTarget.style.color = 'var(--danger)'; }}
+              onMouseLeave={(e) => { e.currentTarget.style.color = 'var(--text-3)'; }}
             >
               Clear
             </button>
@@ -383,376 +294,83 @@ export default function ExploreView({
       </div>
 
       {/* ── SCROLLABLE RESULTS AREA ── */}
-      <div className="flex-1 flex flex-col min-h-0 overflow-y-auto px-6 pb-6 pt-2 gap-6">
-        {/* ── LINK ANALYSIS ERROR ALERT ── */}
-        {analyzeError && (
-          <div className="bg-rose-500/10 border border-rose-500/30 rounded-2xl p-4 flex items-center justify-between gap-3 text-rose-300 text-xs shadow-md shrink-0">
-            <div className="flex items-center gap-2.5">
-              <AlertCircle className="w-4 h-4 text-rose-400 shrink-0" />
-              <span>{analyzeError}</span>
-            </div>
-            <button
-              type="button"
-              onClick={() => setAnalyzeError('')}
-              className="text-slate-400 hover:text-white p-1 rounded-lg transition-colors"
-            >
-              <X className="w-4 h-4" />
-            </button>
-          </div>
-        )}
+      <div className="flex-1 min-h-0 overflow-y-auto" style={{ padding: '8px 24px 24px' }}>
 
-        {/* ── LINK ANALYSIS CARD (For pasted URLs) ── */}
-        {(analyzedData || isAnalyzing) && (
-          <div className="bg-surface-1 border border-brand-border/60 rounded-2xl p-5 shadow-2xl flex flex-col gap-5 relative overflow-hidden animate-fade-in shrink-0 min-h-fit">
-            <div className="flex items-center justify-between pb-3 border-b border-border-subtle">
-              <h2 className="text-base font-bold text-slate-100 flex items-center gap-2">
-                <Sparkles className="w-4 h-4 text-brand-acc" />
-                <span>
-                  {analyzedData?.tool === 'gallery-dl' || analyzedData?.type === 'gallery'
-                    ? 'Gallery & Album Inspector'
-                    : 'Stream Quality Inspector'}
-                </span>
-              </h2>
-              <button
-                type="button"
-                onClick={() => {
-                  setAnalyzedData(null);
-                  setAnalyzeError('');
-                }}
-                className="text-slate-400 hover:text-rose-400 p-1 rounded-lg transition-colors"
-                title="Close Analysis"
-              >
-                <X className="w-4 h-4" />
-              </button>
-            </div>
-
-            {isAnalyzing ? (
-              <div className="py-12 flex flex-col items-center justify-center gap-3 text-slate-400">
-                <div className="w-8 h-8 border-2 border-brand-acc border-t-transparent rounded-full animate-spin" />
-                <p className="text-xs font-mono">
-                  {detectTool(query) === 'gallery-dl'
-                    ? 'Inspecting gallery details…'
-                    : 'Extracting stream qualities & metadata…'}
-                </p>
-              </div>
-            ) : (analyzedData?.tool === 'gallery-dl' || analyzedData?.type === 'gallery') ? (
-              /* ── GALLERY INSPECTOR CARD ── */
-              <>
-                <div className="flex flex-col sm:flex-row gap-4 items-start">
-                  <div className="relative aspect-video w-full sm:w-56 rounded-xl overflow-hidden bg-surface-3 shrink-0 flex items-center justify-center group shadow-md border border-border-subtle">
-                    {analyzedData.thumbnail ? (
-                      <img
-                        src={analyzedData.thumbnail}
-                        alt={analyzedData.title}
-                        className="w-full h-full object-cover"
-                      />
-                    ) : (
-                      <div className="flex flex-col items-center justify-center gap-2 text-slate-500">
-                        <Image className="w-10 h-10 text-brand-acc" />
-                        <span className="text-[11px] font-medium text-slate-400">Gallery Media</span>
-                      </div>
-                    )}
-                    <div className="absolute top-2 left-2 px-2 py-0.5 rounded text-[10px] font-bold bg-brand-acc text-slate-950 uppercase tracking-wider">
-                      Collection
-                    </div>
-                  </div>
-
-                  <div className="flex-1 flex flex-col gap-1.5 min-w-0">
-                    <h3 className="text-base font-bold text-slate-100 tracking-tight leading-snug line-clamp-2">
-                      {analyzedData.title || 'Media Collection'}
-                    </h3>
-
-                    <p className="text-xs font-medium text-slate-400 flex items-center gap-1.5">
-                      <span className="text-brand-acc font-semibold">Images, GIFs &amp; Videos</span>
-                      <span>•</span>
-                      <span>{analyzedData.count ? `${analyzedData.count} items detected` : 'Batch download'}</span>
-                    </p>
-
-                    <div className="p-3 bg-surface-2/70 border border-border-subtle rounded-xl text-xs text-slate-300 leading-relaxed mt-2 flex flex-col gap-1">
-                      <p className="text-slate-300">
-                        This link is automatically processed as a <strong>media collection</strong>. All original full-resolution media items will be downloaded directly to your media directory.
-                      </p>
-                    </div>
-
-                    {/* Limit Option */}
-                    <div className="flex items-center gap-3 mt-3">
-                      <span className="text-xs font-semibold text-slate-300">Download Limit:</span>
-                      <select
-                        value={galleryLimit}
-                        onChange={(e) => setGalleryLimit(Number(e.target.value))}
-                        className="bg-surface-3 hover:bg-surface-4 border border-border-subtle text-slate-200 text-xs rounded-lg px-2.5 py-1.5 focus:outline-none focus:border-brand-acc transition-colors cursor-pointer"
-                      >
-                        <option value={0}>All items (Default)</option>
-                        <option value={10}>First 10 items</option>
-                        <option value={25}>First 25 items</option>
-                        <option value={50}>First 50 items</option>
-                        <option value={100}>First 100 items</option>
-                      </select>
-                    </div>
-                  </div>
-                </div>
-
-                {/* Download Gallery Button */}
-                <button
-                  type="button"
-                  onClick={handleStartDownloadFromAnalysis}
-                  className="w-full h-12 rounded-xl bg-brand-acc hover:opacity-95 text-slate-950 font-bold text-sm flex items-center justify-center gap-2 shadow-glow transition-transform active:scale-[0.97] mt-2"
-                >
-                  <Download className="w-4 h-4" />
-                  <span>Download Media Collection</span>
-                </button>
-              </>
-            ) : (
-              /* ── VIDEO / YT-DLP INSPECTOR CARD ── */
-              <>
-                {/* Media Preview Header Row */}
-                <div className="flex flex-col sm:flex-row gap-4 items-start">
-                  {/* 16:9 Thumbnail with center Play Overlay */}
-                  <div className="relative aspect-video w-full sm:w-56 rounded-xl overflow-hidden bg-surface-3 shrink-0 flex items-center justify-center group shadow-md">
-                    {analyzedData.thumbnail ? (
-                      <img
-                        src={analyzedData.thumbnail}
-                        alt={analyzedData.title}
-                        className="w-full h-full object-cover"
-                      />
-                    ) : (
-                      <Film className="w-10 h-10 text-slate-500" />
-                    )}
-                    {/* Play Overlay */}
-                    <div className="absolute inset-0 bg-black/40 flex items-center justify-center">
-                      <div className="w-10 h-10 rounded-full bg-brand-acc text-slate-950 flex items-center justify-center shadow-glow">
-                        <Play className="w-5 h-5 ml-0.5 fill-current" />
-                      </div>
-                    </div>
-                  </div>
-
-                  {/* Metadata Column */}
-                  <div className="flex-1 flex flex-col gap-1.5 min-w-0">
-                    <div className="flex items-start justify-between gap-2">
-                      <h3 className="text-base font-bold text-slate-100 tracking-tight leading-snug line-clamp-2">
-                        {analyzedData.title || 'Untitled Stream'}
-                      </h3>
-                    </div>
-
-                    <p className="text-xs font-medium text-slate-400 flex items-center gap-1.5">
-                      <span>{analyzedData.channel || 'Media'}</span>
-                      {analyzedData.duration && (
-                        <>
-                          <span>•</span>
-                          <span>{Math.floor(analyzedData.duration / 60)}:{String(analyzedData.duration % 60).padStart(2, '0')}</span>
-                        </>
-                      )}
-                      {analyzedData.views && (
-                        <>
-                          <span>•</span>
-                          <span>{analyzedData.views > 1000000 ? `${(analyzedData.views / 1000000).toFixed(1)}M views` : `${analyzedData.views} views`}</span>
-                        </>
-                      )}
-                    </p>
-
-                    {analyzedData.description && (
-                      <p className="text-xs text-slate-400/90 line-clamp-2 leading-relaxed mt-1">
-                        {analyzedData.description}
-                      </p>
-                    )}
-
-                    {/* Quality Badges */}
-                    <div className="flex items-center gap-1.5 mt-2">
-                      <span className="px-2 py-0.5 rounded-md bg-surface-3 text-slate-300 text-[10px] font-mono font-semibold border border-white/5">
-                        1080p
-                      </span>
-                      <span className="px-2 py-0.5 rounded-md bg-surface-3 text-slate-300 text-[10px] font-mono font-semibold border border-white/5">
-                        HD
-                      </span>
-                      <span className="px-2 py-0.5 rounded-md bg-surface-3 text-slate-300 text-[10px] font-mono font-semibold border border-white/5">
-                        CC
-                      </span>
-                    </div>
-                  </div>
-                </div>
-
-                {/* Format Switcher Tabs: Video, Audio */}
-                <div className="flex flex-col gap-2 pt-2">
-                  <span className="text-xs font-bold text-slate-300">Download as</span>
-                  <div className="flex items-center gap-2">
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setSelectedFormatType('video');
-                        if (selectedQualityId === 'mp3' || selectedQualityId === 'm4a') {
-                          setSelectedQualityId('1080p');
-                        }
-                      }}
-                      className={`px-4 py-2 rounded-xl text-xs font-semibold flex items-center gap-2 transition-all ${
-                        selectedFormatType === 'video'
-                          ? 'bg-brand-acc text-slate-950 shadow-glow font-bold'
-                          : 'bg-surface-2 text-slate-300 border border-border-subtle hover:bg-surface-3'
-                      }`}
-                    >
-                      <Film className="w-3.5 h-3.5" />
-                      <span>Video</span>
-                    </button>
-
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setSelectedFormatType('audio');
-                        if (selectedQualityId !== 'mp3' && selectedQualityId !== 'm4a') {
-                          setSelectedQualityId('mp3');
-                        }
-                      }}
-                      className={`px-4 py-2 rounded-xl text-xs font-semibold flex items-center gap-2 transition-all ${
-                        selectedFormatType === 'audio'
-                          ? 'bg-brand-acc text-slate-950 shadow-glow font-bold'
-                          : 'bg-surface-2 text-slate-300 border border-border-subtle hover:bg-surface-3'
-                      }`}
-                    >
-                      <Music className="w-3.5 h-3.5" />
-                      <span>Audio</span>
-                    </button>
-                  </div>
-                </div>
-
-                {/* Video / Audio Quality Radio List */}
-                <div className="flex flex-col gap-2 pt-1">
-                  <span className="text-xs font-bold text-slate-300">
-                    {selectedFormatType === 'audio' ? 'Audio Quality' : 'Video Quality'}
-                  </span>
-
-                  <div className="flex flex-col gap-2">
-                    {qualityOptions.map((opt) => {
-                      const isSelected = selectedQualityId === opt.id;
-                      return (
-                        <div
-                          key={opt.id}
-                          onClick={() => setSelectedQualityId(opt.id)}
-                          className={`p-3 rounded-xl border flex items-center justify-between cursor-pointer transition-all duration-150 ${
-                            isSelected
-                              ? 'bg-brand-dim border-brand-border shadow-sm'
-                              : 'bg-surface-2 border-border-subtle hover:border-white/20 hover:bg-surface-3'
-                          }`}
-                        >
-                          <div className="flex items-center gap-3">
-                            <div
-                              className={`w-4 h-4 rounded-full border flex items-center justify-center transition-colors ${
-                                isSelected
-                                  ? 'border-brand-acc bg-brand-acc'
-                                  : 'border-slate-500 bg-transparent'
-                              }`}
-                            >
-                              {isSelected && <div className="w-1.5 h-1.5 rounded-full bg-slate-950" />}
-                            </div>
-
-                            <span className="text-xs font-semibold text-slate-200">
-                              {opt.label || opt.id}
-                            </span>
-                          </div>
-
-                          <div className="text-xs font-mono text-slate-400">
-                            <span>{opt.ext || 'MP4'}</span>
-                            {opt.size_bytes && <span> · {fmtBytes(opt.size_bytes)}</span>}
-                          </div>
-                        </div>
-                      );
-                    })}
-                  </div>
-                </div>
-
-                {/* Big Emerald Download CTA Button */}
-                <button
-                  type="button"
-                  onClick={handleStartDownloadFromAnalysis}
-                  className="w-full h-12 rounded-xl bg-brand-acc hover:opacity-95 text-slate-950 font-bold text-sm flex items-center justify-center gap-2 shadow-glow transition-transform active:scale-[0.97] mt-2"
-                >
-                  <Download className="w-4 h-4" />
-                  <span>
-                    Download {selectedFormatType === 'audio' ? `Audio (${(selectedQualityId || 'mp3').toUpperCase()})` : `${selectedQualityId} Video`}
-                  </span>
-                </button>
-              </>
-            )}
-          </div>
-        )}
-
-        {/* ── YOUTUBE SEARCH RESULTS SECTION ── */}
-        {(isSearching || (searchResults && searchResults.length > 0) || searchError) && (
-          <div className="bg-surface-1 border border-border-subtle hover:border-border rounded-2xl p-5 shadow-2xl flex flex-col gap-4 relative overflow-hidden animate-fade-in shrink-0 min-h-fit">
-            {/* Header */}
-            <div className="flex items-center justify-between pb-3 border-b border-border-subtle">
-              <div className="flex items-center gap-2.5">
-                <div className="w-7 h-7 rounded-lg bg-sky-500/15 text-sky-400 flex items-center justify-center border border-sky-500/30">
-                  <Search className="w-4 h-4" />
-                </div>
-                <div>
-                  <h2 className="text-sm font-bold text-slate-100 flex items-center gap-2">
-                    <span>YouTube Results</span>
-                    {activeSearchQuery && (
-                      <span className="text-slate-400 font-normal">for "{activeSearchQuery}"</span>
-                    )}
-                  </h2>
-                </div>
-                {searchResults && searchResults.length > 0 && (
-                  <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-surface-3 text-slate-300 border border-border-subtle">
+        {/* Search results */}
+        {(isSearching || (searchResults?.length > 0) || searchError) && (
+          <div className="flex flex-col gap-4">
+            {/* Header row */}
+            <div className="flex items-center justify-between gap-3 mt-2">
+              <span style={{ fontSize: '13px', color: 'var(--text-2)', fontWeight: 500 }}>
+                {activeSearchQuery ? `Results for "${activeSearchQuery}"` : 'Results'}
+                {searchResults?.length > 0 && (
+                  <span
+                    className="ml-2 font-['Geist_Mono'] tabular-nums"
+                    style={{ fontSize: '11px', color: 'var(--text-3)' }}
+                  >
                     {searchResults.length} videos
                   </span>
                 )}
-              </div>
-
+              </span>
               <button
                 type="button"
                 onClick={handleClearResults}
-                className="text-slate-400 hover:text-rose-400 p-1.5 rounded-lg transition-colors flex items-center gap-1 text-xs"
-                title="Close search results"
+                className="flex items-center gap-1 transition-colors duration-150"
+                style={{ fontSize: '12px', color: 'var(--text-3)' }}
+                title="Clear results"
               >
-                <X className="w-4 h-4" />
-                <span className="hidden sm:inline">Close</span>
+                <X className="w-3.5 h-3.5" strokeWidth={1.5} />
               </button>
             </div>
 
-            {/* Loading Skeletons */}
+            {/* Loading skeletons */}
             {isSearching && (
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 py-2">
+              <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
                 {[...Array(limit || 8)].map((_, i) => (
-                  <div key={i} className="bg-surface-2/60 border border-border-subtle rounded-xl p-3 flex flex-col gap-3 animate-pulse">
-                    <div className="aspect-video bg-surface-3 rounded-lg" />
-                    <div className="h-4 bg-surface-3 rounded w-5/6" />
-                    <div className="h-3 bg-surface-3 rounded w-1/2" />
-                    <div className="h-8 bg-surface-3 rounded mt-2" />
+                  <div
+                    key={i}
+                    className="rounded-[6px] flex flex-col gap-2 p-3 animate-pulse"
+                    style={{ background: 'var(--surface)', border: '1px solid var(--border)' }}
+                  >
+                    <div className="aspect-video rounded-[4px]" style={{ background: 'var(--raised)' }} />
+                    <div className="h-4 rounded-[3px] w-5/6" style={{ background: 'var(--raised)' }} />
+                    <div className="h-3 rounded-[3px] w-2/5" style={{ background: 'var(--raised)' }} />
+                    <div className="h-7 rounded-[4px] mt-1" style={{ background: 'var(--raised)' }} />
                   </div>
                 ))}
               </div>
             )}
 
-            {/* Search Error / Empty State */}
+            {/* Error */}
             {!isSearching && searchError && (
-              <div className="py-12 flex flex-col items-center justify-center gap-2 text-center text-slate-400">
-                <AlertCircle className="w-8 h-8 text-amber-400/80" />
-                <p className="text-sm font-medium text-slate-300">{searchError}</p>
-                <p className="text-xs text-slate-500">Try searching with a different term or keyword</p>
+              <div className="flex flex-col items-center justify-center gap-2 py-16 text-center">
+                <AlertCircle className="w-7 h-7" style={{ color: 'var(--text-3)' }} strokeWidth={1.5} />
+                <p style={{ fontSize: '13px', color: 'var(--text-2)' }}>{searchError}</p>
+                <p style={{ fontSize: '12px', color: 'var(--text-3)' }}>Try a different search term</p>
               </div>
             )}
 
-            {/* Results Grid */}
-            {!isSearching && searchResults && searchResults.length > 0 && (
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
+            {/* 4-column result grid */}
+            {!isSearching && searchResults?.length > 0 && (
+              <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
                 {searchResults.map((r, idx) => {
-                  const currentFmt = resultFormats[r.id] || 'mp4';
                   const isAdded = queuedIds.has(r.id);
-
                   return (
                     <div
                       key={r.id || idx}
+                      className="animate-card-enter flex flex-col rounded-[6px] overflow-hidden group motion-reduce:!animate-none"
                       style={{
+                        background: 'var(--surface)',
+                        border: '1px solid var(--border)',
                         animationDelay: `${Math.min(idx, 7) * 40}ms`,
                       }}
-                      className="animate-card-enter bg-surface-2/80 hover:bg-surface-2 border border-border-subtle hover:border-brand-border/70 rounded-xl overflow-hidden shadow-md hover:shadow-lg transition-all flex flex-col group motion-reduce:!animate-none"
                     >
-                      {/* 16:9 Thumbnail */}
-                      <div className="relative aspect-video w-full bg-surface-3 overflow-hidden">
+                      {/* 16:9 thumb with duration badge */}
+                      <div className="relative aspect-video overflow-hidden" style={{ background: 'var(--raised)' }}>
                         <img
                           src={r.thumbnail}
                           alt={r.title}
-                          className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
+                          className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
                           loading="lazy"
                           onError={(e) => {
                             if (r.id && !e.currentTarget.dataset.retried) {
@@ -763,91 +381,74 @@ export default function ExploreView({
                             }
                           }}
                         />
-                        {r.duration ? (
-                          <span className="absolute bottom-1.5 right-1.5 px-1.5 py-0.5 rounded bg-black/85 backdrop-blur-sm text-[10px] font-mono font-medium text-slate-200 shadow">
+                        {r.duration && (
+                          <span
+                            className="absolute bottom-1.5 right-1.5 font-['Geist_Mono'] tabular-nums"
+                            style={{
+                              fontSize: '10px',
+                              padding: '1px 5px',
+                              borderRadius: '3px',
+                              background: 'rgba(0,0,0,0.80)',
+                              color: '#fff',
+                            }}
+                          >
                             {fmtDuration(r.duration)}
                           </span>
-                        ) : null}
-
-                        {/* Inspect Streams hover overlay */}
-                        <button
-                          type="button"
-                          onClick={() => handleOpenFormatModal(r)}
-                          className="absolute inset-0 bg-black/50 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center gap-1.5 text-xs text-white font-medium backdrop-blur-[1px]"
-                          title="Inspect all available resolutions & qualities"
-                        >
-                          <div className="px-3 py-1.5 rounded-lg bg-surface-1/90 border border-white/20 flex items-center gap-1.5 shadow-md hover:bg-surface-1">
-                            <Sparkles className="w-3.5 h-3.5 text-brand-acc" />
-                            <span>Inspect Streams</span>
-                          </div>
-                        </button>
+                        )}
                       </div>
 
-                      {/* Metadata & Controls */}
-                      <div className="p-3 flex-1 flex flex-col justify-between gap-3">
-                        <div>
-                          <h3
-                            className="text-xs font-semibold text-slate-100 line-clamp-2 leading-snug group-hover:text-brand-acc transition-colors cursor-pointer"
-                            title={r.title}
-                            onClick={() => handleOpenFormatModal(r)}
-                          >
-                            {r.title}
-                          </h3>
-                          <div className="mt-1.5 flex items-center justify-between text-[11px] text-slate-400">
-                            <span className="truncate max-w-[140px]" title={r.channel}>
-                              {r.channel || 'YouTube'}
-                            </span>
-                            {r.views ? <span>{fmtViews(r.views)}</span> : null}
-                          </div>
-                        </div>
+                      {/* Metadata */}
+                      <div className="flex flex-col flex-1 p-3 gap-2">
+                        <h3
+                          className="text-[12px] font-medium line-clamp-2 leading-snug cursor-pointer transition-colors duration-100"
+                          style={{ color: 'var(--text)' }}
+                          title={r.title}
+                          onClick={(e) => handleOpenFormatModal(r, e.currentTarget)}
+                        >
+                          {r.title}
+                        </h3>
+                        <p style={{ fontSize: '11px', color: 'var(--text-3)', fontFamily: '"Geist Mono", monospace' }}>
+                          {r.channel || 'YouTube'}
+                          {r.views && ` · ${fmtViews(r.views)}`}
+                        </p>
 
-                        {/* Format Selector & Download Button */}
-                        <div className="pt-2 border-t border-border-subtle/70 flex items-center gap-2">
-                          <select
-                            value={currentFmt}
-                            onChange={(e) =>
-                              setResultFormats((prev) => ({ ...prev, [r.id]: e.target.value }))
-                            }
-                            className="flex-1 min-w-0 bg-surface-3 hover:bg-surface-4 border border-border-subtle text-slate-200 text-xs rounded-lg px-2 py-1.5 focus:outline-none focus:border-brand-acc transition-colors cursor-pointer"
-                            title="Choose format (Video or Audio)"
-                          >
-                            <option value="mp4">🎬 Video · MP4</option>
-                            <option value="mp3">🎵 Audio · MP3</option>
-                            <option value="m4a">🎧 Audio · M4A</option>
-                            <option value="best">✨ Best Quality</option>
-                          </select>
-
+                        {/* One "Download" button per result */}
+                        <div className="mt-auto flex items-center gap-2 pt-2" style={{ borderTop: '1px solid var(--border)' }}>
                           <button
                             type="button"
-                            onClick={() => handleDownloadResult(r, currentFmt)}
+                            onClick={(e) => {
+                              if (isAdded) return;
+                              handleOpenFormatModal(r, e.currentTarget);
+                            }}
                             disabled={isAdded}
-                            className={`px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5 transition-all shrink-0 ${
-                              isAdded
-                                ? 'bg-brand-dim text-brand-acc border border-brand-border cursor-default'
-                                : 'bg-brand-acc hover:opacity-95 text-slate-950 shadow-sm active:scale-95'
-                            }`}
-                            title={isAdded ? 'Added to download queue' : 'Download in selected format'}
+                            className="flex-1 rounded-[6px] flex items-center justify-center gap-1.5 font-medium transition-colors duration-150 active:scale-[0.97] disabled:opacity-60 disabled:cursor-default"
+                            style={{
+                              height: '30px',
+                              fontSize: '12px',
+                              background: isAdded ? 'var(--raised)' : 'var(--accent)',
+                              color: isAdded ? 'var(--text-2)' : 'var(--on-accent)',
+                              border: isAdded ? '1px solid var(--border)' : 'none',
+                            }}
                           >
                             {isAdded ? (
-                              <>
-                                <Check className="w-3.5 h-3.5" />
-                                <span>Added</span>
-                              </>
+                              <><Check className="w-3.5 h-3.5" strokeWidth={1.5} /><span>Added</span></>
                             ) : (
-                              <>
-                                <Download className="w-3.5 h-3.5" />
-                                <span>Download</span>
-                              </>
+                              <><Download className="w-3.5 h-3.5" strokeWidth={1.5} /><span>Download</span></>
                             )}
                           </button>
-
                           <button
                             type="button"
                             onClick={() => api.openUrlExternal(r.url)}
-                            className="p-1.5 rounded-lg bg-surface-3 hover:bg-surface-4 text-slate-400 hover:text-white border border-border-subtle transition-colors shrink-0"
-                            title="Open video on YouTube in browser"
+                            className="rounded-[6px] flex items-center justify-center transition-colors duration-150 active:scale-[0.97]"
+                            style={{
+                              width: '30px', height: '30px',
+                              color: 'var(--text-3)',
+                              background: 'var(--raised)',
+                              border: '1px solid var(--border)',
+                            }}
+                            title="Open on YouTube"
                           >
-                            <ExternalLink className="w-3.5 h-3.5" />
+                            <ExternalLink className="w-3.5 h-3.5" strokeWidth={1.5} />
                           </button>
                         </div>
                       </div>
@@ -859,61 +460,93 @@ export default function ExploreView({
           </div>
         )}
 
-        {/* Empty / Discovery Hero */}
-        {!(analyzedData || isAnalyzing || analyzeError || isSearching || (searchResults && searchResults.length > 0) || searchError) && (
-          <div className="flex-1 flex flex-col items-center justify-center py-24 text-slate-500 gap-3 text-center">
-            <div className="w-14 h-14 rounded-2xl bg-sky-500/10 border border-sky-500/20 text-sky-400 flex items-center justify-center shadow-lg">
-              <Compass className="w-7 h-7" />
+        {/* Empty / discovery hero */}
+        {!(isSearching || searchResults?.length > 0 || searchError) && (
+          <div className="flex flex-col items-center justify-center py-24 text-center gap-3">
+            <div
+              className="w-12 h-12 rounded-[12px] flex items-center justify-center"
+              style={{ background: 'var(--raised)', border: '1px solid var(--border)' }}
+            >
+              <Compass className="w-6 h-6" style={{ color: 'var(--text-3)' }} strokeWidth={1.5} />
             </div>
             <div>
-              <h3 className="text-base font-bold text-slate-200">Discover &amp; Download Media</h3>
-              <p className="text-xs text-slate-400 max-w-sm mt-1">
-                Search any YouTube video, track, podcast, or creator above, or paste any media URL to inspect details and choose formats before downloading.
+              <h3 style={{ fontSize: '15px', fontWeight: 600, color: 'var(--text)' }}>
+                Discover &amp; download
+              </h3>
+              <p className="mt-1" style={{ fontSize: '12px', color: 'var(--text-3)', maxWidth: '320px' }}>
+                Search any YouTube video, track, podcast or creator, or paste any media link to inspect and choose formats.
               </p>
             </div>
           </div>
         )}
       </div>
 
-      {/* ── Advanced Format & Quality Selection Modal ── */}
+      {/* ── Format picker dialog (for search result card "Download" button) ── */}
       {selectedItem && (
-        <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="w-full max-w-md bg-surface-1 rounded-2xl border border-border-highlight/50 shadow-2xl overflow-hidden flex flex-col">
-            {/* Modal Header */}
-            <div className="p-4 bg-surface-2 border-b border-border-subtle flex items-center justify-between">
-              <div className="flex items-center gap-2.5 min-w-0">
-                <div className="w-8 h-8 rounded-lg bg-brand-dim text-brand-acc flex items-center justify-center shrink-0">
-                  <Download className="w-4 h-4" />
-                </div>
-                <div className="min-w-0">
-                  <h3 className="text-xs font-bold text-slate-100 uppercase tracking-wider">Choose Download Format</h3>
-                  <p className="text-[11px] text-slate-400 truncate max-w-xs">{selectedItem.title}</p>
-                </div>
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center p-4"
+          style={{ background: 'rgba(10,10,9,0.62)' }}
+          onClick={(e) => { if (e.target === e.currentTarget) setSelectedItem(null); }}
+          role="dialog"
+          aria-modal="true"
+          aria-label="Choose download format"
+        >
+          <div
+            className="w-full flex flex-col overflow-hidden animate-[scaleIn_0.18s_cubic-bezier(0.16,1,0.3,1)_both]"
+            style={{
+              maxWidth: '440px',
+              maxHeight: '80vh',
+              background: 'var(--surface)',
+              border: '1px solid var(--border-strong)',
+              borderRadius: '12px',
+              boxShadow: '0 24px 64px -12px rgba(0,0,0,0.6)',
+            }}
+          >
+            {/* Header */}
+            <div
+              className="flex items-center justify-between shrink-0"
+              style={{ padding: '16px 20px 14px', borderBottom: '1px solid var(--border)' }}
+            >
+              <div className="min-w-0">
+                <h3 style={{ fontSize: '15px', fontWeight: 600, color: 'var(--text)' }}>Download</h3>
+                <p className="truncate mt-0.5" style={{ fontSize: '11px', color: 'var(--text-3)', maxWidth: '340px' }}>
+                  {selectedItem.title}
+                </p>
               </div>
               <button
                 type="button"
                 onClick={() => setSelectedItem(null)}
-                className="p-1 rounded-lg text-slate-400 hover:text-white hover:bg-surface-3 transition-colors"
+                className="rounded-[6px] flex items-center justify-center transition-colors duration-150"
+                style={{ width: '28px', height: '28px', color: 'var(--text-3)' }}
               >
-                <X className="w-4 h-4" />
+                <X className="w-4 h-4" strokeWidth={1.5} />
               </button>
             </div>
 
-            {/* Video preview strip */}
-            <div className="p-4 bg-surface-0/60 border-b border-border-subtle/50 flex items-center gap-3">
+            {/* Video strip */}
+            <div
+              className="flex items-center gap-3 shrink-0"
+              style={{ padding: '12px 20px', borderBottom: '1px solid var(--border)' }}
+            >
               <img
                 src={selectedItem.thumbnail}
                 alt=""
-                className="w-20 aspect-video rounded-lg object-cover border border-border-subtle shrink-0"
+                className="w-20 aspect-video rounded-[4px] object-cover shrink-0"
+                style={{ border: '1px solid var(--border)' }}
               />
               <div className="flex flex-col min-w-0">
-                <div className="text-xs font-semibold text-slate-200 line-clamp-1">{selectedItem.title}</div>
-                <div className="text-[11px] text-slate-400 mt-0.5">{selectedItem.channel}</div>
+                <span className="text-[12px] font-medium line-clamp-1" style={{ color: 'var(--text)' }}>
+                  {selectedItem.title}
+                </span>
+                <span style={{ fontSize: '11px', color: 'var(--text-3)' }}>{selectedItem.channel}</span>
               </div>
             </div>
 
-            {/* Presets List */}
-            <div className="p-4 flex flex-col gap-2 max-h-[300px] overflow-y-auto">
+            {/* Presets list */}
+            <div
+              className="flex flex-col gap-1.5 overflow-y-auto"
+              style={{ padding: '12px 20px', maxHeight: '300px' }}
+            >
               {FORMAT_PRESETS.map((p) => {
                 const IconComponent = p.icon;
                 const isSelected = chosenPreset === p.id;
@@ -922,64 +555,109 @@ export default function ExploreView({
                     key={p.id}
                     type="button"
                     onClick={() => setChosenPreset(p.id)}
-                    className={`p-3 rounded-xl border text-left flex items-center justify-between transition-all ${
-                      isSelected
-                        ? 'bg-surface-3 border-brand-border shadow-glow ring-1 ring-brand-acc text-white'
-                        : 'bg-surface-2 border-border-subtle hover:bg-surface-3/50 text-slate-300'
-                    }`}
+                    className="flex items-center justify-between rounded-[6px] text-left transition-colors duration-100 active:scale-[0.97]"
+                    style={{
+                      padding: '10px 12px',
+                      border: `1px solid ${isSelected ? 'var(--accent)' : 'var(--border)'}`,
+                      background: isSelected ? 'var(--raised)' : 'transparent',
+                    }}
                   >
                     <div className="flex items-center gap-3 min-w-0">
-                      <div className={`w-8 h-8 rounded-lg flex items-center justify-center shrink-0 ${
-                        isSelected ? 'bg-brand-acc text-white' : 'bg-surface-1 text-slate-400'
-                      }`}>
-                        <IconComponent className="w-4 h-4" />
-                      </div>
-                      <div className="flex flex-col min-w-0">
-                        <span className="text-xs font-semibold">{p.label}</span>
-                        <span className="text-[10.5px] text-slate-400 truncate">{p.sub}</span>
+                      <span
+                        className="w-7 h-7 rounded-[4px] flex items-center justify-center shrink-0"
+                        style={{
+                          background: isSelected ? 'var(--accent)' : 'var(--raised)',
+                          color: isSelected ? 'var(--on-accent)' : 'var(--text-3)',
+                        }}
+                      >
+                        <IconComponent className="w-4 h-4" strokeWidth={1.5} />
+                      </span>
+                      <div>
+                        <span style={{ fontSize: '13px', fontWeight: isSelected ? 600 : 400, color: 'var(--text)' }}>
+                          {p.label}
+                        </span>
+                        <span
+                          className="block"
+                          style={{ fontSize: '11px', color: 'var(--text-3)' }}
+                        >
+                          {p.sub}
+                        </span>
                       </div>
                     </div>
-                    {isSelected && <Check className="w-4 h-4 text-brand-acc shrink-0" />}
+                    {isSelected && <Check className="w-4 h-4 shrink-0" style={{ color: 'var(--accent)' }} strokeWidth={1.5} />}
                   </button>
                 );
               })}
 
-              {/* SponsorBlock Option */}
-              <label className="flex items-center gap-2 p-2.5 rounded-xl bg-surface-2 border border-border-subtle/60 cursor-pointer text-xs text-slate-300 hover:text-white mt-1">
+              {/* SponsorBlock toggle */}
+              <label
+                className="flex items-center gap-2 rounded-[6px] cursor-pointer transition-colors duration-100"
+                style={{
+                  padding: '10px 12px',
+                  border: '1px solid var(--border)',
+                  marginTop: '4px',
+                  fontSize: '12px',
+                  color: 'var(--text-2)',
+                }}
+              >
                 <input
                   type="checkbox"
                   checked={sponsorblock}
                   onChange={(e) => setSponsorblock(e.target.checked)}
-                  className="rounded bg-surface-1 border-border-subtle text-brand-acc focus:ring-0 cursor-pointer"
+                  className="rounded cursor-pointer"
+                  style={{ accentColor: 'var(--accent)' }}
                 />
-                <ShieldCheck className={`w-4 h-4 ${sponsorblock ? 'text-brand-acc' : 'text-slate-500'}`} />
-                <span className="text-[11.5px]">Remove sponsor segments &amp; intros (SponsorBlock)</span>
+                <ShieldCheck className="w-4 h-4" style={{ color: sponsorblock ? 'var(--accent)' : 'var(--text-3)' }} strokeWidth={1.5} />
+                Remove sponsor segments &amp; intros (SponsorBlock)
               </label>
             </div>
 
-            {/* Modal Actions */}
-            <div className="p-4 bg-surface-2 border-t border-border-subtle flex items-center justify-end gap-2.5">
+            {/* Footer actions */}
+            <div
+              className="flex items-center justify-end gap-2 shrink-0"
+              style={{ padding: '12px 20px', borderTop: '1px solid var(--border)' }}
+            >
               <button
                 type="button"
                 onClick={() => setSelectedItem(null)}
-                className="px-3 py-2 rounded-xl text-xs text-slate-400 hover:text-white"
+                className="rounded-[6px] transition-colors duration-150"
+                style={{
+                  height: '36px', padding: '0 14px',
+                  fontSize: '13px',
+                  color: 'var(--text-2)',
+                  border: '1px solid var(--border)',
+                  background: 'transparent',
+                }}
               >
                 Cancel
               </button>
               <button
                 type="button"
                 onClick={() => handleConfirmDownloadModal(false)}
-                className="px-4 py-2 rounded-xl bg-surface-3 hover:bg-surface-4 text-slate-200 border border-border-subtle text-xs font-medium transition-colors"
+                className="rounded-[6px] transition-colors duration-150"
+                style={{
+                  height: '36px', padding: '0 14px',
+                  fontSize: '13px',
+                  color: 'var(--text-2)',
+                  background: 'var(--raised)',
+                  border: '1px solid var(--border)',
+                }}
               >
-                Add to Queue
+                Add to queue
               </button>
               <button
                 type="button"
                 onClick={() => handleConfirmDownloadModal(true)}
-                className="px-4 py-2 rounded-xl bg-brand-acc hover:opacity-90 text-white text-xs font-semibold shadow-glow flex items-center gap-1.5 transition-all"
+                className="rounded-[6px] font-semibold flex items-center gap-1.5 transition-colors duration-150 active:scale-[0.97]"
+                style={{
+                  height: '36px', padding: '0 16px',
+                  fontSize: '13px',
+                  background: 'var(--accent)',
+                  color: 'var(--on-accent)',
+                }}
               >
-                <span>Download &amp; View</span>
-                <ArrowRight className="w-3.5 h-3.5" />
+                <span>Download &amp; view</span>
+                <ArrowRight className="w-3.5 h-3.5" strokeWidth={1.5} />
               </button>
             </div>
           </div>
