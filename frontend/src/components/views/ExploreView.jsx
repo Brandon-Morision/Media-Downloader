@@ -1,24 +1,13 @@
 import React, { useState, useEffect, useRef } from 'react';
 import {
   Search, Compass, Download, AlertCircle,
-  ExternalLink, Film, Music, X, Check, ShieldCheck, ArrowRight,
-  Zap,
+  ExternalLink, X, Check,
 } from 'lucide-react';
 import {
   fmtViews, fmtDuration,
   isLikelyUrl, normalizeUrl,
 } from '../../lib/formatters';
 import { api } from '../../lib/api';
-
-// FORMAT_PRESETS — 'auto' now uses Zap instead of Sparkles (spec: remove AI icons)
-const FORMAT_PRESETS = [
-  { id: 'video-best', type: 'video', format: 'best',  quality: 'best', label: 'Best video',    sub: 'Highest resolution available (MP4)', icon: Film },
-  { id: 'video-1080', type: 'video', format: '1080p', quality: '1080', label: '1080p HD',       sub: 'Standard full HD (MP4)',              icon: Film },
-  { id: 'audio-mp3',  type: 'audio', format: 'mp3',   quality: 'best', label: 'MP3 audio',      sub: '320 kbps high quality',               icon: Music },
-  { id: 'audio-m4a',  type: 'audio', format: 'm4a',   quality: 'best', label: 'M4A audio',      sub: 'Apple AAC audio stream',              icon: Music },
-  { id: 'audio-flac', type: 'audio', format: 'flac',  quality: 'best', label: 'Lossless FLAC',  sub: 'Studio quality lossless',             icon: Music },
-  { id: 'auto',       type: 'auto',  format: 'auto',  quality: 'best', label: 'Auto (best)',    sub: 'Default extractor resolution',        icon: Zap },
-];
 
 export default function ExploreView({
   searchResults = [],
@@ -30,10 +19,10 @@ export default function ExploreView({
   onClearInitialSearchQuery,
   initialAnalyzeUrl = '',
   onClearInitialAnalyzeUrl,
-  onAddDownload,
+  onAddDownload: _onAddDownload,
   onOpenPlayer: _onOpenPlayer,
-  onSwitchToDownloader,
-  onShowToast,
+  onSwitchToDownloader: _onSwitchToDownloader,
+  onShowToast: _onShowToast,
   outputDir: _outputDir = '',
   onInspectLink,
 }) {
@@ -42,16 +31,10 @@ export default function ExploreView({
   const [limit, setLimit]                         = useState(12);
   const [recentSearches, setRecentSearches]       = useState([]);
 
-  // Result card state
-  const [queuedIds, setQueuedIds]                 = useState(new Set());
-
-  // Format picker dialog (for search result cards)
-  const [selectedItem, setSelectedItem]           = useState(null);
-  const [chosenPreset, setChosenPreset]           = useState('video-best');
-  const [sponsorblock, setSponsorblock]           = useState(false);
+  // Track queued result IDs for immediate feedback
+  const [queuedIds] = useState(new Set());
 
   const inputRef = useRef(null);
-  const inspectorTriggerRef = useRef(null);
 
   const loadRecentSearches = async () => {
     try {
@@ -104,6 +87,22 @@ export default function ExploreView({
     }
   }, [initialAnalyzeUrl, onClearInitialAnalyzeUrl]);
 
+  const handlePaste = async () => {
+    let text = '';
+    try { text = await navigator.clipboard.readText(); } catch {}
+    if (!text?.trim()) {
+      try {
+        const clipRes = await api.readClipboard();
+        if (clipRes?.ok && clipRes.text) text = clipRes.text;
+      } catch {}
+    }
+    if (text?.trim()) {
+      const trimmed = text.trim();
+      setQuery(trimmed);
+      if (isLikelyUrl(trimmed)) handleAnalyze(normalizeUrl(trimmed));
+    }
+  };
+
   const handleSubmit = (e) => { e.preventDefault(); executeSearch(query); };
   const handleChipClick = (q) => { setQuery(q); executeSearch(q); };
   const handleClearSearches = async () => { await api.clearSearches(); setRecentSearches([]); };
@@ -113,33 +112,16 @@ export default function ExploreView({
     setQuery('');
   };
 
-  const handleOpenFormatModal = (item, triggerEl) => {
-    inspectorTriggerRef.current = triggerEl;
-    setSelectedItem(item);
-    setChosenPreset('video-best');
-  };
-
-  const handleConfirmDownloadModal = (andSwitch = false) => {
-    if (!selectedItem) return;
-    const preset = FORMAT_PRESETS.find((p) => p.id === chosenPreset) || FORMAT_PRESETS[0];
-    onAddDownload(selectedItem.url, {
-      tool: 'yt-dlp',
-      format: preset.format,
-      quality: preset.quality,
-      sponsorblock,
-      title: selectedItem.title,
-    });
-    setQueuedIds((prev) => new Set([...prev, selectedItem.id]));
-    if (onShowToast) onShowToast(`Queued "${selectedItem.title.slice(0, 32)}…" as ${preset.label}`);
-    setSelectedItem(null);
-    if (andSwitch && onSwitchToDownloader) onSwitchToDownloader();
+  const handleDownloadClick = (item, triggerEl) => {
+    if (onInspectLink) {
+      onInspectLink(item.url, { current: triggerEl });
+    }
   };
 
   /* ── Render ─────────────────────────────────────────────────────────── */
   return (
     <div className="flex-1 flex flex-col min-h-0 select-none">
-
-      {/* ── STICKY SEARCH BAR ── */}
+      {/* ── STICKY SEARCH BAR (Hybrid input) ── */}
       <div
         className="sticky top-0 z-20 shrink-0 flex flex-col gap-3"
         style={{
@@ -202,11 +184,11 @@ export default function ExploreView({
             Paste
           </button>
 
-          {/* Result count selector */}
+          {/* Result count selector (quiet bordered 6px control) */}
           <select
             value={limit}
             onChange={(e) => setLimit(Number(e.target.value))}
-            className="rounded-[4px] border focus:outline-none cursor-pointer transition-colors duration-150 hidden sm:block"
+            className="rounded-[6px] border focus:outline-none cursor-pointer transition-colors duration-150 hidden sm:block"
             style={{
               height: '28px', padding: '0 8px',
               fontSize: '12px',
@@ -222,6 +204,7 @@ export default function ExploreView({
             <option value={30}>30 results</option>
           </select>
 
+          {/* Primary Search button uses accent token */}
           <button
             type="submit"
             disabled={!query.trim() || isSearching}
@@ -255,7 +238,7 @@ export default function ExploreView({
           Type to search. Paste a link and the download options open instead.
         </p>
 
-        {/* Recent searches */}
+        {/* Recent searches row */}
         {recentSearches.length > 0 && (
           <div className="flex flex-wrap items-center gap-1.5">
             <span style={{ fontSize: '11px', color: 'var(--text-3)' }}>Recent:</span>
@@ -282,8 +265,8 @@ export default function ExploreView({
             <button
               type="button"
               onClick={handleClearSearches}
-              className="transition-colors duration-150"
-              style={{ fontSize: '11px', color: 'var(--text-3)' }}
+              className="transition-colors duration-150 text-[11px]"
+              style={{ color: 'var(--text-3)' }}
               onMouseEnter={(e) => { e.currentTarget.style.color = 'var(--danger)'; }}
               onMouseLeave={(e) => { e.currentTarget.style.color = 'var(--text-3)'; }}
             >
@@ -295,7 +278,6 @@ export default function ExploreView({
 
       {/* ── SCROLLABLE RESULTS AREA ── */}
       <div className="flex-1 min-h-0 overflow-y-auto" style={{ padding: '8px 24px 24px' }}>
-
         {/* Search results */}
         {(isSearching || (searchResults?.length > 0) || searchError) && (
           <div className="flex flex-col gap-4">
@@ -403,7 +385,7 @@ export default function ExploreView({
                           className="text-[12px] font-medium line-clamp-2 leading-snug cursor-pointer transition-colors duration-100"
                           style={{ color: 'var(--text)' }}
                           title={r.title}
-                          onClick={(e) => handleOpenFormatModal(r, e.currentTarget)}
+                          onClick={(e) => handleDownloadClick(r, e.currentTarget)}
                         >
                           {r.title}
                         </h3>
@@ -412,13 +394,13 @@ export default function ExploreView({
                           {r.views && ` · ${fmtViews(r.views)}`}
                         </p>
 
-                        {/* One "Download" button per result */}
+                        {/* One small "Download" button per result (opens the inspector) */}
                         <div className="mt-auto flex items-center gap-2 pt-2" style={{ borderTop: '1px solid var(--border)' }}>
                           <button
                             type="button"
                             onClick={(e) => {
                               if (isAdded) return;
-                              handleOpenFormatModal(r, e.currentTarget);
+                              handleDownloadClick(r, e.currentTarget);
                             }}
                             disabled={isAdded}
                             className="flex-1 rounded-[6px] flex items-center justify-center gap-1.5 font-medium transition-colors duration-150 active:scale-[0.97] disabled:opacity-60 disabled:cursor-default"
@@ -480,189 +462,6 @@ export default function ExploreView({
           </div>
         )}
       </div>
-
-      {/* ── Format picker dialog (for search result card "Download" button) ── */}
-      {selectedItem && (
-        <div
-          className="fixed inset-0 z-50 flex items-center justify-center p-4"
-          style={{ background: 'rgba(10,10,9,0.62)' }}
-          onClick={(e) => { if (e.target === e.currentTarget) setSelectedItem(null); }}
-          role="dialog"
-          aria-modal="true"
-          aria-label="Choose download format"
-        >
-          <div
-            className="w-full flex flex-col overflow-hidden animate-[scaleIn_0.18s_cubic-bezier(0.16,1,0.3,1)_both]"
-            style={{
-              maxWidth: '440px',
-              maxHeight: '80vh',
-              background: 'var(--surface)',
-              border: '1px solid var(--border-strong)',
-              borderRadius: '12px',
-              boxShadow: '0 24px 64px -12px rgba(0,0,0,0.6)',
-            }}
-          >
-            {/* Header */}
-            <div
-              className="flex items-center justify-between shrink-0"
-              style={{ padding: '16px 20px 14px', borderBottom: '1px solid var(--border)' }}
-            >
-              <div className="min-w-0">
-                <h3 style={{ fontSize: '15px', fontWeight: 600, color: 'var(--text)' }}>Download</h3>
-                <p className="truncate mt-0.5" style={{ fontSize: '11px', color: 'var(--text-3)', maxWidth: '340px' }}>
-                  {selectedItem.title}
-                </p>
-              </div>
-              <button
-                type="button"
-                onClick={() => setSelectedItem(null)}
-                className="rounded-[6px] flex items-center justify-center transition-colors duration-150"
-                style={{ width: '28px', height: '28px', color: 'var(--text-3)' }}
-              >
-                <X className="w-4 h-4" strokeWidth={1.5} />
-              </button>
-            </div>
-
-            {/* Video strip */}
-            <div
-              className="flex items-center gap-3 shrink-0"
-              style={{ padding: '12px 20px', borderBottom: '1px solid var(--border)' }}
-            >
-              <img
-                src={selectedItem.thumbnail}
-                alt=""
-                className="w-20 aspect-video rounded-[4px] object-cover shrink-0"
-                style={{ border: '1px solid var(--border)' }}
-              />
-              <div className="flex flex-col min-w-0">
-                <span className="text-[12px] font-medium line-clamp-1" style={{ color: 'var(--text)' }}>
-                  {selectedItem.title}
-                </span>
-                <span style={{ fontSize: '11px', color: 'var(--text-3)' }}>{selectedItem.channel}</span>
-              </div>
-            </div>
-
-            {/* Presets list */}
-            <div
-              className="flex flex-col gap-1.5 overflow-y-auto"
-              style={{ padding: '12px 20px', maxHeight: '300px' }}
-            >
-              {FORMAT_PRESETS.map((p) => {
-                const IconComponent = p.icon;
-                const isSelected = chosenPreset === p.id;
-                return (
-                  <button
-                    key={p.id}
-                    type="button"
-                    onClick={() => setChosenPreset(p.id)}
-                    className="flex items-center justify-between rounded-[6px] text-left transition-colors duration-100 active:scale-[0.97]"
-                    style={{
-                      padding: '10px 12px',
-                      border: `1px solid ${isSelected ? 'var(--accent)' : 'var(--border)'}`,
-                      background: isSelected ? 'var(--raised)' : 'transparent',
-                    }}
-                  >
-                    <div className="flex items-center gap-3 min-w-0">
-                      <span
-                        className="w-7 h-7 rounded-[4px] flex items-center justify-center shrink-0"
-                        style={{
-                          background: isSelected ? 'var(--accent)' : 'var(--raised)',
-                          color: isSelected ? 'var(--on-accent)' : 'var(--text-3)',
-                        }}
-                      >
-                        <IconComponent className="w-4 h-4" strokeWidth={1.5} />
-                      </span>
-                      <div>
-                        <span style={{ fontSize: '13px', fontWeight: isSelected ? 600 : 400, color: 'var(--text)' }}>
-                          {p.label}
-                        </span>
-                        <span
-                          className="block"
-                          style={{ fontSize: '11px', color: 'var(--text-3)' }}
-                        >
-                          {p.sub}
-                        </span>
-                      </div>
-                    </div>
-                    {isSelected && <Check className="w-4 h-4 shrink-0" style={{ color: 'var(--accent)' }} strokeWidth={1.5} />}
-                  </button>
-                );
-              })}
-
-              {/* SponsorBlock toggle */}
-              <label
-                className="flex items-center gap-2 rounded-[6px] cursor-pointer transition-colors duration-100"
-                style={{
-                  padding: '10px 12px',
-                  border: '1px solid var(--border)',
-                  marginTop: '4px',
-                  fontSize: '12px',
-                  color: 'var(--text-2)',
-                }}
-              >
-                <input
-                  type="checkbox"
-                  checked={sponsorblock}
-                  onChange={(e) => setSponsorblock(e.target.checked)}
-                  className="rounded cursor-pointer"
-                  style={{ accentColor: 'var(--accent)' }}
-                />
-                <ShieldCheck className="w-4 h-4" style={{ color: sponsorblock ? 'var(--accent)' : 'var(--text-3)' }} strokeWidth={1.5} />
-                Remove sponsor segments &amp; intros (SponsorBlock)
-              </label>
-            </div>
-
-            {/* Footer actions */}
-            <div
-              className="flex items-center justify-end gap-2 shrink-0"
-              style={{ padding: '12px 20px', borderTop: '1px solid var(--border)' }}
-            >
-              <button
-                type="button"
-                onClick={() => setSelectedItem(null)}
-                className="rounded-[6px] transition-colors duration-150"
-                style={{
-                  height: '36px', padding: '0 14px',
-                  fontSize: '13px',
-                  color: 'var(--text-2)',
-                  border: '1px solid var(--border)',
-                  background: 'transparent',
-                }}
-              >
-                Cancel
-              </button>
-              <button
-                type="button"
-                onClick={() => handleConfirmDownloadModal(false)}
-                className="rounded-[6px] transition-colors duration-150"
-                style={{
-                  height: '36px', padding: '0 14px',
-                  fontSize: '13px',
-                  color: 'var(--text-2)',
-                  background: 'var(--raised)',
-                  border: '1px solid var(--border)',
-                }}
-              >
-                Add to queue
-              </button>
-              <button
-                type="button"
-                onClick={() => handleConfirmDownloadModal(true)}
-                className="rounded-[6px] font-semibold flex items-center gap-1.5 transition-colors duration-150 active:scale-[0.97]"
-                style={{
-                  height: '36px', padding: '0 16px',
-                  fontSize: '13px',
-                  background: 'var(--accent)',
-                  color: 'var(--on-accent)',
-                }}
-              >
-                <span>Download &amp; view</span>
-                <ArrowRight className="w-3.5 h-3.5" strokeWidth={1.5} />
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
     </div>
   );
 }
