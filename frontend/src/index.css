@@ -237,14 +237,33 @@
   will-change: opacity, transform;
 }
 
-/* ── Fade-in utility ── */
+/* ── Fade-in & Popover utilities ── */
 @keyframes fade-in {
-  from { opacity: 0; transform: translateY(6px); }
+  from { opacity: 0; transform: translateY(4px); }
   to   { opacity: 1; transform: translateY(0); }
 }
 
 .animate-fade-in {
-  animation: fade-in 0.2s ease-out both;
+  animation: fade-in 180ms var(--ease-out) both;
+}
+
+@keyframes popover-in {
+  from { opacity: 0; transform: scale(0.96); }
+  to   { opacity: 1; transform: scale(1); }
+}
+
+.animate-fadeIn {
+  animation: popover-in 150ms var(--ease-out) both;
+}
+
+@keyframes scale-in {
+  from { opacity: 0; transform: scale(0.97); }
+  to   { opacity: 1; transform: scale(1); }
+}
+
+.animate-scale-in,
+.animate-scale-up {
+  animation: scale-in 180ms var(--ease-out) both;
 }
 
 /* ── Album Art Card Crossfade ── */
@@ -383,6 +402,14 @@ button:active, [role='button']:active, a[href]:active {
 }
 
 @media (prefers-reduced-motion: reduce) {
+  button, [role='button'], a[href] {
+    transition: none !important;
+  }
+
+  button:active, [role='button']:active, a[href]:active {
+    transform: none !important;
+  }
+
   .animate-fluent-gear,
   .animate-fluent-download,
   .animate-fluent-library,
@@ -395,7 +422,11 @@ button:active, [role='button']:active, a[href]:active {
   .animate-tab-enter,
   .animate-card-enter,
   .animate-card-fade-in,
-  .animate-art-crossfade {
+  .animate-art-crossfade,
+  .animate-fade-in,
+  .animate-fadeIn,
+  .animate-scale-in,
+  .animate-scale-up {
     animation: none !important;
     transform: none !important;
   }

@@ -92,7 +92,7 @@ export default function MiniPlayer({
     return (
       <div
         onClick={onExpand}
-        className="fixed bottom-5 right-6 z-50 flex items-center gap-3 p-2 pr-3.5 bg-surface-1/90 backdrop-blur-xl border border-white/15 rounded-full  cursor-pointer hover:border-brand-acc/50 hover: transition-[opacity,transform,background-color,border-color,color] duration-200 select-none group max-w-sm"
+        className="fixed bottom-5 right-6 z-50 flex items-center gap-3 p-2 pr-3.5 bg-[var(--surface)]/95 backdrop-blur-xl border border-[var(--border-strong)] rounded-[12px] cursor-pointer hover:border-[var(--accent)] transition-colors duration-150 select-none group max-w-sm"
         title="Click to reopen full player"
       >
         {/* Vinyl Disc + Progress Ring */}
@@ -188,7 +188,7 @@ export default function MiniPlayer({
 
           <button
             onClick={onTogglePlay}
-            className="w-7 h-7 rounded-full bg-brand-acc text-white flex items-center justify-center hover:opacity-90  transition-transform active:scale-95"
+            className="w-7 h-7 rounded-full bg-[var(--accent)] text-[var(--on-accent)] flex items-center justify-center hover:opacity-90 transition-transform active:scale-[0.97]"
             title={isPlaying ? 'Pause' : 'Play'}
             aria-label={isPlaying ? 'Pause' : 'Play'}
           >
@@ -283,7 +283,7 @@ export default function MiniPlayer({
           }`}
         >
           <div
-            className={`w-10 h-10 rounded-full bg-brand-acc text-slate-950 flex items-center justify-center  transition-[opacity,transform,background-color,border-color,color] duration-200 pointer-events-none ${
+            className={`w-10 h-10 rounded-full bg-[var(--accent)] text-[var(--on-accent)] flex items-center justify-center transition-[opacity,transform] duration-150 pointer-events-none ${
               isPlaying
                 ? 'opacity-0 group-hover:opacity-100 scale-90 group-hover:scale-100'
                 : 'opacity-90 scale-100'
@@ -298,21 +298,21 @@ export default function MiniPlayer({
 
         {/* Track counter badge */}
         {totalFiles > 1 && (
-          <div className="absolute top-1.5 left-2 bg-black/60 backdrop-blur-sm text-white text-[10px] font-semibold px-1.5 py-0.5 rounded-md pointer-events-none">
+          <div className="absolute top-1.5 left-2 bg-black/60 backdrop-blur-sm text-white text-[10px] font-mono tabular-nums font-semibold px-1.5 py-0.5 rounded-[4px] pointer-events-none">
             {currentIndex + 1} / {totalFiles}
           </div>
         )}
 
         {/* Expand hint */}
-        <div className="absolute top-1.5 right-2 bg-black/60 backdrop-blur-sm text-white/70 px-1.5 py-0.5 rounded-md flex items-center gap-0.5 pointer-events-none">
+        <div className="absolute top-1.5 right-2 bg-black/60 backdrop-blur-sm text-white/70 px-1.5 py-0.5 rounded-[4px] flex items-center gap-0.5 pointer-events-none">
           <Maximize2 className="w-2.5 h-2.5" />
         </div>
 
         {/* Progress bar at bottom of video */}
-        <div className="absolute bottom-0 left-0 right-0 h-[3px] bg-white/10 pointer-events-none">
+        <div className="absolute bottom-0 left-0 right-0 h-[2px] bg-white/10 pointer-events-none overflow-hidden">
           <div
-            className="h-full bg-brand-acc transition-[opacity,transform,background-color,border-color,color] duration-300"
-            style={{ width: `${duration > 0 ? (currentTime / duration) * 100 : 0}%` }}
+            className="h-full w-full bg-[var(--accent)] origin-left transition-transform duration-150"
+            style={{ transform: `scaleX(${duration > 0 ? Math.min(1, currentTime / duration) : 0})` }}
           />
         </div>
       </div>
@@ -323,7 +323,7 @@ export default function MiniPlayer({
         onClick={(e) => e.stopPropagation()}
       >
         {/* Title */}
-        <span className="text-[11px] font-semibold text-slate-200 truncate flex-1">
+        <span className="text-[11px] font-semibold text-[var(--text)] truncate flex-1">
           {currentFile?.name
             ? currentFile.name.replace(/\.[^/.]+$/, '')
             : title || 'Video'}
@@ -345,7 +345,7 @@ export default function MiniPlayer({
 
           <button
             onClick={onTogglePlay}
-            className="w-7 h-7 rounded-full bg-brand-acc text-slate-950 flex items-center justify-center hover:opacity-90  transition-transform active:scale-95"
+            className="w-7 h-7 rounded-full bg-[var(--accent)] text-[var(--on-accent)] flex items-center justify-center hover:opacity-90 transition-transform active:scale-[0.97]"
             title={isPlaying ? 'Pause' : 'Play'}
             aria-label={isPlaying ? 'Pause' : 'Play'}
           >

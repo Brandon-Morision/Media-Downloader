@@ -261,21 +261,21 @@ export default function LibraryView({
   };
 
   return (
-    <div className="flex-1 flex flex-col min-h-0 select-none">
+    <div className="flex-1 flex flex-col min-h-0 select-none bg-[var(--bg)]">
       {/* ── STICKY TOP: Library header + search + category pills ── */}
-      <div className="shrink-0 px-6 pt-6 pb-4 flex flex-col gap-3 w-full">
-        <h1 className="text-xl font-extrabold text-slate-100 tracking-tight">Library</h1>
+      <div className="shrink-0 px-8 pt-6 pb-4 flex flex-col gap-3 w-full border-b border-[var(--border)]">
+        <h1 className="text-[20px] font-semibold text-[var(--text)] tracking-tight">Library</h1>
 
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-2.5">
           {/* Search Input Bar */}
-          <div className="relative flex-1 flex items-center bg-surface-2/90 border border-border-subtle hover:border-border rounded-xl px-3 h-10  focus-within:border-brand-acc transition-[opacity,transform,background-color,border-color,color]">
-            <Search className="w-4 h-4 text-slate-400 mr-2.5 pointer-events-none" />
+          <div className="relative flex-1 flex items-center bg-[var(--surface)] border border-[var(--border)] hover:border-[var(--border-strong)] rounded-[6px] px-3 h-9 focus-within:border-[var(--accent)] transition-colors">
+            <Search className="w-4 h-4 text-[var(--text-3)] mr-2.5 pointer-events-none" strokeWidth={1.5} />
             <input
               type="text"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              placeholder="Search your media..."
-              className="w-full bg-transparent text-xs sm:text-sm text-slate-100 placeholder-slate-500 focus:outline-none"
+              placeholder="Search your media…"
+              className="w-full bg-transparent text-[13px] text-[var(--text)] placeholder-[var(--text-3)] focus:outline-none"
             />
           </div>
 
@@ -284,41 +284,41 @@ export default function LibraryView({
             <button
               onClick={onRefreshHistory}
               disabled={isLoading}
-              className={`p-2 rounded-xl bg-surface-2 hover:bg-surface-3 text-slate-400 hover:text-brand-acc border border-border-subtle transition-colors shrink-0 ${
-                isLoading ? 'opacity-70 cursor-not-allowed' : ''
+              className={`h-9 w-9 rounded-[6px] bg-[var(--surface)] hover:bg-[var(--surface-hover)] text-[var(--text-3)] hover:text-[var(--text)] border border-[var(--border)] flex items-center justify-center transition-colors shrink-0 ${
+                isLoading ? 'opacity-60 cursor-not-allowed' : ''
               }`}
               title="Refresh library media from disk"
             >
-              <RotateCcw className={`w-4 h-4 ${isLoading ? 'animate-spin text-brand-acc' : ''}`} />
+              <RotateCcw className={`w-4 h-4 ${isLoading ? 'animate-spin text-[var(--accent)]' : ''}`} strokeWidth={1.5} />
             </button>
           )}
 
           {/* Grid vs List View Mode Switcher */}
-          <div className="flex items-center bg-surface-2 border border-border-subtle p-1 rounded-xl shrink-0">
+          <div className="flex items-center bg-[var(--surface)] border border-[var(--border)] p-0.5 rounded-[6px] shrink-0">
             <button
               onClick={() => setViewMode('grid')}
-              className={`p-1.5 rounded-lg transition-colors ${
-                viewMode === 'grid' ? 'bg-surface-3 text-brand-acc' : 'text-slate-400 hover:text-white'
+              className={`p-1.5 rounded-[4px] transition-colors ${
+                viewMode === 'grid' ? 'bg-[var(--raised)] text-[var(--text)]' : 'text-[var(--text-3)] hover:text-[var(--text)]'
               }`}
-              title="Grid View"
+              title="Grid view"
             >
-              <LayoutGrid className="w-4 h-4" />
+              <LayoutGrid className="w-4 h-4" strokeWidth={1.5} />
             </button>
             <button
               onClick={() => setViewMode('list')}
-              className={`p-1.5 rounded-lg transition-colors ${
-                viewMode === 'list' ? 'bg-surface-3 text-brand-acc' : 'text-slate-400 hover:text-white'
+              className={`p-1.5 rounded-[4px] transition-colors ${
+                viewMode === 'list' ? 'bg-[var(--raised)] text-[var(--text)]' : 'text-[var(--text-3)] hover:text-[var(--text)]'
               }`}
-              title="List View"
+              title="List view"
             >
-              <List className="w-4 h-4" />
+              <List className="w-4 h-4" strokeWidth={1.5} />
             </button>
           </div>
         </div>
 
-        {/* ── CATEGORY FILTER PILLS & ACTION ROW ── */}
-        <div className="flex items-center justify-between gap-2 pt-1 flex-wrap">
-          <div className="flex items-center gap-2">
+        {/* ── CATEGORY FILTER TABS & ACTION ROW ── */}
+        <div className="flex items-center justify-between gap-2 pt-0.5 flex-wrap">
+          <div className="flex items-center gap-1.5">
             {[
               { id: 'all', label: 'All' },
               { id: 'video', label: 'Videos', icon: Film },
@@ -331,39 +331,44 @@ export default function LibraryView({
                 <button
                   key={tab.id}
                   onClick={() => setFilter(tab.id)}
-                  className={`px-3.5 py-1.5 rounded-xl text-xs font-semibold flex items-center gap-1.5 transition-[opacity,transform,background-color,border-color,color] ${
+                  className={`h-8 px-3 rounded-[6px] text-xs font-medium flex items-center gap-1.5 transition-colors ${
                     isActive
-                      ? 'bg-brand-acc text-slate-950  font-bold'
-                      : 'bg-surface-2 text-slate-400 hover:text-slate-200 border border-border-subtle hover:bg-surface-3'
+                      ? 'bg-[var(--raised)] text-[var(--text)] border border-[var(--border-strong)] font-semibold'
+                      : 'bg-transparent text-[var(--text-3)] border border-transparent hover:text-[var(--text-2)] hover:bg-[var(--surface)]'
                   }`}
                 >
-                  {Icon && <Icon className="w-3.5 h-3.5" />}
+                  {Icon && (
+                    <Icon
+                      className={`w-3.5 h-3.5 ${isActive ? 'text-[var(--accent)]' : 'text-[var(--text-3)]'}`}
+                      strokeWidth={1.5}
+                    />
+                  )}
                   <span>{tab.label}</span>
                 </button>
               );
             })}
           </div>
 
-          {/* Play All & Shuffle Actions (Prominently shown on Music or Video tabs when playable media exists) */}
+          {/* Play All & Shuffle Actions */}
           {(filter === 'music' || filter === 'video') && allPlayableFiles.length > 0 && (
-            <div className="flex items-center gap-2 animate-fade-in">
+            <div className="flex items-center gap-2">
               <button
                 type="button"
                 onClick={() => handlePlayAll(false)}
-                className="px-3.5 py-1.5 rounded-xl bg-brand-acc text-slate-950 font-bold text-xs  hover:opacity-95 transition-[opacity,transform,background-color,border-color,color] active:scale-95 flex items-center gap-1.5"
+                className="h-8 px-3 rounded-[6px] bg-[var(--accent)] text-[var(--on-accent)] font-semibold text-xs hover:opacity-95 transition-opacity active:scale-[0.97] flex items-center gap-1.5"
                 title={`Play all ${allPlayableFiles.length} ${filter === 'music' ? 'tracks' : 'videos'} sequentially`}
               >
-                <Play className="w-3.5 h-3.5 fill-current" />
-                <span>Play All ({allPlayableFiles.length})</span>
+                <Play className="w-3.5 h-3.5 fill-current" strokeWidth={1.5} />
+                <span>Play all (<span className="font-mono tabular-nums">{allPlayableFiles.length}</span>)</span>
               </button>
 
               <button
                 type="button"
                 onClick={() => handlePlayAll(true)}
-                className="px-3 py-1.5 rounded-xl bg-surface-2 hover:bg-surface-3 border border-border-subtle text-slate-300 hover:text-white text-xs font-semibold transition-[opacity,transform,background-color,border-color,color] active:scale-95 flex items-center gap-1.5"
+                className="h-8 px-3 rounded-[6px] bg-[var(--surface)] hover:bg-[var(--surface-hover)] border border-[var(--border)] text-[var(--text-2)] hover:text-[var(--text)] text-xs font-medium transition-colors active:scale-[0.97] flex items-center gap-1.5"
                 title={`Shuffle and play all ${allPlayableFiles.length} ${filter === 'music' ? 'tracks' : 'videos'}`}
               >
-                <Shuffle className="w-3.5 h-3.5" />
+                <Shuffle className="w-3.5 h-3.5" strokeWidth={1.5} />
                 <span className="hidden sm:inline">Shuffle</span>
               </button>
             </div>
@@ -373,9 +378,8 @@ export default function LibraryView({
 
       {/* ── SCROLLABLE CONTENT: empty state + media cards ── */}
       <div className="flex-1 min-h-0 overflow-y-auto">
-      <div className="px-6 pb-6 flex flex-col gap-6 w-full">
+      <div className="px-8 py-6 flex flex-col gap-6 w-full">
 
-      {/* key-animated wrapper: replays on filter/search change */}
       <div key={filter + String(search)} className="flex flex-col gap-6">
 
 
@@ -385,16 +389,12 @@ export default function LibraryView({
           {[...Array(12)].map((_, i) => (
             <div
               key={i}
-              className="bg-surface-1 border border-border-subtle rounded-[12px] overflow-hidden flex flex-col animate-pulse "
+              className="bg-[var(--surface)] border border-[var(--border)] rounded-[12px] overflow-hidden flex flex-col animate-pulse"
             >
-              <div className="aspect-[16/11] sm:aspect-[4/3] w-full bg-surface-3" />
+              <div className="aspect-[16/11] sm:aspect-[4/3] w-full bg-[var(--surface-hover)]" />
               <div className="p-3 flex flex-col gap-2">
-                <div className="h-3.5 bg-surface-3 rounded w-3/4" />
-                <div className="h-2.5 bg-surface-3 rounded w-1/2" />
-                <div className="flex items-center gap-1.5 pt-1">
-                  <div className="h-4 bg-surface-3 rounded w-10" />
-                  <div className="h-4 bg-surface-3 rounded w-8" />
-                </div>
+                <div className="h-3.5 bg-[var(--raised)] rounded-[4px] w-3/4" />
+                <div className="h-2.5 bg-[var(--raised)] rounded-[4px] w-1/2" />
               </div>
             </div>
           ))}
@@ -403,13 +403,13 @@ export default function LibraryView({
 
       {/* ── EMPTY STATE ── */}
       {!isLoading && filteredItems.length === 0 && (
-        <div className="py-20 border border-dashed border-border-subtle rounded-[12px] flex flex-col items-center justify-center text-slate-500 gap-3">
-          <Folder className="w-10 h-10 opacity-30 text-brand-acc" />
+        <div className="py-20 border border-dashed border-[var(--border)] rounded-[12px] flex flex-col items-center justify-center text-[var(--text-3)] gap-3">
+          <Folder className="w-9 h-9 text-[var(--text-3)] opacity-50" strokeWidth={1.5} />
           <div className="flex flex-col items-center gap-1">
-            <p className="text-sm font-semibold text-slate-300">
+            <p className="text-[13px] font-semibold text-[var(--text-2)]">
               No media found in Library
             </p>
-            <p className="text-xs text-slate-400">
+            <p className="text-xs text-[var(--text-3)]">
               {search
                 ? `No items matched "${search}"`
                 : 'Videos, music, and images in your media folder will appear here.'}
@@ -418,9 +418,9 @@ export default function LibraryView({
           {onSwitchToDownloader && (
             <button
               onClick={onSwitchToDownloader}
-              className="mt-2 px-4 py-1.5 rounded-xl bg-brand-acc text-slate-950 font-bold text-xs  transition-transform active:scale-95"
+              className="mt-2 h-8 px-4 rounded-[6px] bg-[var(--accent)] text-[var(--on-accent)] font-semibold text-xs transition-opacity hover:opacity-90 active:scale-[0.97]"
             >
-              Go to Downloader
+              Go to Downloads
             </button>
           )}
         </div>
@@ -453,73 +453,53 @@ export default function LibraryView({
               <div
                 key={item.id}
                 onClick={() => handleCardClick(item)}
-                className={`bg-surface-1 border border-border-subtle hover:border-border rounded-[12px] overflow-hidden flex flex-col cursor-pointer hover:bg-surface-2 transition-[opacity,transform,background-color,border-color,color] duration-200 group  hover: hover:-translate-y-1 relative ${
-                  isImageBundle
-                    ? 'hover:border-brand-border'
-                    : isVideoBundle
-                    ? 'hover:border-sky-500/40'
-                    : isAudioBundle
-                    ? 'hover:border-purple-500/40'
-                    : 'hover:border-white/20'
-                }`}
+                className="bg-[var(--surface)] border border-[var(--border)] hover:border-[var(--border-strong)] rounded-[12px] overflow-hidden flex flex-col cursor-pointer hover:bg-[var(--surface-hover)] transition-colors duration-150 group relative"
               >
-                {/* Visual Area - Fills top, left, and right */}
-                <div className="relative aspect-[16/11] sm:aspect-[4/3] w-full overflow-hidden bg-surface-3 flex items-center justify-center">
+                {/* Visual Area */}
+                <div className="relative aspect-[16/11] sm:aspect-[4/3] w-full overflow-hidden bg-[var(--bg)] flex items-center justify-center">
                   <MediaThumbnail
                     item={item}
                     type={cat}
-                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500 ease-out"
+                    className="w-full h-full object-cover"
                   />
 
-                  {/* Solid blend into the card content */}
-                  <div className="absolute inset-x-0 bottom-0 h-16 bg-surface-1/85 pointer-events-none" />
-
-                  {/* Album Layer Indicator: Top-left badge for Image / Mixed Albums */}
+                  {/* Bundle Indicators */}
                   {hasImagesAndVideos ? (
-                    <div className="absolute top-2.5 left-2.5 px-2.5 py-0.5 rounded-lg bg-black/80  border border-brand-border text-[10.5px] font-bold text-brand-acc flex items-center gap-1.5  z-10">
-                      <Layers className="w-3.5 h-3.5 text-brand-acc" />
-                      <span>{imageFilesCount} Photos, {videoFilesCount} Videos</span>
+                    <div className="absolute top-2 left-2 px-1.5 py-0.5 rounded-[4px] bg-black/80 border border-[var(--border)] text-[10px] font-mono tabular-nums text-[var(--text)] flex items-center gap-1 z-10">
+                      <Layers className="w-3 h-3 text-[var(--text-2)]" strokeWidth={1.5} />
+                      <span>{imageFilesCount}P · {videoFilesCount}V</span>
                     </div>
                   ) : isImageBundle ? (
-                    <div className="absolute top-2.5 left-2.5 px-2.5 py-0.5 rounded-lg bg-black/80  border border-brand-border text-[10.5px] font-bold text-brand-acc flex items-center gap-1.5  z-10">
-                      <Layers className="w-3.5 h-3.5 text-brand-acc" />
-                      <span>{count} Photos</span>
+                    <div className="absolute top-2 left-2 px-1.5 py-0.5 rounded-[4px] bg-black/80 border border-[var(--border)] text-[10px] font-mono tabular-nums text-[var(--text)] flex items-center gap-1 z-10">
+                      <Layers className="w-3 h-3 text-[var(--text-2)]" strokeWidth={1.5} />
+                      <span>{count}</span>
+                    </div>
+                  ) : isVideoBundle ? (
+                    <div className="absolute top-2 left-2 px-1.5 py-0.5 rounded-[4px] bg-black/80 border border-[var(--border)] text-[10px] font-mono tabular-nums text-[var(--text)] flex items-center gap-1 z-10">
+                      <ListVideo className="w-3 h-3 text-[var(--text-2)]" strokeWidth={1.5} />
+                      <span>{count}</span>
+                    </div>
+                  ) : isAudioBundle ? (
+                    <div className="absolute top-2 left-2 px-1.5 py-0.5 rounded-[4px] bg-black/80 border border-[var(--border)] text-[10px] font-mono tabular-nums text-[var(--text)] flex items-center gap-1 z-10">
+                      <ListMusic className="w-3 h-3 text-[var(--text-2)]" strokeWidth={1.5} />
+                      <span>{count}</span>
+                    </div>
+                  ) : isMixedBundle ? (
+                    <div className="absolute top-2 left-2 px-1.5 py-0.5 rounded-[4px] bg-black/80 border border-[var(--border)] text-[10px] font-mono tabular-nums text-[var(--text)] flex items-center gap-1 z-10">
+                      <Layers className="w-3 h-3 text-[var(--text-2)]" strokeWidth={1.5} />
+                      <span>{count}</span>
                     </div>
                   ) : null}
 
-                  {/* Video Series Indicator: Top-left badge for Multi-video Batch / Series */}
-                  {isVideoBundle && (
-                    <div className="absolute top-2.5 left-2.5 px-2.5 py-0.5 rounded-lg bg-black/80  border border-sky-500/40 text-[10.5px] font-bold text-sky-300 flex items-center gap-1.5  z-10">
-                      <ListVideo className="w-3.5 h-3.5 text-sky-400" />
-                      <span>{count} Videos</span>
-                    </div>
-                  )}
-
-                  {/* Audio Album Indicator: Top-left badge for Multi-track Audio Album */}
-                  {isAudioBundle && (
-                    <div className="absolute top-2.5 left-2.5 px-2.5 py-0.5 rounded-lg bg-black/80  border border-purple-500/40 text-[10.5px] font-bold text-purple-300 flex items-center gap-1.5  z-10">
-                      <ListMusic className="w-3.5 h-3.5 text-purple-400" />
-                      <span>{count} Tracks</span>
-                    </div>
-                  )}
-
-                  {/* Mixed Bundle Indicator: Top-left badge */}
-                  {isMixedBundle && (
-                    <div className="absolute top-2.5 left-2.5 px-2.5 py-0.5 rounded-lg bg-black/80  border border-amber-500/40 text-[10.5px] font-bold text-amber-300 flex items-center gap-1.5  z-10">
-                      <Layers className="w-3.5 h-3.5 text-amber-400" />
-                      <span>{count} Items</span>
-                    </div>
-                  )}
-
                   {/* Single Video Duration Badge */}
                   {(isSingleVideo || isAudioCat) && item.duration && (
-                    <span className="absolute bottom-2 right-2.5 px-2 py-0.5 rounded-md bg-black/80  border border-white/10 text-[10px] font-mono font-medium text-white  z-10">
+                    <span className="absolute bottom-2 right-2 px-1.5 py-0.5 rounded-[4px] bg-black/80 border border-[var(--border)] text-[10px] font-mono tabular-nums text-white z-10">
                       {item.duration}
                     </span>
                   )}
 
-                  {/* Action buttons: Open in Folder & External Link */}
-                  <div className="absolute top-2.5 right-2.5 flex items-center gap-1.5 opacity-0 group-hover:opacity-100 transition-[opacity,transform,background-color,border-color,color] duration-200 z-10">
+                  {/* Action buttons: Open in Folder & External Link (row hover 120ms) */}
+                  <div className="absolute top-2 right-2 flex items-center gap-1 opacity-0 group-hover:opacity-100 focus-within:opacity-100 transition-opacity duration-120 z-20">
                     <button
                       type="button"
                       onClick={(e) => {
@@ -527,10 +507,10 @@ export default function LibraryView({
                         const path = resolveItemFolderPath(item);
                         if (path) api.openOutputFolder(path);
                       }}
-                      className="p-1.5 rounded-lg bg-black/75 hover:bg-black/95  text-slate-300 hover:text-white border border-white/10 transition-colors "
+                      className="p-1.5 rounded-[6px] bg-black/80 hover:bg-black text-[var(--text-2)] hover:text-white border border-[var(--border)] transition-colors"
                       title="Open containing folder"
                     >
-                      <Folder className="w-3.5 h-3.5" />
+                      <Folder className="w-3.5 h-3.5" strokeWidth={1.5} />
                     </button>
                     {item.url && (
                       <button
@@ -539,67 +519,56 @@ export default function LibraryView({
                           e.stopPropagation();
                           api.openUrlExternal(item.url);
                         }}
-                        className="p-1.5 rounded-lg bg-black/75 hover:bg-black/95  text-slate-300 hover:text-white border border-white/10 transition-colors "
+                        className="p-1.5 rounded-[6px] bg-black/80 hover:bg-black text-[var(--text-2)] hover:text-white border border-[var(--border)] transition-colors"
                         title="Open source link in browser"
                       >
-                        <ExternalLink className="w-3.5 h-3.5" />
+                        <ExternalLink className="w-3.5 h-3.5" strokeWidth={1.5} />
                       </button>
                     )}
                   </div>
 
-                  {/* Hover Open / Play Icon */}
-                  <div className="absolute inset-0 bg-black/35 opacity-0 group-hover:opacity-100 flex flex-col items-center justify-center gap-1.5 transition-[opacity,transform,background-color,border-color,color] duration-200 z-10">
-                    <div className="w-11 h-11 rounded-full bg-brand-acc text-slate-950 flex items-center justify-center  group-hover:scale-110 transition-transform">
+                  {/* Hover Open / Play Overlay (120ms opacity) */}
+                  <div className="absolute inset-0 bg-black/35 opacity-0 group-hover:opacity-100 flex items-center justify-center transition-opacity duration-120 z-10 pointer-events-none">
+                    <div className="w-10 h-10 rounded-full bg-[var(--accent)] text-[var(--on-accent)] flex items-center justify-center">
                       {isImageBundle ? (
-                        <Images className="w-5 h-5" />
+                        <Images className="w-4 h-4" strokeWidth={1.5} />
                       ) : isSingleImage ? (
-                        <Eye className="w-5 h-5" />
+                        <Eye className="w-4 h-4" strokeWidth={1.5} />
                       ) : isAudioBundle ? (
-                        <ListMusic className="w-5 h-5" />
+                        <ListMusic className="w-4 h-4" strokeWidth={1.5} />
                       ) : isVideoBundle ? (
-                        <ListVideo className="w-5 h-5" />
+                        <ListVideo className="w-4 h-4" strokeWidth={1.5} />
                       ) : (
-                        <Play className="w-5 h-5 ml-0.5 fill-current" />
+                        <Play className="w-4 h-4 ml-0.5 fill-current" strokeWidth={1.5} />
                       )}
                     </div>
-                    <span className="text-[10px] font-bold text-white bg-black/80 px-2.5 py-0.5 rounded-full  border border-white/10 ">
-                      {isImageBundle
-                        ? 'View Album'
-                        : isSingleImage
-                        ? 'View Photo'
-                        : isVideoBundle
-                        ? 'Play Video Bundle'
-                        : isAudioBundle
-                        ? 'Play Album'
-                        : 'Play'}
-                    </span>
                   </div>
                 </div>
 
-                {/* Card Info - words section */}
-                <div className="flex flex-col px-3.5 pt-2 pb-3.5 gap-1 min-w-0">
-                  <span className="text-xs sm:text-sm font-semibold text-slate-100 truncate group-hover:text-brand-acc transition-colors leading-tight">
+                {/* Card Info */}
+                <div className="flex flex-col px-3 pt-2.5 pb-3 gap-0.5 min-w-0">
+                  <span className="text-[13px] font-medium text-[var(--text)] truncate leading-tight">
                     {item.filename}
                   </span>
-                  <div className="flex items-center justify-between text-[11px] text-slate-400 mt-0.5 font-medium">
+                  <div className="flex items-center justify-between text-[11px] font-mono tabular-nums text-[var(--text-3)] mt-0.5">
                     <span>{fmtBytes(item.sizeBytes)}</span>
-                    <span className="font-mono text-[11px]">
+                    <span className="truncate ml-2">
                       {hasImagesAndVideos ? (
-                        <span className="text-brand-acc font-semibold">{imageFilesCount} Photos · {videoFilesCount} Videos · Album</span>
+                        <span>{imageFilesCount} photos · {videoFilesCount} videos</span>
                       ) : isImageBundle ? (
-                        <span className="text-brand-acc font-semibold">{count} Photos · Album</span>
+                        <span>{count} photos</span>
                       ) : isVideoBundle ? (
-                        <span className="text-sky-400 font-semibold">{count} Videos · Bundle</span>
+                        <span>{count} videos</span>
                       ) : isAudioBundle ? (
-                        <span className="text-purple-400 font-semibold">{count} Tracks · Album</span>
+                        <span>{count} tracks</span>
                       ) : isMixedBundle ? (
-                        <span className="text-amber-400 font-semibold">{count} Items · Bundle</span>
+                        <span>{count} items</span>
                       ) : isSingleImage ? (
-                        <span className="text-slate-400">{item.res || 'Photo'}</span>
+                        <span>{item.res || 'Photo'}</span>
                       ) : isAudioCat ? (
-                        <span className="text-slate-400">{item.res || '320 kbps'}</span>
+                        <span>{item.res || '320 kbps'}</span>
                       ) : (
-                        <span className="text-slate-400">{item.res || '1080p'}</span>
+                        <span>{item.res || '1080p'}</span>
                       )}
                     </span>
                   </div>
@@ -610,9 +579,9 @@ export default function LibraryView({
         </div>
       )}
 
-      {/* ── LIST VIEW ── */}
+      {/* ── LIST VIEW (single bordered container, 56px hairline rows) ── */}
       {!isLoading && filteredItems.length > 0 && viewMode === 'list' && (
-        <div className="flex flex-col gap-2">
+        <div className="bg-[var(--surface)] border border-[var(--border)] rounded-[12px] divide-y divide-[var(--border)] overflow-hidden">
           {filteredItems.map((item) => {
             const info = getBundleInfo(item);
             const {
@@ -633,42 +602,33 @@ export default function LibraryView({
               <div
                 key={item.id}
                 onClick={() => handleCardClick(item)}
-                className="bg-surface-1 border border-border-subtle hover:border-border rounded-xl p-3 px-4 flex items-center justify-between gap-4 cursor-pointer hover:bg-surface-2 transition-[opacity,transform,background-color,border-color,color] group"
+                className="h-[56px] px-4 flex items-center justify-between gap-4 cursor-pointer hover:bg-[var(--surface-hover)] transition-colors group"
               >
-                <div className="flex items-center gap-3.5 min-w-0">
-                  <div className="w-11 h-11 rounded-xl overflow-hidden bg-surface-3 shrink-0 flex items-center justify-center relative ">
+                <div className="flex items-center gap-3 min-w-0">
+                  <div className="w-11 h-8 rounded-[6px] overflow-hidden bg-[var(--bg)] border border-[var(--border)] shrink-0 flex items-center justify-center relative">
                     <MediaThumbnail
                       item={item}
                       type={cat}
                       className="w-full h-full object-cover"
                       iconClassName="w-4 h-4"
                     />
-                    {(isImageBundle || isVideoBundle || isAudioBundle || isMixedBundle) && (
-                      <div className="absolute bottom-0.5 right-0.5 px-1 py-0.2 rounded bg-black/85  text-[9px] font-bold flex items-center gap-0.5  border border-white/10">
-                        {isImageBundle && <Layers className="w-2.5 h-2.5 text-brand-acc" />}
-                        {isVideoBundle && <ListVideo className="w-2.5 h-2.5 text-sky-400" />}
-                        {isAudioBundle && <ListMusic className="w-2.5 h-2.5 text-purple-400" />}
-                        {isMixedBundle && <Layers className="w-2.5 h-2.5 text-amber-400" />}
-                        <span className="text-white text-[9px]">{count}</span>
-                      </div>
-                    )}
                   </div>
                   <div className="flex flex-col min-w-0">
-                    <span className="text-sm font-semibold text-slate-100 truncate group-hover:text-brand-acc transition-colors">
+                    <span className="text-[13px] font-medium text-[var(--text)] truncate">
                       {item.filename}
                     </span>
-                    <span className="text-xs text-slate-400 font-mono">
+                    <span className="text-[11px] text-[var(--text-3)] font-mono tabular-nums truncate">
                       {fmtBytes(item.sizeBytes)} ·{' '}
                       {hasImagesAndVideos
-                        ? `${imageFilesCount} Photos · ${videoFilesCount} Videos · Album`
+                        ? `${imageFilesCount} photos · ${videoFilesCount} videos`
                         : isImageBundle
-                        ? `${count} Photos · Album`
+                        ? `${count} photos`
                         : isVideoBundle
-                        ? `${count} Videos · Bundle`
+                        ? `${count} videos`
                         : isAudioBundle
-                        ? `${count} Tracks · Album`
+                        ? `${count} tracks`
                         : isMixedBundle
-                        ? `${count} Items · Bundle`
+                        ? `${count} items`
                         : isImageCat
                         ? (item.res || 'Photo')
                         : isAudioCat
@@ -677,17 +637,18 @@ export default function LibraryView({
                     </span>
                   </div>
                 </div>
-                <div className="flex items-center gap-2">
+                <div className="flex items-center gap-1.5 opacity-0 group-hover:opacity-100 focus-within:opacity-100 transition-opacity duration-120 shrink-0">
                   <button
+                    type="button"
                     onClick={(e) => {
                       e.stopPropagation();
                       const path = resolveItemFolderPath(item);
                       if (path) api.openOutputFolder(path);
                     }}
-                    className="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-surface-3 transition-colors"
-                    title="Open in Folder"
+                    className="p-1.5 rounded-[6px] text-[var(--text-3)] hover:text-[var(--text)] hover:bg-[var(--raised)] transition-colors"
+                    title="Open in folder"
                   >
-                    <Folder className="w-4 h-4" />
+                    <Folder className="w-4 h-4" strokeWidth={1.5} />
                   </button>
 
                   {item.url && (
@@ -697,10 +658,10 @@ export default function LibraryView({
                         e.stopPropagation();
                         api.openUrlExternal(item.url);
                       }}
-                      className="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-surface-3 transition-colors"
+                      className="p-1.5 rounded-[6px] text-[var(--text-3)] hover:text-[var(--text)] hover:bg-[var(--raised)] transition-colors"
                       title="Open source link in browser"
                     >
-                      <ExternalLink className="w-4 h-4" />
+                      <ExternalLink className="w-4 h-4" strokeWidth={1.5} />
                     </button>
                   )}
                 </div>

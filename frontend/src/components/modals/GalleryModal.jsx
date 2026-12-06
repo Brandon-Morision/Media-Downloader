@@ -22,9 +22,9 @@ export const isVideoFile = (name = '') => {
 
 const TRANSPARENT_EXTS = ['png', 'webp', 'gif', 'svg', 'avif'];
 const CHECKER_STYLE = {
-  backgroundColor: '#161d30',
+  backgroundColor: '#151412',
   backgroundImage:
-    'linear-gradient(45deg,#1f2840 25%,transparent 25%),linear-gradient(-45deg,#1f2840 25%,transparent 25%),linear-gradient(45deg,transparent 75%,#1f2840 75%),linear-gradient(-45deg,transparent 75%,#1f2840 75%)',
+    'linear-gradient(45deg,#1C1B19 25%,transparent 25%),linear-gradient(-45deg,#1C1B19 25%,transparent 25%),linear-gradient(45deg,transparent 75%,#1C1B19 75%),linear-gradient(-45deg,transparent 75%,#1C1B19 75%)',
   backgroundSize: '16px 16px',
   backgroundPosition: '0 0, 0 8px, 8px -8px, -8px 0',
 };
@@ -47,10 +47,10 @@ function IconButton({ title, onClick, active = false, className = '', children }
       aria-label={title}
       aria-pressed={active || undefined}
       onClick={onClick}
-      className={`w-9 h-9 rounded-xl flex items-center justify-center transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-400/60 ${
+      className={`w-9 h-9 rounded-[6px] flex items-center justify-center transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] ${
         active
-          ? 'bg-white/10 text-sky-400'
-          : 'text-slate-400 hover:text-white hover:bg-white/10 active:bg-white/15'
+          ? 'bg-[var(--raised)] text-[var(--accent)]'
+          : 'text-[var(--text-3)] hover:text-[var(--text)] hover:bg-[var(--surface-hover)] active:bg-[var(--raised)]'
       } ${className}`}
     >
       {children}
@@ -65,10 +65,10 @@ function ToolButton({ title, onClick, active = false, children }) {
       title={title}
       aria-label={title}
       onClick={onClick}
-      className={`h-9 px-3 rounded-xl text-xs font-semibold flex items-center gap-1.5 whitespace-nowrap transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-400/60 ${
+      className={`h-9 px-3 rounded-[6px] text-xs font-medium flex items-center gap-1.5 whitespace-nowrap transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] ${
         active
-          ? 'bg-sky-400/15 text-sky-300'
-          : 'text-slate-300 hover:text-white hover:bg-white/10 active:bg-white/15'
+          ? 'bg-[var(--raised)] text-[var(--text)] border border-[var(--border-strong)] font-semibold'
+          : 'text-[var(--text-2)] hover:text-[var(--text)] hover:bg-[var(--surface-hover)] border border-transparent'
       }`}
     >
       {children}
@@ -76,7 +76,7 @@ function ToolButton({ title, onClick, active = false, children }) {
   );
 }
 
-const Divider = () => <span className="w-px h-5 bg-white/10 mx-1.5 shrink-0" />;
+const Divider = () => <span className="w-px h-5 bg-[var(--border)] mx-1.5 shrink-0" />;
 
 /* ════════════════════════════════════════════════════════════════════════════
    GALLERY MODAL
@@ -529,16 +529,16 @@ export default function GalleryModal({ isOpen, onClose, downloadItem }) {
       <div
         ref={shellRef}
         tabIndex={-1}
-        className={`bg-[#0a0f1d]/95 backdrop-blur-2xl shadow-[0_25px_60px_-15px_rgba(0,0,0,0.9)] flex flex-col overflow-hidden animate-scale-in motion-reduce:!animate-none outline-none ${
-          isMaximized ? 'w-full h-full rounded-none border-0' : 'w-full max-w-7xl h-[90vh] rounded-[12px] border border-[var(--border)]'
+        className={`bg-[var(--bg)] flex flex-col overflow-hidden animate-scale-in motion-reduce:!animate-none outline-none ${
+          isMaximized ? 'w-full h-full rounded-none border-0' : 'w-full max-w-7xl h-[90vh] rounded-[12px] border border-[var(--border-strong)]'
         }`}
       >
         {/* ── HEADER ── */}
-        <header className="h-14 px-4 sm:px-5 bg-[#0e1628]/80 border-b border-white/5 flex items-center justify-between shrink-0 relative z-30">
+        <header className="h-14 px-4 sm:px-5 bg-[var(--bg-titlebar)] border-b border-[var(--border)] flex items-center justify-between shrink-0 relative z-30">
           <div className="flex items-center min-w-0">
             <div className="flex flex-col min-w-0">
-              <span className="text-sm font-semibold text-slate-100 truncate tracking-tight">{filename}</span>
-              <span className="text-xs text-slate-400 truncate">{subtitle}</span>
+              <span className="text-[14px] font-semibold text-[var(--text)] truncate tracking-tight">{filename}</span>
+              <span className="text-xs text-[var(--text-3)] font-mono truncate">{subtitle}</span>
             </div>
           </div>
 
@@ -547,45 +547,45 @@ export default function GalleryModal({ isOpen, onClose, downloadItem }) {
               title={isFavorite ? 'Remove from favorites' : 'Add to favorites'}
               onClick={toggleFavorite}
               active={isFavorite}
-              className={isFavorite ? '!bg-rose-500/15 !text-rose-400' : ''}
+              className={isFavorite ? '!bg-[rgba(240,138,126,0.12)] !text-[var(--danger)]' : ''}
             >
-              <Heart className={`w-[18px] h-[18px] ${isFavorite ? 'fill-rose-400' : ''}`} />
+              <Heart className={`w-[18px] h-[18px] ${isFavorite ? 'fill-[var(--danger)]' : ''}`} strokeWidth={1.5} />
             </IconButton>
 
             <IconButton title="Details (I)" onClick={() => setShowDetails((s) => !s)} active={showDetails}>
-              <Info className="w-[18px] h-[18px]" />
+              <Info className="w-[18px] h-[18px]" strokeWidth={1.5} />
             </IconButton>
 
             <div className="relative">
               <IconButton title="More options" onClick={() => setShowMoreMenu((s) => !s)} active={showMoreMenu}>
-                <MoreHorizontal className="w-[18px] h-[18px]" />
+                <MoreHorizontal className="w-[18px] h-[18px]" strokeWidth={1.5} />
               </IconButton>
 
               {showMoreMenu && (
                 <>
                   <div className="fixed inset-0 z-40" onClick={() => setShowMoreMenu(false)} />
-                  <div className="absolute right-0 top-11 w-52 bg-[#101726] border border-white/10 rounded-[12px]  p-1.5 z-50 text-xs text-slate-200 animate-fadeIn origin-top-right">
+                  <div className="absolute right-0 top-11 w-52 bg-[var(--raised)] border border-[var(--border-strong)] rounded-[12px] p-1.5 z-50 text-xs text-[var(--text)] animate-fadeIn origin-top-right">
                     <button
                       onClick={copyPath}
-                      className="w-full px-3 py-2 rounded-xl text-left hover:bg-white/10 flex items-center gap-2.5 transition-colors"
+                      className="w-full px-3 py-2 rounded-[6px] text-left hover:bg-[var(--surface-hover)] flex items-center gap-2.5 transition-colors"
                     >
                       {copiedPath
-                        ? <Check className="w-4 h-4 text-emerald-400" />
-                        : <Copy className="w-4 h-4 text-slate-400" />}
+                        ? <Check className="w-4 h-4 text-[var(--accent)]" strokeWidth={1.5} />
+                        : <Copy className="w-4 h-4 text-[var(--text-3)]" strokeWidth={1.5} />}
                       <span>{copiedPath ? 'Path copied' : 'Copy file path'}</span>
                     </button>
                     <button
                       onClick={() => { if (currentFile?.path) api.openFile(currentFile.path); setShowMoreMenu(false); }}
-                      className="w-full px-3 py-2 rounded-xl text-left hover:bg-white/10 flex items-center gap-2.5 transition-colors"
+                      className="w-full px-3 py-2 rounded-[6px] text-left hover:bg-[var(--surface-hover)] flex items-center gap-2.5 transition-colors"
                     >
-                      <ExternalLink className="w-4 h-4 text-slate-400" />
+                      <ExternalLink className="w-4 h-4 text-[var(--text-3)]" strokeWidth={1.5} />
                       <span>Open in default app</span>
                     </button>
                     <button
                       onClick={() => { handleOpenFolder(); setShowMoreMenu(false); }}
-                      className="w-full px-3 py-2 rounded-xl text-left hover:bg-white/10 flex items-center gap-2.5 transition-colors"
+                      className="w-full px-3 py-2 rounded-[6px] text-left hover:bg-[var(--surface-hover)] flex items-center gap-2.5 transition-colors"
                     >
-                      <Folder className="w-4 h-4 text-slate-400" />
+                      <Folder className="w-4 h-4 text-[var(--text-3)]" strokeWidth={1.5} />
                       <span>Open containing folder</span>
                     </button>
                   </div>
@@ -600,9 +600,9 @@ export default function GalleryModal({ isOpen, onClose, downloadItem }) {
               onClick={handleClose}
               aria-label="Close gallery viewer"
               title="Close (Esc)"
-              className="w-9 h-9 rounded-xl flex items-center justify-center text-slate-400 hover:text-white hover:bg-white/10 active:bg-white/15 active:scale-95 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-400/60"
+              className="w-9 h-9 rounded-[6px] flex items-center justify-center text-[var(--text-3)] hover:text-[var(--text)] hover:bg-[var(--surface-hover)] active:bg-[var(--raised)] transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
             >
-              <X className="w-5 h-5" />
+              <X className="w-5 h-5" strokeWidth={1.5} />
             </button>
           </div>
         </header>
@@ -612,9 +612,9 @@ export default function GalleryModal({ isOpen, onClose, downloadItem }) {
 
           {/* FILMSTRIP: only when there is more than one item */}
           {totalCount > 1 && (
-            <aside className="w-[88px] shrink-0 bg-[#0c1221] border-r border-white/5 flex flex-col">
+            <aside className="w-[88px] shrink-0 bg-[var(--bg-sidebar)] border-r border-[var(--border)] flex flex-col">
               <div className="p-3 pb-2">
-                <div className="w-full py-1.5 rounded-xl bg-[#131b2c] border border-white/10 text-[11px] font-semibold text-slate-200 text-center whitespace-nowrap tabular-nums">
+                <div className="w-full py-1.5 rounded-[6px] bg-[var(--surface)] border border-[var(--border)] text-[11px] font-mono text-[var(--text-2)] text-center whitespace-nowrap tabular-nums">
                   {currentIndex + 1} / {totalCount}
                 </div>
               </div>
@@ -630,22 +630,22 @@ export default function GalleryModal({ isOpen, onClose, downloadItem }) {
                       ref={(el) => { thumbRefs.current[i] = el; }}
                       onClick={() => setCurrentIndex(i)}
                       title={`${file.name || `Item ${i + 1}`} ${isVid ? '(Video)' : '(Photo)'}`}
-                      className={`w-16 h-12 rounded-xl overflow-hidden shrink-0 relative group transition-[opacity,transform,background-color,border-color,color] duration-200 focus:outline-none ${
+                      className={`w-16 h-12 rounded-[6px] overflow-hidden shrink-0 relative group transition-opacity duration-150 focus:outline-none ${
                         isActive
                           ? 'ring-2 ring-[var(--accent)] opacity-100'
-                          : 'ring-1 ring-white/10 opacity-55 hover:opacity-100 hover:ring-white/30'
+                          : 'ring-1 ring-[var(--border)] opacity-55 hover:opacity-100'
                       }`}
                     >
                       {u ? (
                         <img src={u} alt={file.name} className="w-full h-full object-cover" draggable={false} />
                       ) : (
-                        <div className="w-full h-full bg-[#111827] flex items-center justify-center text-slate-500">
-                          {isVid ? <Film className="w-4 h-4" /> : <ImageIcon className="w-4 h-4" />}
+                        <div className="w-full h-full bg-[var(--surface)] flex items-center justify-center text-[var(--text-3)]">
+                          {isVid ? <Film className="w-4 h-4" strokeWidth={1.5} /> : <ImageIcon className="w-4 h-4" strokeWidth={1.5} />}
                         </div>
                       )}
                       {isVid && (
                         <div className="absolute inset-0 flex items-center justify-center bg-black/35 group-hover:bg-black/20 transition-colors">
-                          <div className="w-5 h-5 rounded-full bg-black/60 flex items-center justify-center">
+                          <div className="w-5 h-5 rounded-full bg-black/70 flex items-center justify-center">
                             <Play className="w-2.5 h-2.5 text-white fill-white ml-0.5" />
                           </div>
                         </div>
@@ -672,22 +672,25 @@ export default function GalleryModal({ isOpen, onClose, downloadItem }) {
               }`}
             >
               {isLoading ? (
-                <div className="flex flex-col items-center gap-3 text-slate-400 text-xs">
-                  <div className="w-8 h-8 rounded-full border-2 border-sky-400 border-t-transparent animate-spin" />
+                <div className="flex flex-col items-center gap-3 text-[var(--text-3)] text-xs">
+                  <div
+                    className="w-8 h-8 rounded-full border-2 border-t-transparent animate-spin"
+                    style={{ borderColor: 'var(--accent) transparent transparent transparent' }}
+                  />
                   <span>Loading {isCurVideo ? 'video' : 'photo'}…</span>
                 </div>
               ) : loadError ? (
                 <div className="flex flex-col items-center gap-3 text-center max-w-xs">
-                  <div className="w-14 h-14 rounded-[12px] bg-[#111827] border border-white/10 flex items-center justify-center">
-                    <ImageOff className="w-6 h-6 text-slate-500" />
+                  <div className="w-12 h-12 rounded-[12px] bg-[var(--surface-hover)] border border-[var(--border)] flex items-center justify-center">
+                    <ImageOff className="w-5 h-5 text-[var(--text-3)]" strokeWidth={1.5} />
                   </div>
                   <div>
-                    <p className="text-sm font-semibold text-slate-200">Can't display this file</p>
-                    <p className="text-xs text-slate-500 mt-1">It may be missing, moved or corrupted.</p>
+                    <p className="text-[13px] font-semibold text-[var(--text)]">Can't display this file</p>
+                    <p className="text-xs text-[var(--text-3)] mt-1">It may be missing, moved or corrupted.</p>
                   </div>
                   {currentFile?.path && (
                     <ToolButton title="Open in default app" onClick={() => api.openFile(currentFile.path)}>
-                      <ExternalLink className="w-4 h-4" /> Open in default app
+                      <ExternalLink className="w-4 h-4" strokeWidth={1.5} /> Open in default app
                     </ToolButton>
                   )}
                 </div>
@@ -703,7 +706,7 @@ export default function GalleryModal({ isOpen, onClose, downloadItem }) {
                     onLoadedMetadata={(e) =>
                       setNaturalDims({ width: e.target.videoWidth, height: e.target.videoHeight })
                     }
-                    className="max-w-full max-h-full rounded-xl bg-black  outline-none"
+                    className="max-w-full max-h-full rounded-[12px] bg-black outline-none"
                   />
                 </div>
               ) : (
@@ -716,7 +719,7 @@ export default function GalleryModal({ isOpen, onClose, downloadItem }) {
                     setNaturalDims({ width: e.target.naturalWidth, height: e.target.naturalHeight })
                   }
                   onError={() => setLoadError(true)}
-                  className="shrink-0 select-none "
+                  className="shrink-0 select-none"
                   style={{
                     width: naturalDims?.width,
                     height: naturalDims?.height,
@@ -725,7 +728,7 @@ export default function GalleryModal({ isOpen, onClose, downloadItem }) {
                     transform: `translate(${view.pan.x}px, ${view.pan.y}px) scale(${scale}) rotate(${view.rotation}deg)`,
                     transition: isDragging
                       ? 'none'
-                      : 'transform 180ms cubic-bezier(0.2, 0.8, 0.2, 1), opacity 200ms ease-out',
+                      : 'transform 180ms cubic-bezier(0.23, 1, 0.32, 1), opacity 200ms ease-out',
                     imageRendering: scale > 2 ? 'pixelated' : 'auto',
                     ...(hasAlpha ? CHECKER_STYLE : null),
                   }}
@@ -739,17 +742,17 @@ export default function GalleryModal({ isOpen, onClose, downloadItem }) {
                     onClick={handlePrev}
                     title="Previous (←)"
                     aria-label="Previous"
-                    className="absolute left-3 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-[#0e1628]/80  border border-white/10 text-white flex items-center justify-center  opacity-0 group-hover:opacity-100 focus-visible:opacity-100 hover:bg-sky-400 hover:text-slate-950 active:scale-95 transition-[opacity,transform,background-color,border-color,color] z-20"
+                    className="absolute left-3 top-1/2 -translate-y-1/2 w-9 h-9 rounded-[6px] bg-[var(--surface)] border border-[var(--border-strong)] text-[var(--text)] flex items-center justify-center opacity-0 group-hover:opacity-100 focus-visible:opacity-100 hover:bg-[var(--raised)] active:scale-[0.97] transition-opacity duration-120 z-20"
                   >
-                    <ChevronLeft className="w-5 h-5" />
+                    <ChevronLeft className="w-5 h-5" strokeWidth={1.5} />
                   </button>
                   <button
                     onClick={handleNext}
                     title="Next (→)"
                     aria-label="Next"
-                    className="absolute right-3 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-[#0e1628]/80  border border-white/10 text-white flex items-center justify-center  opacity-0 group-hover:opacity-100 focus-visible:opacity-100 hover:bg-sky-400 hover:text-slate-950 active:scale-95 transition-[opacity,transform,background-color,border-color,color] z-20"
+                    className="absolute right-3 top-1/2 -translate-y-1/2 w-9 h-9 rounded-[6px] bg-[var(--surface)] border border-[var(--border-strong)] text-[var(--text)] flex items-center justify-center opacity-0 group-hover:opacity-100 focus-visible:opacity-100 hover:bg-[var(--raised)] active:scale-[0.97] transition-opacity duration-120 z-20"
                   >
-                    <ChevronRight className="w-5 h-5" />
+                    <ChevronRight className="w-5 h-5" strokeWidth={1.5} />
                   </button>
                 </>
               )}
@@ -757,33 +760,33 @@ export default function GalleryModal({ isOpen, onClose, downloadItem }) {
 
             {/* ── TOOLBAR (docked below the canvas, never covers the image) ── */}
             <div className="flex justify-center shrink-0">
-              <div className="flex items-center p-1.5 rounded-[12px] bg-[var(--surface)] border border-white/10  text-slate-300">
+              <div className="flex items-center p-1 rounded-[12px] bg-[var(--surface)] border border-[var(--border)] text-[var(--text-2)]">
                 {isCurVideo ? (
                   <>
                     <ToolButton
                       title="Open in default player"
                       onClick={() => currentFile?.path && api.openFile(currentFile.path)}
                     >
-                      <ExternalLink className="w-4 h-4" /> Open in player
+                      <ExternalLink className="w-4 h-4" strokeWidth={1.5} /> Open in player
                     </ToolButton>
                     <Divider />
                     <IconButton
                       title={isMaximized ? 'Restore window (F)' : 'Fill window (F)'}
                       onClick={toggleMaximize}
                     >
-                      {isMaximized ? <Shrink className="w-[18px] h-[18px]" /> : <Expand className="w-[18px] h-[18px]" />}
+                      {isMaximized ? <Shrink className="w-[18px] h-[18px]" strokeWidth={1.5} /> : <Expand className="w-[18px] h-[18px]" strokeWidth={1.5} />}
                     </IconButton>
                   </>
                 ) : (
                   <>
                     <IconButton title="Zoom out (−)" onClick={zoomOut}>
-                      <ZoomOut className="w-[18px] h-[18px]" />
+                      <ZoomOut className="w-[18px] h-[18px]" strokeWidth={1.5} />
                     </IconButton>
-                    <span className="w-14 text-center text-xs font-semibold text-slate-200 tabular-nums">
+                    <span className="w-14 text-center text-xs font-mono font-medium text-[var(--text)] tabular-nums">
                       {Math.round(scale * 100)}%
                     </span>
                     <IconButton title="Zoom in (+)" onClick={zoomIn}>
-                      <ZoomIn className="w-[18px] h-[18px]" />
+                      <ZoomIn className="w-[18px] h-[18px]" strokeWidth={1.5} />
                     </IconButton>
 
                     <Divider />
@@ -794,10 +797,10 @@ export default function GalleryModal({ isOpen, onClose, downloadItem }) {
                     <Divider />
 
                     <IconButton title="Rotate left (Shift+R)" onClick={() => rotate(-1)}>
-                      <RotateCcw className="w-[18px] h-[18px]" />
+                      <RotateCcw className="w-[18px] h-[18px]" strokeWidth={1.5} />
                     </IconButton>
                     <IconButton title="Rotate right (R)" onClick={() => rotate(1)}>
-                      <RotateCw className="w-[18px] h-[18px]" />
+                      <RotateCw className="w-[18px] h-[18px]" strokeWidth={1.5} />
                     </IconButton>
 
                     <Divider />
@@ -806,7 +809,7 @@ export default function GalleryModal({ isOpen, onClose, downloadItem }) {
                       title={isMaximized ? 'Restore window (F)' : 'Fill window (F)'}
                       onClick={toggleMaximize}
                     >
-                      {isMaximized ? <Shrink className="w-[18px] h-[18px]" /> : <Expand className="w-[18px] h-[18px]" />}
+                      {isMaximized ? <Shrink className="w-[18px] h-[18px]" strokeWidth={1.5} /> : <Expand className="w-[18px] h-[18px]" strokeWidth={1.5} />}
                     </IconButton>
                   </>
                 )}
@@ -814,16 +817,16 @@ export default function GalleryModal({ isOpen, onClose, downloadItem }) {
             </div>
           </main>
 
-          {/* DETAILS PANEL: slides open/closed */}
+          {/* DETAILS PANEL */}
           <aside
             aria-hidden={!showDetails}
-            className={`shrink-0 overflow-hidden bg-[#0c1221] transition-[width] duration-200 ease-out ${
-              showDetails ? 'w-80 border-l border-white/5' : 'w-0'
+            className={`shrink-0 overflow-hidden bg-[var(--bg-sidebar)] transition-[width] duration-200 ease-out ${
+              showDetails ? 'w-80 border-l border-[var(--border)]' : 'w-0'
             }`}
           >
             <div className="w-80 h-full flex flex-col p-4 gap-4 overflow-y-auto">
               {/* Segmented tabs */}
-              <div className="grid grid-cols-2 p-1 rounded-[12px] bg-[#0e1628] border border-white/5 shrink-0">
+              <div className="grid grid-cols-2 p-1 rounded-[6px] bg-[var(--surface)] border border-[var(--border)] shrink-0">
                 {[
                   { id: 'details', label: 'Details' },
                   { id: 'notes', label: comments.length ? `Notes (${comments.length})` : 'Notes' },
@@ -831,10 +834,10 @@ export default function GalleryModal({ isOpen, onClose, downloadItem }) {
                   <button
                     key={tab.id}
                     onClick={() => setActiveTab(tab.id)}
-                    className={`py-1.5 text-xs font-semibold rounded-xl transition-[opacity,transform,background-color,border-color,color] ${
+                    className={`py-1 text-xs font-medium rounded-[4px] transition-colors ${
                       activeTab === tab.id
-                        ? 'bg-[#182338] text-white '
-                        : 'text-slate-400 hover:text-slate-200'
+                        ? 'bg-[var(--raised)] text-[var(--text)] font-semibold'
+                        : 'text-[var(--text-3)] hover:text-[var(--text-2)]'
                     }`}
                   >
                     {tab.label}
@@ -844,31 +847,31 @@ export default function GalleryModal({ isOpen, onClose, downloadItem }) {
 
               {activeTab === 'details' ? (
                 <div className="flex flex-col gap-3">
-                  <dl className="rounded-[12px] bg-[#111827]/60 border border-white/5 divide-y divide-white/5">
+                  <dl className="rounded-[12px] bg-[var(--surface)] border border-[var(--border)] divide-y divide-[var(--border)]">
                     {detailRows.map(({ icon: Icon, label, value }) => (
                       <div key={label} className="px-3.5 py-3 flex items-start gap-3">
-                        <Icon className="w-4 h-4 text-slate-500 mt-0.5 shrink-0" />
+                        <Icon className="w-4 h-4 text-[var(--text-3)] mt-0.5 shrink-0" strokeWidth={1.5} />
                         <div className="min-w-0">
-                          <dt className="text-[11px] text-slate-500 font-medium">{label}</dt>
-                          <dd className="text-xs font-semibold text-slate-200 break-words">{value}</dd>
+                          <dt className="text-[11px] text-[var(--text-3)] font-medium">{label}</dt>
+                          <dd className="text-xs font-medium text-[var(--text)] break-words font-mono tabular-nums">{value}</dd>
                         </div>
                       </div>
                     ))}
                   </dl>
 
                   {currentFile?.path && !currentFile.path.startsWith('http') && (
-                    <div className="rounded-[12px] bg-[#111827]/60 border border-white/5 p-3.5">
+                    <div className="rounded-[12px] bg-[var(--surface)] border border-[var(--border)] p-3.5">
                       <div className="flex items-center justify-between mb-1.5">
-                        <span className="text-[11px] text-slate-500 font-medium">Path</span>
+                        <span className="text-[11px] text-[var(--text-3)] font-medium">Path</span>
                         <button
                           onClick={copyPath}
                           title="Copy path"
-                          className="p-1 rounded-lg text-slate-400 hover:text-white hover:bg-white/10 transition-colors"
+                          className="p-1 rounded-[6px] text-[var(--text-3)] hover:text-[var(--text)] hover:bg-[var(--surface-hover)] transition-colors"
                         >
-                          {copiedPath ? <Check className="w-3.5 h-3.5 text-emerald-400" /> : <Copy className="w-3.5 h-3.5" />}
+                          {copiedPath ? <Check className="w-3.5 h-3.5 text-[var(--accent)]" strokeWidth={1.5} /> : <Copy className="w-3.5 h-3.5" strokeWidth={1.5} />}
                         </button>
                       </div>
-                      <p className="text-[11px] font-mono text-slate-300 break-all leading-relaxed">{currentFile.path}</p>
+                      <p className="text-[11px] font-mono text-[var(--text-2)] break-all leading-relaxed">{currentFile.path}</p>
                     </div>
                   )}
                 </div>
@@ -880,28 +883,28 @@ export default function GalleryModal({ isOpen, onClose, downloadItem }) {
                       placeholder="Add a note or tag…"
                       value={newComment}
                       onChange={(e) => setNewComment(e.target.value)}
-                      className="flex-1 min-w-0 bg-[#111827] border border-white/10 rounded-xl px-3 py-2 text-xs text-slate-100 placeholder-slate-500 focus:outline-none focus:border-sky-400"
+                      className="flex-1 min-w-0 bg-[var(--surface)] border border-[var(--border)] rounded-[6px] px-3 py-2 text-xs text-[var(--text)] placeholder-[var(--text-3)] focus:outline-none focus:border-[var(--accent)]"
                     />
                     <button
                       type="submit"
                       disabled={!newComment.trim()}
                       aria-label="Add note"
-                      className="w-9 h-9 shrink-0 rounded-xl bg-sky-500 hover:bg-sky-400 disabled:opacity-40 text-slate-950 flex items-center justify-center transition-[opacity,transform,background-color,border-color,color]"
+                      className="w-9 h-9 shrink-0 rounded-[6px] bg-[var(--accent)] hover:opacity-90 disabled:opacity-40 text-[var(--on-accent)] flex items-center justify-center transition-opacity"
                     >
-                      <Send className="w-4 h-4" />
+                      <Send className="w-4 h-4" strokeWidth={1.5} />
                     </button>
                   </form>
 
                   <div className="flex flex-col gap-2">
                     {comments.length === 0 ? (
-                      <div className="p-4 rounded-[12px] bg-[#111827]/40 border border-white/5 text-center text-slate-500 text-xs">
+                      <div className="p-4 rounded-[12px] bg-[var(--surface)] border border-[var(--border)] text-center text-[var(--text-3)] text-xs">
                         No notes yet for this item.
                       </div>
                     ) : (
                       comments.map((c) => (
-                        <div key={c.id} className="p-3 rounded-xl bg-[#111827]/80 border border-white/5 flex flex-col gap-1">
-                          <span className="text-xs text-slate-200 break-words">{c.text}</span>
-                          <span className="text-[10px] text-slate-500">{c.date}</span>
+                        <div key={c.id} className="p-3 rounded-[12px] bg-[var(--surface)] border border-[var(--border)] flex flex-col gap-1">
+                          <span className="text-xs text-[var(--text)] break-words">{c.text}</span>
+                          <span className="text-[10px] font-mono text-[var(--text-3)]">{c.date}</span>
                         </div>
                       ))
                     )}
@@ -913,13 +916,13 @@ export default function GalleryModal({ isOpen, onClose, downloadItem }) {
               <button
                 onClick={handleOpenFolder}
                 title="Open folder in File Explorer"
-                className="mt-auto w-full bg-[#111827]/80 hover:bg-[#1a253a] border border-white/5 rounded-[12px] p-3.5 flex items-center justify-between text-slate-200 hover:text-white transition-[opacity,transform,background-color,border-color,color] group shrink-0"
+                className="mt-auto w-full bg-[var(--surface)] hover:bg-[var(--surface-hover)] border border-[var(--border)] rounded-[6px] p-3 flex items-center justify-between text-[var(--text-2)] hover:text-[var(--text)] transition-colors group shrink-0"
               >
                 <span className="flex items-center gap-2.5">
-                  <Folder className="w-4 h-4 text-sky-400" />
-                  <span className="text-xs font-semibold">Open folder</span>
+                  <Folder className="w-4 h-4 text-[var(--text-3)]" strokeWidth={1.5} />
+                  <span className="text-xs font-medium">Open folder</span>
                 </span>
-                <ChevronRight className="w-4 h-4 text-slate-400 group-hover:translate-x-0.5 transition-transform" />
+                <ChevronRight className="w-4 h-4 text-[var(--text-3)] group-hover:translate-x-0.5 transition-transform" strokeWidth={1.5} />
               </button>
             </div>
           </aside>

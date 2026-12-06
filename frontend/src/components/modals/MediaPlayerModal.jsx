@@ -49,7 +49,7 @@ function IconButton({ title, onClick, active = false, disabled = false, classNam
       aria-pressed={active || undefined}
       disabled={disabled}
       onClick={onClick}
-      className={`w-9 h-9 rounded-xl flex items-center justify-center shrink-0 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-acc/60 disabled:opacity-30 disabled:pointer-events-none ${
+      className={`w-9 h-9 rounded-[6px] flex items-center justify-center shrink-0 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] disabled:opacity-30 disabled:pointer-events-none ${
         active
           ? 'bg-brand-dim text-brand-acc'
           : 'text-slate-400 hover:text-white hover:bg-surface-3 active:bg-surface-4'
@@ -463,7 +463,7 @@ export default function MediaPlayerModal({ isOpen, onClose, files = [], title = 
           }`}
         >
           <div className="flex items-center gap-3 min-w-0">
-            <div className="w-8 h-8 rounded-xl bg-brand-dim border border-brand-border text-brand-acc flex items-center justify-center shrink-0">
+            <div className="w-8 h-8 rounded-[6px] bg-brand-dim border border-brand-border text-brand-acc flex items-center justify-center shrink-0">
               {isAudio ? <Music className="w-4 h-4" /> : <Film className="w-4 h-4" />}
             </div>
             <div className="min-w-0">
@@ -514,7 +514,7 @@ export default function MediaPlayerModal({ isOpen, onClose, files = [], title = 
                     <button
                       type="button"
                       onClick={() => api.openFile(currentFile.path)}
-                      className="h-9 px-3 rounded-xl text-xs font-semibold flex items-center gap-1.5 bg-surface-3 text-slate-200 hover:bg-surface-4 hover:text-white transition-colors"
+                      className="h-9 px-3 rounded-[6px] text-xs font-semibold flex items-center gap-1.5 bg-surface-3 text-slate-200 hover:bg-surface-4 hover:text-white transition-colors"
                     >
                       <ExternalLink className="w-4 h-4" /> Open in default app
                     </button>
@@ -522,7 +522,7 @@ export default function MediaPlayerModal({ isOpen, onClose, files = [], title = 
                       <button
                         type="button"
                         onClick={goNext}
-                        className="h-9 px-3 rounded-xl text-xs font-semibold flex items-center gap-1.5 bg-brand-dim text-brand-acc border border-brand-border hover:opacity-90 transition-opacity"
+                        className="h-9 px-3 rounded-[6px] text-xs font-semibold flex items-center gap-1.5 bg-brand-dim text-brand-acc border border-brand-border hover:opacity-90 transition-opacity"
                       >
                         <SkipForward className="w-4 h-4" /> Next
                       </button>
@@ -644,7 +644,7 @@ export default function MediaPlayerModal({ isOpen, onClose, files = [], title = 
                     disabled={isLoading || hasError}
                     title={isPlaying ? 'Pause (Space)' : 'Play (Space)'}
                     aria-label={isPlaying ? 'Pause' : 'Play'}
-                    className="w-11 h-11 mx-1 rounded-full bg-brand-acc text-white flex items-center justify-center  hover:brightness-110 active:scale-95 transition-[opacity,transform,background-color,border-color,color] focus:outline-none focus-visible:ring-2 focus-visible:ring-white/60 disabled:opacity-40 disabled:pointer-events-none"
+                    className="w-11 h-11 mx-1 rounded-full bg-[var(--accent)] text-[var(--on-accent)] flex items-center justify-center hover:opacity-90 active:scale-[0.97] transition-[opacity,transform] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] disabled:opacity-40 disabled:pointer-events-none"
                   >
                     {isPlaying ? <Pause className="w-5 h-5 fill-current" /> : <Play className="w-5 h-5 ml-0.5 fill-current" />}
                   </button>
@@ -667,7 +667,7 @@ export default function MediaPlayerModal({ isOpen, onClose, files = [], title = 
                       title="Playback speed"
                       aria-label="Playback speed"
                       onClick={() => setShowSpeed((s) => !s)}
-                      className={`h-9 min-w-[48px] px-2.5 rounded-xl text-xs font-semibold tabular-nums transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-acc/60 ${
+                      className={`h-9 min-w-[48px] px-2.5 rounded-[6px] text-xs font-semibold tabular-nums transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] ${
                         showSpeed || rate !== 1
                           ? 'bg-brand-dim text-brand-acc'
                           : 'text-slate-400 hover:text-white hover:bg-surface-3'
@@ -678,13 +678,13 @@ export default function MediaPlayerModal({ isOpen, onClose, files = [], title = 
                     {showSpeed && (
                       <>
                         <div className="fixed inset-0 z-30" onClick={() => setShowSpeed(false)} />
-                        <div className="absolute bottom-full right-0 mb-2 w-28 p-1.5 rounded-[12px] bg-surface-3 border border-border-subtle  z-40 animate-fadeIn">
+                        <div className="absolute bottom-full right-0 mb-2 w-28 p-1.5 rounded-[12px] bg-surface-3 border border-border-subtle z-40 animate-fadeIn origin-bottom-right">
                           {RATES.map((r) => (
                             <button
                               key={r}
                               type="button"
                               onClick={() => chooseRate(r)}
-                              className={`w-full px-3 py-1.5 rounded-xl text-xs font-medium text-left tabular-nums transition-colors ${
+                              className={`w-full px-3 py-1.5 rounded-[6px] text-xs font-medium text-left tabular-nums transition-colors ${
                                 r === rate
                                   ? 'bg-brand-dim text-brand-acc'
                                   : 'text-slate-300 hover:bg-surface-4 hover:text-white'
@@ -717,7 +717,7 @@ export default function MediaPlayerModal({ isOpen, onClose, files = [], title = 
             <aside className="w-72 shrink-0 border-l border-border-subtle bg-surface-1 flex flex-col">
               <div className="h-12 px-4 flex items-center justify-between border-b border-border-subtle shrink-0">
                 <span className="text-xs font-semibold text-slate-200">Queue</span>
-                <span className="text-[11px] text-slate-500 tabular-nums">{index + 1} / {total}</span>
+                <span className="text-[11px] font-mono text-slate-500 tabular-nums">{index + 1} / {total}</span>
               </div>
               <div className="flex-1 overflow-y-auto p-2 flex flex-col gap-1">
                 {files.map((f, i) => {
@@ -729,16 +729,16 @@ export default function MediaPlayerModal({ isOpen, onClose, files = [], title = 
                       ref={(el) => { queueRefs.current[i] = el; }}
                       type="button"
                       onClick={() => setCurrentIndex(i)}
-                      className={`w-full px-3 py-2 rounded-xl flex items-center gap-3 text-left transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-acc/60 ${
+                      className={`w-full px-3 py-2 rounded-[6px] flex items-center gap-3 text-left transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] ${
                         isCur ? 'bg-brand-dim text-brand-acc' : 'text-slate-300 hover:bg-surface-2 hover:text-white'
                       }`}
                     >
-                      <span className="w-5 shrink-0 flex items-center justify-center text-[11px] tabular-nums">
+                      <span className="w-5 shrink-0 flex items-center justify-center text-[11px] font-mono tabular-nums">
                         {isCur ? <Equalizer playing={isPlaying} /> : i + 1}
                       </span>
                       <span className="flex-1 min-w-0">
                         <span className="block text-xs font-medium truncate">{f.name}</span>
-                        <span className="block text-[10px] uppercase opacity-60">
+                        <span className="block text-[10px] font-mono opacity-60">
                           {AUDIO_EXT.includes(fExt) ? 'Audio' : 'Video'}{fExt ? ` · ${fExt}` : ''}
                         </span>
                       </span>

@@ -57,8 +57,8 @@ export default {
         glow: '0 2px 12px -2px rgba(0, 0, 0, 0.5)',
       },
       animation: {
-        'fade-in': 'fadeIn 0.2s cubic-bezier(0.16, 1, 0.3, 1) forwards',
-        'scale-in': 'scaleIn 0.2s cubic-bezier(0.16, 1, 0.3, 1) forwards',
+        'fade-in': 'fadeIn 180ms cubic-bezier(0.23, 1, 0.32, 1) forwards',
+        'scale-in': 'scaleIn 180ms cubic-bezier(0.23, 1, 0.32, 1) forwards',
         'pulse-slow': 'pulse 3s cubic-bezier(0.4, 0, 0.6, 1) infinite',
       },
       keyframes: {
