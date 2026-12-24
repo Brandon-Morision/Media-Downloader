@@ -22,7 +22,7 @@ export default function ShutdownWarningModal({ isOpen, onClose, remainingSeconds
   const handleAbort = async () => {
     try {
       await api.cancelShutdown();
-    } catch {}
+    } catch { }
     onClose();
   };
 
@@ -36,8 +36,8 @@ export default function ShutdownWarningModal({ isOpen, onClose, remainingSeconds
         </div>
 
         <div className="flex flex-col gap-1">
-          <h3 className="text-[15px] font-semibold text-[var(--text)]">Automatic shutdown pending</h3>
-          <p className="text-xs text-[var(--text-3)]">
+          <h3 className="text-[length:var(--fs-md)] font-semibold text-[var(--text)]">Automatic shutdown pending</h3>
+          <p className="text-[length:var(--fs-sm)] text-[var(--text-3)]">
             Queue finished. Your computer will shut down in:
           </p>
         </div>
@@ -48,7 +48,7 @@ export default function ShutdownWarningModal({ isOpen, onClose, remainingSeconds
 
         <button
           onClick={handleAbort}
-          className="w-full h-10 rounded-[6px] bg-[var(--danger)] hover:opacity-90 text-[var(--on-accent)] font-semibold text-[13px] transition-opacity mt-2"
+          className="w-full h-10 rounded-[6px] bg-[var(--danger)] hover:opacity-90 text-[var(--on-accent)] font-semibold text-[length:var(--fs-base)] transition-opacity mt-2"
         >
           Cancel shutdown
         </button>

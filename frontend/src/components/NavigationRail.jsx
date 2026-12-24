@@ -98,7 +98,7 @@ export default function NavigationRail({ currentView, setView, activeCount, libr
           {Boolean(item.badge) && item.badge > 0 ? (
             <span
               className={`absolute -top-1 -right-1 min-w-[15px] h-[15px] px-1
-                text-[9px] font-['Geist_Mono'] font-medium tabular-nums rounded-[4px]
+                text-[length:var(--fs-2xs)] font-['Geist_Mono'] font-medium tabular-nums rounded-[4px]
                 flex items-center justify-center border
                 ${isActive
                   ? 'bg-[var(--accent)] text-[var(--on-accent)] border-transparent'
@@ -142,7 +142,7 @@ export default function NavigationRail({ currentView, setView, activeCount, libr
           } ${iconColour}`}>
             <Icon className="w-4 h-4 block shrink-0" strokeWidth={1.5} />
           </span>
-          <span className={`text-[13px] font-medium select-none truncate transition-colors duration-150 ${labelColour}`}>
+          <span className={`text-[length:var(--fs-base)] font-medium select-none truncate transition-colors duration-150 ${labelColour}`}>
             {item.label}
           </span>
         </div>
@@ -151,7 +151,7 @@ export default function NavigationRail({ currentView, setView, activeCount, libr
         {Boolean(item.badge) && item.badge > 0 ? (
           <span
             className={`min-w-[18px] h-[18px] px-1.5
-              text-[10px] font-['Geist_Mono'] font-medium tabular-nums rounded-[4px]
+              text-[length:var(--fs-2xs)] font-['Geist_Mono'] font-medium tabular-nums rounded-[4px]
               flex items-center justify-center shrink-0 border
               ${isActive
                 ? 'bg-[var(--accent)] text-[var(--on-accent)] border-transparent'
@@ -231,10 +231,10 @@ export default function NavigationRail({ currentView, setView, activeCount, libr
                 />
               </div>
               <div className="flex flex-col min-w-0">
-                <span className="text-[13px] font-semibold leading-none text-[var(--text)] tracking-tight">
+                <span className="text-[length:var(--fs-base)] font-semibold leading-none text-[var(--text)] tracking-tight">
                   Nova<span className="text-[var(--accent)]">Drop</span>
                 </span>
-                <span className="text-[10px] text-[var(--text-3)] font-normal leading-none mt-0.5 truncate">
+                <span className="text-[length:var(--fs-2xs)] text-[var(--text-3)] font-normal leading-none mt-0.5 truncate">
                   Media downloader
                 </span>
               </div>
@@ -277,7 +277,7 @@ export default function NavigationRail({ currentView, setView, activeCount, libr
                 </div>
               )}
               {appVersion && (
-                <span className="text-[10px] font-['Geist_Mono'] text-[var(--text-3)] tabular-nums">
+                <span className="text-[length:var(--fs-2xs)] font-['Geist_Mono'] text-[var(--text-3)] tabular-nums">
                   v{appVersion}
                 </span>
               )}

@@ -25,7 +25,7 @@ export function Toast({
       aria-live="polite"
       className="fixed bottom-6 right-6 z-50 animate-scale-in motion-reduce:!animate-none max-w-md select-none"
     >
-      <div className="glass-panel-elevated rounded-[12px] px-4 py-3 flex items-center gap-3 border border-[var(--border-strong)] text-xs font-medium text-[var(--text)] transition-[opacity,transform]">
+      <div className="glass-panel-elevated rounded-[12px] px-4 py-3 flex items-center gap-3 border border-[var(--border-strong)] text-[length:var(--fs-sm)] font-medium text-[var(--text)] transition-[opacity,transform]">
         {isSuccess ? (
           <CheckCircle2 className="w-4 h-4 text-[var(--accent)] shrink-0" strokeWidth={1.5} />
         ) : (
@@ -40,7 +40,7 @@ export function Toast({
               if (action.onClick) action.onClick();
               onClose();
             }}
-            className="px-2.5 py-1 rounded-[6px] bg-[var(--accent)] text-[var(--on-accent)] font-semibold text-xs hover:opacity-90 active:scale-[0.97] transition-[opacity,transform] ml-1 shrink-0 cursor-pointer"
+            className="px-2.5 py-1 rounded-[6px] bg-[var(--accent)] text-[var(--on-accent)] font-semibold text-[length:var(--fs-sm)] hover:opacity-90 active:scale-[0.97] transition-[opacity,transform] ml-1 shrink-0 cursor-pointer"
           >
             {action.label}
           </button>
@@ -70,10 +70,10 @@ export function ClipboardToast({ detectedUrl, onStart, onDismiss }) {
             <Download className="w-4 h-4" strokeWidth={1.5} />
           </div>
           <div className="flex flex-col min-w-0">
-            <span className="text-[11px] font-medium text-[var(--text-2)]">
+            <span className="text-[length:var(--fs-xs)] font-medium text-[var(--text-2)]">
               Link detected on clipboard
             </span>
-            <span className="text-xs font-mono text-[var(--text)] truncate" title={detectedUrl}>
+            <span className="text-[length:var(--fs-sm)] font-mono text-[var(--text)] truncate" title={detectedUrl}>
               {detectedUrl}
             </span>
           </div>
@@ -82,13 +82,13 @@ export function ClipboardToast({ detectedUrl, onStart, onDismiss }) {
         <div className="flex items-center gap-2 shrink-0">
           <button
             onClick={onDismiss}
-            className="px-2.5 py-1.5 rounded-[6px] text-xs text-[var(--text-3)] hover:text-[var(--text)] hover:bg-[var(--surface-hover)] transition-colors"
+            className="px-2.5 py-1.5 rounded-[6px] text-[length:var(--fs-sm)] text-[var(--text-3)] hover:text-[var(--text)] hover:bg-[var(--surface-hover)] transition-colors"
           >
             Dismiss
           </button>
           <button
             onClick={() => onStart(detectedUrl)}
-            className="px-3.5 py-1.5 rounded-[6px] bg-[var(--accent)] text-[var(--on-accent)] text-xs font-semibold hover:opacity-90 transition-opacity"
+            className="px-3.5 py-1.5 rounded-[6px] bg-[var(--accent)] text-[var(--on-accent)] text-[length:var(--fs-sm)] font-semibold hover:opacity-90 transition-opacity"
           >
             Download
           </button>

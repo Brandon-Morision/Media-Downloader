@@ -71,9 +71,9 @@ export default function DownloaderView({
   onRefreshHistory,
   onOpenBatchModal,
 }) {
-  const [queueTab, setQueueTab]       = useState('all'); // all | active | completed | failed | cancelled | scheduled
+  const [queueTab, setQueueTab] = useState('all'); // all | active | completed | failed | cancelled | scheduled
   const [searchQuery, setSearchQuery] = useState('');
-  const [copiedId, setCopiedId]       = useState(null);
+  const [copiedId, setCopiedId] = useState(null);
 
   const handleCopyErrorDetails = (item) => {
     const parts = [
@@ -90,9 +90,9 @@ export default function DownloaderView({
   };
 
   // Filter downloads by state
-  const activeDownloads    = downloads.filter((i) => ['pending', 'running', 'paused', 'scheduled'].includes(i.state));
+  const activeDownloads = downloads.filter((i) => ['pending', 'running', 'paused', 'scheduled'].includes(i.state));
   const completedDownloads = downloads.filter((i) => i.state === 'done');
-  const failedDownloads    = downloads.filter((i) => i.state === 'error');
+  const failedDownloads = downloads.filter((i) => i.state === 'error');
   const cancelledDownloads = downloads.filter((i) => i.state === 'cancelled');
   const scheduledDownloads = downloads.filter((i) => i.state === 'scheduled');
 
@@ -179,10 +179,10 @@ export default function DownloaderView({
           {/* Text Tabs: All (with count), Active, Completed, Failed */}
           <div className="flex items-center gap-1" role="tablist" aria-label="Downloads tabs">
             {[
-              { id: 'all',       label: 'All',       count: downloads.length },
-              { id: 'active',    label: 'Active',    count: activeDownloads.length },
+              { id: 'all', label: 'All', count: downloads.length },
+              { id: 'active', label: 'Active', count: activeDownloads.length },
               { id: 'completed', label: 'Completed', count: completedDownloads.length },
-              { id: 'failed',    label: 'Failed',    count: failedDownloads.length },
+              { id: 'failed', label: 'Failed', count: failedDownloads.length },
               ...(cancelledDownloads.length > 0 ? [{ id: 'cancelled', label: 'Cancelled', count: cancelledDownloads.length }] : []),
               ...(scheduledDownloads.length > 0 ? [{ id: 'scheduled', label: 'Scheduled', count: scheduledDownloads.length }] : []),
             ].map((tab) => {
@@ -198,10 +198,9 @@ export default function DownloaderView({
                   style={{
                     height: '32px',
                     padding: '0 10px',
-                    fontSize: '13px',
-                    fontWeight: isSelected ? 600 : 400,
-                    background: isSelected ? 'var(--raised)' : 'transparent',
+                    fontSize: 'var(--fs-base)',
                     color: isSelected ? 'var(--text)' : 'var(--text-3)',
+                    background: isSelected ? 'var(--raised)' : 'transparent',
                     border: isSelected ? '1px solid var(--border-strong)' : '1px solid transparent',
                   }}
                   onMouseEnter={(e) => {
@@ -222,7 +221,7 @@ export default function DownloaderView({
                     <span
                       className="font-['Geist_Mono'] tabular-nums"
                       style={{
-                        fontSize: '11px',
+                        fontSize: 'var(--fs-xs)',
                         color: isSelected ? 'var(--text-2)' : 'var(--text-3)',
                       }}
                     >
@@ -255,7 +254,7 @@ export default function DownloaderView({
                   width: '180px',
                   paddingLeft: '28px',
                   paddingRight: searchQuery ? '24px' : '8px',
-                  fontSize: '12px',
+                  fontSize: 'var(--fs-sm)',
                   color: 'var(--text)',
                   background: 'var(--surface)',
                   border: '1px solid var(--border)',
@@ -283,7 +282,7 @@ export default function DownloaderView({
                 style={{
                   height: '32px',
                   padding: '0 10px',
-                  fontSize: '12px',
+                  fontSize: 'var(--fs-sm)',
                   color: 'var(--text-2)',
                   background: 'var(--surface)',
                   border: '1px solid var(--border)',
@@ -303,7 +302,7 @@ export default function DownloaderView({
                 style={{
                   height: '32px',
                   padding: '0 10px',
-                  fontSize: '12px',
+                  fontSize: 'var(--fs-sm)',
                   color: isQueuePaused ? 'var(--accent)' : 'var(--text-2)',
                   background: 'var(--surface)',
                   border: '1px solid var(--border)',
@@ -324,7 +323,7 @@ export default function DownloaderView({
                 style={{
                   height: '32px',
                   padding: '0 10px',
-                  fontSize: '12px',
+                  fontSize: 'var(--fs-sm)',
                   color: nightOwlEnabled ? 'var(--accent)' : 'var(--text-3)',
                   background: 'var(--surface)',
                   border: '1px solid var(--border)',
@@ -360,7 +359,7 @@ export default function DownloaderView({
               <button
                 type="button"
                 onClick={handleClearSection}
-                className="transition-colors duration-150 text-[12px] whitespace-nowrap ml-1"
+                className="transition-colors duration-150 text-[length:var(--fs-sm)] whitespace-nowrap ml-1"
                 style={{ color: 'var(--text-3)' }}
                 onMouseEnter={(e) => { e.currentTarget.style.color = 'var(--text-2)'; }}
                 onMouseLeave={(e) => { e.currentTarget.style.color = 'var(--text-3)'; }}
@@ -379,7 +378,7 @@ export default function DownloaderView({
             className="rounded-[12px] border border-dashed flex flex-col items-center justify-center py-20 text-center gap-2"
             style={{ border: '1px dashed var(--border-strong)', background: 'transparent' }}
           >
-            <p style={{ fontSize: '13px', color: 'var(--text-2)', fontWeight: 500 }}>
+            <p style={{ fontSize: 'var(--fs-base)', color: 'var(--text-2)', fontWeight: 500 }}>
               {searchQuery.trim()
                 ? `No downloads matching "${searchQuery}"`
                 : queueTab === 'active'
@@ -394,7 +393,7 @@ export default function DownloaderView({
               <button
                 type="button"
                 onClick={() => setSearchQuery('')}
-                className="text-[12px] transition-colors"
+                className="text-[length:var(--fs-sm)] transition-colors"
                 style={{ color: 'var(--accent)' }}
               >
                 Clear search
@@ -414,20 +413,20 @@ export default function DownloaderView({
                 ? item.progressPercent
                 : (parseFloat(item.progressPercent) || 0);
 
-              const isActive    = ['pending', 'running', 'paused'].includes(item.state);
-              const isPaused    = item.state === 'paused';
+              const isActive = ['pending', 'running', 'paused'].includes(item.state);
+              const isPaused = item.state === 'paused';
               const isScheduled = item.state === 'scheduled';
-              const isDone      = item.state === 'done';
-              const isError     = item.state === 'error';
+              const isDone = item.state === 'done';
+              const isError = item.state === 'error';
               const isCancelled = item.state === 'cancelled';
 
-              const firstFile   = item.files?.[0];
-              const filePath    = typeof firstFile === 'string' ? firstFile : firstFile?.path || '';
-              const playable    = playableFilesFor(item);
-              const galleries   = galleryFilesFor(item);
+              const firstFile = item.files?.[0];
+              const filePath = typeof firstFile === 'string' ? firstFile : firstFile?.path || '';
+              const playable = playableFilesFor(item);
+              const galleries = galleryFilesFor(item);
               const hasPlayable = playable.length > 0;
-              const hasGallery  = galleries.length > 0;
-              const bundleInfo  = getBundleInfo(item);
+              const hasGallery = galleries.length > 0;
+              const bundleInfo = getBundleInfo(item);
 
               return (
                 <div
@@ -494,7 +493,7 @@ export default function DownloaderView({
                     {/* Title + Mono Meta */}
                     <div className="flex-1 min-w-0">
                       <span
-                        className="block truncate text-[13px] font-medium leading-tight"
+                        className="block truncate text-[length:var(--fs-base)] font-medium leading-tight"
                         style={{ color: 'var(--text)' }}
                         title={item.filename || item.url}
                       >
@@ -504,19 +503,19 @@ export default function DownloaderView({
                       {/* Muted mono metadata line */}
                       <div
                         className="flex items-center gap-2 mt-0.5 font-['Geist_Mono'] tabular-nums truncate leading-none"
-                        style={{ fontSize: '11px', color: 'var(--text-3)' }}
+                        style={{ fontSize: 'var(--fs-xs)', color: 'var(--text-3)' }}
                       >
                         {isActive && (
                           <span>
                             {isPaused
                               ? 'Paused'
                               : [
-                                  item.speedStr,
-                                  item.etaStr && `${item.etaStr} left`,
-                                  item.downloadedBytes && item.totalBytes
-                                    ? `${fmtBytes(item.downloadedBytes)} / ${fmtBytes(item.totalBytes)}`
-                                    : (item.downloadedBytes ? fmtBytes(item.downloadedBytes) : (item.sizeBytes ? fmtBytes(item.sizeBytes) : null)),
-                                ].filter(Boolean).join(' · ') || 'Active'}
+                                item.speedStr,
+                                item.etaStr && `${item.etaStr} left`,
+                                item.downloadedBytes && item.totalBytes
+                                  ? `${fmtBytes(item.downloadedBytes)} / ${fmtBytes(item.totalBytes)}`
+                                  : (item.downloadedBytes ? fmtBytes(item.downloadedBytes) : (item.sizeBytes ? fmtBytes(item.sizeBytes) : null)),
+                              ].filter(Boolean).join(' · ') || 'Active'}
                           </span>
                         )}
 
@@ -657,7 +656,7 @@ export default function DownloaderView({
                         <>
                           <span
                             className="font-['Geist_Mono'] tabular-nums"
-                            style={{ fontSize: '11px', color: 'var(--text-2)', minWidth: '32px', textAlign: 'right' }}
+                            style={{ fontSize: 'var(--fs-xs)', color: 'var(--text-2)', minWidth: '32px', textAlign: 'right' }}
                           >
                             {Math.round(pct)}%
                           </span>
@@ -700,7 +699,7 @@ export default function DownloaderView({
                               api.openFile(filePath);
                             }
                           }}
-                          className="h-7 px-3 rounded-[4px] flex items-center gap-1.5 text-[12px] font-medium transition-colors active:scale-[0.97]"
+                          className="h-7 px-3 rounded-[4px] flex items-center gap-1.5 text-[length:var(--fs-sm)] font-medium transition-colors active:scale-[0.97]"
                           style={{
                             background: 'var(--raised)',
                             border: '1px solid var(--border-strong)',
@@ -717,7 +716,7 @@ export default function DownloaderView({
                         <button
                           type="button"
                           onClick={() => onRetryDownload(item.id)}
-                          className="h-7 px-3 rounded-[4px] flex items-center gap-1.5 text-[12px] font-medium transition-colors active:scale-[0.97]"
+                          className="h-7 px-3 rounded-[4px] flex items-center gap-1.5 text-[length:var(--fs-sm)] font-medium transition-colors active:scale-[0.97]"
                           style={{
                             background: 'var(--raised)',
                             border: '1px solid var(--border-strong)',
@@ -735,7 +734,7 @@ export default function DownloaderView({
                           <button
                             type="button"
                             onClick={() => handleStartScheduledNow(item.jobId || item.id)}
-                            className="h-7 px-3 rounded-[4px] flex items-center gap-1.5 text-[12px] font-medium transition-colors active:scale-[0.97]"
+                            className="h-7 px-3 rounded-[4px] flex items-center gap-1.5 text-[length:var(--fs-sm)] font-medium transition-colors active:scale-[0.97]"
                             style={{
                               background: 'var(--accent)',
                               color: 'var(--on-accent)',

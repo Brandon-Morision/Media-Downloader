@@ -149,7 +149,7 @@ export default function MiniPlayer({
 
         {/* Track info & mini EQ */}
         <div className="flex flex-col min-w-0 max-w-[130px] sm:max-w-[160px]">
-          <span className="text-xs font-semibold text-slate-100 truncate tracking-tight group-hover:text-brand-acc transition-colors">
+          <span className="text-[length:var(--fs-sm)] font-semibold text-[var(--text)] truncate tracking-tight group-hover:text-brand-acc transition-colors">
             {currentFile?.name || title || 'Now playing'}
           </span>
           <div className="flex items-center gap-1.5 mt-0.5">
@@ -160,9 +160,9 @@ export default function MiniPlayer({
                 <span className="w-0.5 bg-brand-acc rounded-full eq-bar-3" />
               </div>
             ) : (
-              <span className="w-1.5 h-1.5 rounded-full bg-slate-500" />
+              <span className="w-1.5 h-1.5 rounded-full bg-[var(--text-3)]" />
             )}
-            <span className="text-[10.5px] text-slate-400 font-medium truncate">
+            <span className="text-[length:var(--fs-xs)] text-[var(--text-3)] font-medium truncate">
               {isPlaying ? 'Playing' : 'Paused'}
               {totalFiles > 1 ? ` • ${currentIndex + 1}/${totalFiles}` : ''}
             </span>
@@ -178,7 +178,7 @@ export default function MiniPlayer({
             <button
               onClick={onPrev}
               disabled={currentIndex <= 0}
-              className="p-1 rounded-full text-slate-400 hover:text-white hover:bg-surface-3 disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
+              className="p-1 rounded-full text-[var(--text-3)] hover:text-[var(--text)] hover:bg-[var(--raised)] disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
               title="Previous track"
               aria-label="Previous track"
             >
@@ -199,7 +199,7 @@ export default function MiniPlayer({
             <button
               onClick={onNext}
               disabled={currentIndex >= totalFiles - 1}
-              className="p-1 rounded-full text-slate-400 hover:text-white hover:bg-surface-3 disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
+              className="p-1 rounded-full text-[var(--text-3)] hover:text-[var(--text)] hover:bg-[var(--raised)] disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
               title="Next track"
               aria-label="Next track"
             >
@@ -213,7 +213,7 @@ export default function MiniPlayer({
               className={`p-1 rounded-full transition-[opacity,transform,background-color,border-color,color] active:scale-95 ${
                 repeatMode !== 'off'
                   ? 'text-brand-acc bg-brand-acc/15'
-                  : 'text-slate-400 hover:text-white hover:bg-surface-3'
+                  : 'text-[var(--text-3)] hover:text-[var(--text)] hover:bg-[var(--raised)]'
               }`}
               title={
                 repeatMode === 'one'
@@ -233,7 +233,7 @@ export default function MiniPlayer({
 
           <button
             onClick={onExpand}
-            className="p-1 rounded-full text-slate-400 hover:text-white hover:bg-surface-3 transition-colors"
+            className="p-1 rounded-full text-[var(--text-3)] hover:text-[var(--text)] hover:bg-[var(--raised)] transition-colors"
             title="Reopen full player"
             aria-label="Reopen full player"
           >
@@ -242,7 +242,7 @@ export default function MiniPlayer({
 
           <button
             onClick={onClose}
-            className="p-1 rounded-full text-slate-400 hover:text-rose-400 hover:bg-surface-3 transition-colors"
+            className="p-1 rounded-full text-[var(--text-3)] hover:text-[var(--danger)] hover:bg-[var(--raised)] transition-colors"
             title="Close player"
             aria-label="Close player"
           >
@@ -323,7 +323,7 @@ export default function MiniPlayer({
         onClick={(e) => e.stopPropagation()}
       >
         {/* Title */}
-        <span className="text-[11px] font-semibold text-[var(--text)] truncate flex-1">
+        <span className="text-[length:var(--fs-xs)] font-semibold text-[var(--text)] truncate flex-1">
           {currentFile?.name
             ? currentFile.name.replace(/\.[^/.]+$/, '')
             : title || 'Video'}
@@ -335,7 +335,7 @@ export default function MiniPlayer({
             <button
               onClick={onPrev}
               disabled={!hasPrev}
-              className="p-1 rounded-full text-slate-400 hover:text-white hover:bg-surface-3 disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
+              className="p-1 rounded-full text-[var(--text-3)] hover:text-[var(--text)] hover:bg-[var(--raised)] disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
               title="Previous video"
               aria-label="Previous video"
             >
@@ -359,7 +359,7 @@ export default function MiniPlayer({
             <button
               onClick={onNext}
               disabled={!hasNext}
-              className="p-1 rounded-full text-slate-400 hover:text-white hover:bg-surface-3 disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
+              className="p-1 rounded-full text-[var(--text-3)] hover:text-[var(--text)] hover:bg-[var(--raised)] disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
               title="Next video"
               aria-label="Next video"
             >
@@ -373,7 +373,7 @@ export default function MiniPlayer({
               className={`p-1 rounded-full transition-[opacity,transform,background-color,border-color,color] active:scale-95 ${
                 repeatMode !== 'off'
                   ? 'text-brand-acc bg-brand-acc/15'
-                  : 'text-slate-400 hover:text-white hover:bg-surface-3'
+                  : 'text-[var(--text-3)] hover:text-[var(--text)] hover:bg-[var(--raised)]'
               }`}
               title={
                 repeatMode === 'one'
@@ -393,7 +393,7 @@ export default function MiniPlayer({
 
           <button
             onClick={onExpand}
-            className="p-1 rounded-full text-slate-400 hover:text-white hover:bg-surface-3 transition-colors"
+            className="p-1 rounded-full text-[var(--text-3)] hover:text-[var(--text)] hover:bg-[var(--raised)] transition-colors"
             title="Reopen full player"
             aria-label="Reopen full player"
           >
@@ -402,7 +402,7 @@ export default function MiniPlayer({
 
           <button
             onClick={onClose}
-            className="p-1 rounded-full text-slate-400 hover:text-rose-400 hover:bg-surface-3 transition-colors"
+            className="p-1 rounded-full text-[var(--text-3)] hover:text-[var(--danger)] hover:bg-[var(--raised)] transition-colors"
             title="Close player"
             aria-label="Close player"
           >

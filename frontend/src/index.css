@@ -36,7 +36,7 @@
   /* Text */
   --text: #ECE9E4;
   --text-2: #B5B0A6;
-  --text-3: #8E897F;
+  --text-3: #9B958B;
 
   /* Accent (NovaDrop lime default — overridden per [data-theme] block) */
   --accent: #D4F56A;
@@ -44,6 +44,15 @@
 
   /* Semantic */
   --danger: #F08A7E;
+
+  /* Type scale (Addendum A: responsive step at >=1600px) */
+  --fs-2xs: 10px;
+  --fs-xs: 11px;
+  --fs-sm: 12px;
+  --fs-base: 13px;
+  --fs-md: 15px;
+  --fs-lg: 16px;
+  --fs-title: 24px;
 
   /* Legacy aliases kept for components that still reference --acc vars */
   --acc: var(--accent);
@@ -62,13 +71,35 @@
   --radius-kbd: 4px;
 }
 
+@media (min-width: 1600px) {
+  :root {
+    --fs-2xs: 11px;
+    --fs-xs: 12px;
+    --fs-sm: 13px;
+    --fs-base: 14px;
+    --fs-md: 16px;
+    --fs-lg: 18px;
+    --fs-title: 26px;
+  }
+}
+
 /* ── Per-theme accent overrides ── */
 /* Each block overrides --accent and the legacy --acc-* aliases so both
    new components (--accent) and old components (--acc) pick up the theme. */
 
+[data-theme="default"] {
+  --accent: #D4F56A;
+  --on-accent: #151412;
+  --acc: #D4F56A;
+  --acc-dim: rgba(212, 245, 106, 0.12);
+  --acc-glow: transparent;
+  --acc-border: rgba(212, 245, 106, 0.35);
+  --acc-gradient: none;
+}
+
 [data-theme="ocean"] {
   --accent: #38bdf8;
-  --on-accent: #0c1a24;
+  --on-accent: #151412;
   --acc: #38bdf8;
   --acc-dim: rgba(56, 189, 248, 0.12);
   --acc-glow: rgba(56, 189, 248, 0.30);
@@ -107,12 +138,12 @@
 }
 
 [data-theme="violet"] {
-  --accent: #7c6dfa;
+  --accent: #8e80ff;
   --on-accent: #0d0a1a;
-  --acc: #7c6dfa;
-  --acc-dim: rgba(124, 109, 250, 0.12);
-  --acc-glow: rgba(124, 109, 250, 0.30);
-  --acc-border: rgba(124, 109, 250, 0.35);
+  --acc: #8e80ff;
+  --acc-dim: rgba(142, 128, 255, 0.12);
+  --acc-glow: rgba(142, 128, 255, 0.30);
+  --acc-border: rgba(142, 128, 255, 0.35);
   --acc-gradient: none;
 }
 

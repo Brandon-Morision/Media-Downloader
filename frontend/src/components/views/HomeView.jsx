@@ -32,9 +32,9 @@ const MAX_ITEMS = 24;
 
 const BUNDLE_BADGES = [
   { key: 'isImageBundle', icon: Layers,    label: 'Photos', cls: 'text-[var(--accent)]' },
-  { key: 'isVideoBundle', icon: ListVideo, label: 'Videos', cls: 'text-sky-300' },
-  { key: 'isAudioBundle', icon: ListMusic, label: 'Tracks', cls: 'text-purple-300' },
-  { key: 'isMixedBundle', icon: Layers,    label: 'Items',  cls: 'text-amber-300' },
+  { key: 'isVideoBundle', icon: ListVideo, label: 'Videos', cls: 'text-[var(--text)]' },
+  { key: 'isAudioBundle', icon: ListMusic, label: 'Tracks', cls: 'text-[var(--text)]' },
+  { key: 'isMixedBundle', icon: Layers,    label: 'Items',  cls: 'text-[var(--text)]' },
 ];
 
 const SAMPLE_ITEMS = [
@@ -97,7 +97,7 @@ function RecentCard({ item, onOpenPlayer, onOpenGallery }) {
           <div
             className={`absolute top-2 left-2 z-10 px-2 py-0.5 rounded-[4px]
               bg-black/70 border border-[var(--border-strong)]
-              text-[10px] font-['Geist_Mono'] font-medium flex items-center gap-1 ${badge.cls}`}
+              text-[length:var(--fs-2xs)] font-['Geist_Mono'] font-medium flex items-center gap-1 ${badge.cls}`}
           >
             <badge.icon className="w-3 h-3" />
             <span>{bundle.count} {badge.label}</span>
@@ -107,7 +107,7 @@ function RecentCard({ item, onOpenPlayer, onOpenGallery }) {
         {/* Duration badge */}
         {!badge && item.duration && (
           <span className="absolute bottom-2 right-2 z-10 px-1.5 py-0.5 rounded-[4px]
-            bg-black/75 border border-[var(--border)] text-[10px] font-['Geist_Mono'] font-medium text-white">
+            bg-black/75 border border-[var(--border)] text-[length:var(--fs-2xs)] font-['Geist_Mono'] font-medium text-white">
             {item.duration}
           </span>
         )}
@@ -129,18 +129,18 @@ function RecentCard({ item, onOpenPlayer, onOpenGallery }) {
       {/* Info row */}
       <div className="flex flex-col px-3 pt-2 pb-3 gap-0.5 min-w-0">
         <span
-          className="text-[13px] font-medium truncate leading-tight text-[var(--text)]"
+          className="text-[length:var(--fs-base)] font-medium truncate leading-tight text-[var(--text)]"
           title={item.filename}
         >
           {item.filename}
         </span>
         <div className="flex items-center justify-between gap-2">
-          <span className="text-[11px] font-['Geist_Mono'] text-[var(--text-3)] truncate tabular-nums">
+          <span className="text-[length:var(--fs-xs)] font-['Geist_Mono'] text-[var(--text-3)] truncate tabular-nums">
             {bundle.count > 1
               ? `${bundle.count} files · ${fmtBytes(item.sizeBytes)}`
               : (item.res || fmtBytes(item.sizeBytes))}
           </span>
-          <span className="text-[10px] font-['Geist_Mono'] text-[var(--text-3)] shrink-0 tabular-nums">
+          <span className="text-[length:var(--fs-2xs)] font-['Geist_Mono'] text-[var(--text-3)] shrink-0 tabular-nums">
             {item.timeAgo || 'Recent'}
           </span>
         </div>
@@ -301,7 +301,7 @@ export default function HomeView({
               spellCheck={false}
               className="flex-1 min-w-0 bg-transparent focus:outline-none select-text"
               style={{
-                fontSize: '16px',
+                fontSize: 'var(--fs-lg)',
                 color: 'var(--text)',
                 fontFamily: 'Geist, sans-serif',
               }}
@@ -313,7 +313,7 @@ export default function HomeView({
                 aria-hidden="true"
                 className="hidden sm:flex items-center gap-0.5 shrink-0 select-none"
                 style={{
-                  fontSize: '11px',
+                  fontSize: 'var(--fs-xs)',
                   fontFamily: '"Geist Mono", monospace',
                   color: 'var(--text-3)',
                   background: 'var(--raised)',
@@ -332,7 +332,7 @@ export default function HomeView({
               <button
                 type="button"
                 onClick={handlePasteClick}
-                className="shrink-0 h-9 px-4 rounded-[6px] text-[13px] font-medium
+                className="shrink-0 h-9 px-4 rounded-[6px] text-[length:var(--fs-base)] font-medium
                   transition-colors duration-150 active:scale-[0.97]"
                 style={{
                   background: 'var(--raised)',
@@ -348,7 +348,7 @@ export default function HomeView({
             {hasText && (
               <button
                 type="submit"
-                className="shrink-0 h-9 px-5 rounded-[6px] text-[13px] font-semibold
+                className="shrink-0 h-9 px-5 rounded-[6px] text-[length:var(--fs-base)] font-semibold
                   transition-colors duration-150 active:scale-[0.97]"
                 style={{
                   background: 'var(--accent)',
@@ -363,7 +363,7 @@ export default function HomeView({
 
         {/* Hint + batch paste */}
         <div className="flex items-center justify-between gap-4 mt-3">
-          <p style={{ fontSize: '12px', color: 'var(--text-3)' }}>
+          <p style={{ fontSize: 'var(--fs-sm)', color: 'var(--text-3)' }}>
             Paste a link, drop one here, or press Ctrl V anywhere on this page.
           </p>
           {onOpenBatchModal && (
@@ -371,7 +371,7 @@ export default function HomeView({
               type="button"
               onClick={onOpenBatchModal}
               className="shrink-0 transition-colors duration-150"
-              style={{ fontSize: '12px', color: 'var(--text-3)' }}
+              style={{ fontSize: 'var(--fs-sm)', color: 'var(--text-3)' }}
               onMouseEnter={(e) => { e.currentTarget.style.color = 'var(--text-2)'; }}
               onMouseLeave={(e) => { e.currentTarget.style.color = 'var(--text-3)'; }}
             >
@@ -386,7 +386,7 @@ export default function HomeView({
         <section className="mt-10">
           <h2
             className="font-semibold mb-3"
-            style={{ fontSize: '13px', color: 'var(--text-2)' }}
+            style={{ fontSize: 'var(--fs-base)', color: 'var(--text-2)' }}
           >
             In progress
           </h2>
@@ -414,7 +414,7 @@ export default function HomeView({
                       {item.thumbnail ? (
                         <img src={item.thumbnail} alt="" className="w-full h-full object-cover" />
                       ) : (
-                        <span style={{ fontSize: '10px', color: 'var(--text-3)' }}>—</span>
+                        <span style={{ fontSize: 'var(--fs-2xs)', color: 'var(--text-3)' }}>—</span>
                       )}
                     </div>
 
@@ -422,7 +422,7 @@ export default function HomeView({
                     <div className="flex-1 min-w-0">
                       <span
                         className="block truncate"
-                        style={{ fontSize: '13px', color: 'var(--text)', fontWeight: 500 }}
+                        style={{ fontSize: 'var(--fs-base)', color: 'var(--text)', fontWeight: 500 }}
                         title={item.filename || item.url}
                       >
                         {item.filename || item.url || 'Downloading…'}
@@ -430,7 +430,7 @@ export default function HomeView({
                       {(item.speedStr || item.etaStr) && (
                         <span
                           className="font-['Geist_Mono'] tabular-nums"
-                          style={{ fontSize: '11px', color: 'var(--text-3)' }}
+                          style={{ fontSize: 'var(--fs-xs)', color: 'var(--text-3)' }}
                         >
                           {[item.speedStr, item.etaStr].filter(Boolean).join(' · ')}
                         </span>
@@ -440,7 +440,7 @@ export default function HomeView({
                     {/* Percent */}
                     <span
                       className="font-['Geist_Mono'] tabular-nums shrink-0"
-                      style={{ fontSize: '11px', color: 'var(--text-2)' }}
+                      style={{ fontSize: 'var(--fs-xs)', color: 'var(--text-2)' }}
                     >
                       {Math.round(pct)}%
                     </span>
@@ -495,14 +495,14 @@ export default function HomeView({
         <div className="flex items-center justify-between gap-4 mb-4">
           <h2
             className="font-semibold flex items-center gap-2"
-            style={{ fontSize: '13px', color: 'var(--text-2)' }}
+            style={{ fontSize: 'var(--fs-base)', color: 'var(--text-2)' }}
           >
             Recent
             {displayItems.length > 0 && (
               <span
                 className="font-['Geist_Mono'] tabular-nums"
                 style={{
-                  fontSize: '11px',
+                  fontSize: 'var(--fs-xs)',
                   color: 'var(--text-3)',
                   background: 'var(--raised)',
                   border: '1px solid var(--border)',
@@ -521,7 +521,7 @@ export default function HomeView({
                 type="button"
                 onClick={onClearRecent}
                 className="transition-colors duration-150"
-                style={{ fontSize: '12px', color: 'var(--text-3)' }}
+                style={{ fontSize: 'var(--fs-sm)', color: 'var(--text-3)' }}
                 onMouseEnter={(e) => { e.currentTarget.style.color = 'var(--text-2)'; }}
                 onMouseLeave={(e) => { e.currentTarget.style.color = 'var(--text-3)'; }}
                 aria-label="Clear recent downloads from home"
@@ -534,7 +534,7 @@ export default function HomeView({
                 type="button"
                 onClick={onSwitchToDownloader}
                 className="flex items-center gap-1 transition-colors duration-150"
-                style={{ fontSize: '12px', color: 'var(--accent)' }}
+                style={{ fontSize: 'var(--fs-sm)', color: 'var(--accent)' }}
                 aria-label={`View all ${totalDoneCount} downloads`}
               >
                 <span>View all ({totalDoneCount})</span>
@@ -556,10 +556,10 @@ export default function HomeView({
               <Inbox className="w-5 h-5" style={{ color: 'var(--text-3)' }} strokeWidth={1.5} />
             </div>
             <div>
-              <p className="font-medium" style={{ fontSize: '13px', color: 'var(--text)' }}>
+              <p className="font-medium" style={{ fontSize: 'var(--fs-base)', color: 'var(--text)' }}>
                 Nothing downloaded yet
               </p>
-              <p className="mt-1" style={{ fontSize: '12px', color: 'var(--text-3)', maxWidth: '280px' }}>
+              <p className="mt-1" style={{ fontSize: 'var(--fs-sm)', color: 'var(--text-3)', maxWidth: '280px' }}>
                 Paste a link above and your finished downloads will appear here.
               </p>
             </div>

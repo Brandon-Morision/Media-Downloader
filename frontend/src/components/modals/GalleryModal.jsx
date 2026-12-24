@@ -9,8 +9,8 @@ import { fmtBytes, fmtDate } from '../../lib/formatters';
 
 /* ────────────────────────────────────────────────────────────────────────────
    DESIGN TOKENS
-   Surfaces (darkest → lightest):  canvas #060a14 · shell #0a0f1d · panel #0c1221 · raised #131b2c
-   Accent: sky-400.  Radius: rounded-[12px] for panels, rounded-xl for controls.
+   Surfaces (darkest → lightest):  var(--bg-titlebar) · var(--bg-sidebar) · var(--bg) · var(--surface) · var(--raised)
+   Accent: var(--accent).  Radius: rounded-[12px] for panels, rounded-[6px] for controls.
    Controls: 36px hit area (w-9 h-9), 18px icons.
 ──────────────────────────────────────────────────────────────────────────── */
 
@@ -65,7 +65,7 @@ function ToolButton({ title, onClick, active = false, children }) {
       title={title}
       aria-label={title}
       onClick={onClick}
-      className={`h-9 px-3 rounded-[6px] text-xs font-medium flex items-center gap-1.5 whitespace-nowrap transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] ${
+      className={`h-9 px-3 rounded-[6px] text-[length:var(--fs-sm)] font-medium flex items-center gap-1.5 whitespace-nowrap transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] ${
         active
           ? 'bg-[var(--raised)] text-[var(--text)] border border-[var(--border-strong)] font-semibold'
           : 'text-[var(--text-2)] hover:text-[var(--text)] hover:bg-[var(--surface-hover)] border border-transparent'
@@ -538,7 +538,7 @@ export default function GalleryModal({ isOpen, onClose, downloadItem }) {
           <div className="flex items-center min-w-0">
             <div className="flex flex-col min-w-0">
               <span className="text-[14px] font-semibold text-[var(--text)] truncate tracking-tight">{filename}</span>
-              <span className="text-xs text-[var(--text-3)] font-mono truncate">{subtitle}</span>
+              <span className="text-[length:var(--fs-sm)] text-[var(--text-3)] font-mono truncate">{subtitle}</span>
             </div>
           </div>
 
@@ -564,7 +564,7 @@ export default function GalleryModal({ isOpen, onClose, downloadItem }) {
               {showMoreMenu && (
                 <>
                   <div className="fixed inset-0 z-40" onClick={() => setShowMoreMenu(false)} />
-                  <div className="absolute right-0 top-11 w-52 bg-[var(--raised)] border border-[var(--border-strong)] rounded-[12px] p-1.5 z-50 text-xs text-[var(--text)] animate-fadeIn origin-top-right">
+                  <div className="absolute right-0 top-11 w-52 bg-[var(--raised)] border border-[var(--border-strong)] rounded-[12px] p-1.5 z-50 text-[length:var(--fs-sm)] text-[var(--text)] animate-fadeIn origin-top-right">
                     <button
                       onClick={copyPath}
                       className="w-full px-3 py-2 rounded-[6px] text-left hover:bg-[var(--surface-hover)] flex items-center gap-2.5 transition-colors"
@@ -614,7 +614,7 @@ export default function GalleryModal({ isOpen, onClose, downloadItem }) {
           {totalCount > 1 && (
             <aside className="w-[88px] shrink-0 bg-[var(--bg-sidebar)] border-r border-[var(--border)] flex flex-col">
               <div className="p-3 pb-2">
-                <div className="w-full py-1.5 rounded-[6px] bg-[var(--surface)] border border-[var(--border)] text-[11px] font-mono text-[var(--text-2)] text-center whitespace-nowrap tabular-nums">
+                <div className="w-full py-1.5 rounded-[6px] bg-[var(--surface)] border border-[var(--border)] text-[length:var(--fs-xs)] font-mono text-[var(--text-2)] text-center whitespace-nowrap tabular-nums">
                   {currentIndex + 1} / {totalCount}
                 </div>
               </div>
@@ -672,7 +672,7 @@ export default function GalleryModal({ isOpen, onClose, downloadItem }) {
               }`}
             >
               {isLoading ? (
-                <div className="flex flex-col items-center gap-3 text-[var(--text-3)] text-xs">
+                <div className="flex flex-col items-center gap-3 text-[var(--text-3)] text-[length:var(--fs-sm)]">
                   <div
                     className="w-8 h-8 rounded-full border-2 border-t-transparent animate-spin"
                     style={{ borderColor: 'var(--accent) transparent transparent transparent' }}
@@ -686,7 +686,7 @@ export default function GalleryModal({ isOpen, onClose, downloadItem }) {
                   </div>
                   <div>
                     <p className="text-[13px] font-semibold text-[var(--text)]">Can't display this file</p>
-                    <p className="text-xs text-[var(--text-3)] mt-1">It may be missing, moved or corrupted.</p>
+                    <p className="text-[length:var(--fs-sm)] text-[var(--text-3)] mt-1">It may be missing, moved or corrupted.</p>
                   </div>
                   {currentFile?.path && (
                     <ToolButton title="Open in default app" onClick={() => api.openFile(currentFile.path)}>
@@ -782,7 +782,7 @@ export default function GalleryModal({ isOpen, onClose, downloadItem }) {
                     <IconButton title="Zoom out (−)" onClick={zoomOut}>
                       <ZoomOut className="w-[18px] h-[18px]" strokeWidth={1.5} />
                     </IconButton>
-                    <span className="w-14 text-center text-xs font-mono font-medium text-[var(--text)] tabular-nums">
+                    <span className="w-14 text-center text-[length:var(--fs-sm)] font-mono font-medium text-[var(--text)] tabular-nums">
                       {Math.round(scale * 100)}%
                     </span>
                     <IconButton title="Zoom in (+)" onClick={zoomIn}>
@@ -834,7 +834,7 @@ export default function GalleryModal({ isOpen, onClose, downloadItem }) {
                   <button
                     key={tab.id}
                     onClick={() => setActiveTab(tab.id)}
-                    className={`py-1 text-xs font-medium rounded-[4px] transition-colors ${
+                    className={`py-1 text-[length:var(--fs-sm)] font-medium rounded-[4px] transition-colors ${
                       activeTab === tab.id
                         ? 'bg-[var(--raised)] text-[var(--text)] font-semibold'
                         : 'text-[var(--text-3)] hover:text-[var(--text-2)]'
@@ -852,8 +852,8 @@ export default function GalleryModal({ isOpen, onClose, downloadItem }) {
                       <div key={label} className="px-3.5 py-3 flex items-start gap-3">
                         <Icon className="w-4 h-4 text-[var(--text-3)] mt-0.5 shrink-0" strokeWidth={1.5} />
                         <div className="min-w-0">
-                          <dt className="text-[11px] text-[var(--text-3)] font-medium">{label}</dt>
-                          <dd className="text-xs font-medium text-[var(--text)] break-words font-mono tabular-nums">{value}</dd>
+                          <dt className="text-[length:var(--fs-xs)] text-[var(--text-3)] font-medium">{label}</dt>
+                          <dd className="text-[length:var(--fs-sm)] font-medium text-[var(--text)] break-words font-mono tabular-nums">{value}</dd>
                         </div>
                       </div>
                     ))}
@@ -862,7 +862,7 @@ export default function GalleryModal({ isOpen, onClose, downloadItem }) {
                   {currentFile?.path && !currentFile.path.startsWith('http') && (
                     <div className="rounded-[12px] bg-[var(--surface)] border border-[var(--border)] p-3.5">
                       <div className="flex items-center justify-between mb-1.5">
-                        <span className="text-[11px] text-[var(--text-3)] font-medium">Path</span>
+                        <span className="text-[length:var(--fs-xs)] text-[var(--text-3)] font-medium">Path</span>
                         <button
                           onClick={copyPath}
                           title="Copy path"
@@ -871,7 +871,7 @@ export default function GalleryModal({ isOpen, onClose, downloadItem }) {
                           {copiedPath ? <Check className="w-3.5 h-3.5 text-[var(--accent)]" strokeWidth={1.5} /> : <Copy className="w-3.5 h-3.5" strokeWidth={1.5} />}
                         </button>
                       </div>
-                      <p className="text-[11px] font-mono text-[var(--text-2)] break-all leading-relaxed">{currentFile.path}</p>
+                      <p className="text-[length:var(--fs-xs)] font-mono text-[var(--text-2)] break-all leading-relaxed">{currentFile.path}</p>
                     </div>
                   )}
                 </div>
@@ -883,7 +883,7 @@ export default function GalleryModal({ isOpen, onClose, downloadItem }) {
                       placeholder="Add a note or tag…"
                       value={newComment}
                       onChange={(e) => setNewComment(e.target.value)}
-                      className="flex-1 min-w-0 bg-[var(--surface)] border border-[var(--border)] rounded-[6px] px-3 py-2 text-xs text-[var(--text)] placeholder-[var(--text-3)] focus:outline-none focus:border-[var(--accent)]"
+                      className="flex-1 min-w-0 bg-[var(--surface)] border border-[var(--border)] rounded-[6px] px-3 py-2 text-[length:var(--fs-sm)] text-[var(--text)] placeholder-[var(--text-3)] focus:outline-none focus:border-[var(--accent)]"
                     />
                     <button
                       type="submit"
@@ -897,13 +897,13 @@ export default function GalleryModal({ isOpen, onClose, downloadItem }) {
 
                   <div className="flex flex-col gap-2">
                     {comments.length === 0 ? (
-                      <div className="p-4 rounded-[12px] bg-[var(--surface)] border border-[var(--border)] text-center text-[var(--text-3)] text-xs">
+                      <div className="p-4 rounded-[12px] bg-[var(--surface)] border border-[var(--border)] text-center text-[var(--text-3)] text-[length:var(--fs-sm)]">
                         No notes yet for this item.
                       </div>
                     ) : (
                       comments.map((c) => (
                         <div key={c.id} className="p-3 rounded-[12px] bg-[var(--surface)] border border-[var(--border)] flex flex-col gap-1">
-                          <span className="text-xs text-[var(--text)] break-words">{c.text}</span>
+                          <span className="text-[length:var(--fs-sm)] text-[var(--text)] break-words">{c.text}</span>
                           <span className="text-[10px] font-mono text-[var(--text-3)]">{c.date}</span>
                         </div>
                       ))
@@ -920,7 +920,7 @@ export default function GalleryModal({ isOpen, onClose, downloadItem }) {
               >
                 <span className="flex items-center gap-2.5">
                   <Folder className="w-4 h-4 text-[var(--text-3)]" strokeWidth={1.5} />
-                  <span className="text-xs font-medium">Open folder</span>
+                  <span className="text-[length:var(--fs-sm)] font-medium">Open folder</span>
                 </span>
                 <ChevronRight className="w-4 h-4 text-[var(--text-3)] group-hover:translate-x-0.5 transition-transform" strokeWidth={1.5} />
               </button>

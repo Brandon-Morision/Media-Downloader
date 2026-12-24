@@ -45,7 +45,7 @@ export default function VideoDownloadModal({
       <div className="bg-[var(--surface)] border border-[var(--border-strong)] rounded-[12px] max-w-lg w-full p-6 flex flex-col gap-4 animate-scale-in motion-reduce:animate-none">
         {/* Modal Header */}
         <div className="flex items-center justify-between pb-2 border-b border-[var(--border)]">
-          <span className="font-semibold text-[15px] text-[var(--text)]">
+          <span className="font-semibold text-[length:var(--fs-md)] text-[var(--text)]">
             {selectedFormat === 'audio' ? 'Audio download' : 'Video download'}
           </span>
 
@@ -73,10 +73,10 @@ export default function VideoDownloadModal({
           </div>
 
           <div className="flex flex-col min-w-0">
-            <h3 className="font-semibold text-[15px] text-[var(--text)] truncate tracking-tight">
+            <h3 className="font-semibold text-[length:var(--fs-md)] text-[var(--text)] truncate tracking-tight">
               {data.title || 'Media item'}
             </h3>
-            <p className="text-xs text-[var(--text-3)] font-mono tabular-nums mt-1">
+            <p className="text-[length:var(--fs-sm)] text-[var(--text-3)] font-mono tabular-nums mt-1">
               {data.channel || 'Video'} {data.duration ? `· ${Math.floor(data.duration / 60)}:${String(data.duration % 60).padStart(2, '0')}` : ''} {data.views ? `· ${(data.views / 1000000).toFixed(1)}M views` : ''}
             </p>
           </div>
@@ -84,7 +84,7 @@ export default function VideoDownloadModal({
 
         {/* Select Format */}
         <div className="flex flex-col gap-1.5 pt-1">
-          <span className="text-xs font-medium text-[var(--text-2)]">Format</span>
+          <span className="text-[length:var(--fs-sm)] font-medium text-[var(--text-2)]">Format</span>
           <div className="flex items-center gap-2">
             <button
               onClick={() => {
@@ -93,7 +93,7 @@ export default function VideoDownloadModal({
                   setSelectedQuality('1080p');
                 }
               }}
-              className={`px-3.5 py-1.5 rounded-[6px] text-xs font-semibold flex items-center gap-2 border transition-colors ${
+              className={`px-3.5 py-1.5 rounded-[6px] text-[length:var(--fs-sm)] font-semibold flex items-center gap-2 border transition-colors ${
                 selectedFormat === 'video'
                   ? 'bg-[var(--raised)] text-[var(--text)] border-[var(--border-strong)]'
                   : 'bg-transparent text-[var(--text-2)] border-[var(--border)] hover:bg-[var(--surface-hover)]'
@@ -109,7 +109,7 @@ export default function VideoDownloadModal({
                   setSelectedQuality('mp3');
                 }
               }}
-              className={`px-3.5 py-1.5 rounded-[6px] text-xs font-semibold flex items-center gap-2 border transition-colors ${
+              className={`px-3.5 py-1.5 rounded-[6px] text-[length:var(--fs-sm)] font-semibold flex items-center gap-2 border transition-colors ${
                 selectedFormat === 'audio'
                   ? 'bg-[var(--raised)] text-[var(--text)] border-[var(--border-strong)]'
                   : 'bg-transparent text-[var(--text-2)] border-[var(--border)] hover:bg-[var(--surface-hover)]'
@@ -123,7 +123,7 @@ export default function VideoDownloadModal({
 
         {/* Select Quality */}
         <div className="flex flex-col gap-1.5 pt-1">
-          <span className="text-xs font-medium text-[var(--text-2)]">Quality</span>
+          <span className="text-[length:var(--fs-sm)] font-medium text-[var(--text-2)]">Quality</span>
           <div className="flex flex-col gap-1.5">
             {qualityOptions.map((opt) => {
               const isSelected = selectedQuality === opt.id;
@@ -145,12 +145,12 @@ export default function VideoDownloadModal({
                     >
                       {isSelected && <div className="w-1.5 h-1.5 rounded-full bg-[var(--on-accent)]" />}
                     </div>
-                    <span className="text-xs font-medium text-[var(--text)]">
+                    <span className="text-[length:var(--fs-sm)] font-medium text-[var(--text)]">
                       {opt.label || opt.id}
                     </span>
                   </div>
 
-                  <span className="text-xs font-mono tabular-nums text-[var(--text-3)]">
+                  <span className="text-[length:var(--fs-sm)] font-mono tabular-nums text-[var(--text-3)]">
                     {opt.ext || 'MP4'} {opt.size_bytes ? `· ${fmtBytes(opt.size_bytes)}` : ''}
                   </span>
                 </div>
@@ -161,17 +161,17 @@ export default function VideoDownloadModal({
 
         {/* Save to Directory Picker */}
         <div className="flex flex-col gap-1.5 pt-1">
-          <span className="text-xs font-medium text-[var(--text-2)]">Save to</span>
+          <span className="text-[length:var(--fs-sm)] font-medium text-[var(--text-2)]">Save to</span>
           <div className="flex items-center gap-2">
             <input
               type="text"
               readOnly
               value={outputDir || '~/Downloads/media'}
-              className="flex-1 h-9 px-3 rounded-[6px] bg-[var(--bg)] border border-[var(--border)] text-[var(--text-2)] text-xs font-mono focus:outline-none"
+              className="flex-1 h-9 px-3 rounded-[6px] bg-[var(--bg)] border border-[var(--border)] text-[var(--text-2)] text-[length:var(--fs-sm)] font-mono focus:outline-none"
             />
             <button
               onClick={onPickFolder}
-              className="h-9 px-3.5 rounded-[6px] bg-[var(--surface-hover)] hover:bg-[var(--raised)] text-[var(--text)] border border-[var(--border)] font-medium text-xs transition-colors"
+              className="h-9 px-3.5 rounded-[6px] bg-[var(--surface-hover)] hover:bg-[var(--raised)] text-[var(--text)] border border-[var(--border)] font-medium text-[length:var(--fs-sm)] transition-colors"
             >
               Change
             </button>
@@ -181,7 +181,7 @@ export default function VideoDownloadModal({
         {/* Primary Download CTA */}
         <button
           onClick={handleDownloadClick}
-          className="w-full h-10 rounded-[6px] bg-[var(--accent)] hover:opacity-95 text-[var(--on-accent)] font-semibold text-[13px] flex items-center justify-center gap-2 transition-opacity active:scale-[0.97] mt-1"
+          className="w-full h-10 rounded-[6px] bg-[var(--accent)] hover:opacity-95 text-[var(--on-accent)] font-semibold text-[length:var(--fs-base)] flex items-center justify-center gap-2 transition-opacity active:scale-[0.97] mt-1"
         >
           <Download className="w-4 h-4" strokeWidth={1.5} />
           <span>

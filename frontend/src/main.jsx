@@ -58,28 +58,28 @@ class ErrorBoundary extends Component {
         <div style={{
           height: '100vh',
           width: '100vw',
-          backgroundColor: '#0c0c0f',
-          color: '#eaeaf2',
+          backgroundColor: '#151412',
+          color: '#ECE9E4',
           display: 'flex',
           flexDirection: 'column',
           alignItems: 'center',
           justifyContent: 'center',
           padding: '24px',
-          fontFamily: 'Inter, system-ui, sans-serif',
+          fontFamily: 'Geist, system-ui, sans-serif',
           textAlign: 'center'
         }}>
           <div style={{
             maxWidth: '480px',
-            backgroundColor: '#18181d',
+            backgroundColor: '#1C1B19',
             padding: '28px',
-            borderRadius: '16px',
-            border: '1px solid #2c2c38',
-            boxShadow: '0 20px 25px -5px rgba(0, 0, 0, 0.5)'
+            borderRadius: '12px',
+            border: '1px solid rgba(236, 233, 228, 0.12)',
+            boxShadow: 'none'
           }}>
-            <h2 style={{ fontSize: '18px', fontWeight: 'bold', marginBottom: '8px', color: '#f43f5e' }}>
+            <h2 style={{ fontSize: '18px', fontWeight: 'bold', marginBottom: '8px', color: '#F08A7E' }}>
               Something went wrong
             </h2>
-            <p style={{ fontSize: '13px', color: '#8a8a9e', marginBottom: '20px', lineHeight: '1.5' }}>
+            <p style={{ fontSize: '13px', color: '#B5B0A6', marginBottom: '20px', lineHeight: '1.5' }}>
               {this.state.error?.message || 'An unexpected rendering error occurred.'}
             </p>
             <button
@@ -88,11 +88,11 @@ class ErrorBoundary extends Component {
                 window.location.reload();
               }}
               style={{
-                backgroundColor: '#7c6dfa',
-                color: '#ffffff',
+                backgroundColor: '#D4F56A',
+                color: '#151412',
                 border: 'none',
                 padding: '10px 20px',
-                borderRadius: '10px',
+                borderRadius: '6px',
                 fontSize: '13px',
                 fontWeight: '600',
                 cursor: 'pointer'

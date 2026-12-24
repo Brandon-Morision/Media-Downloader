@@ -27,8 +27,8 @@ export default function NightOwlModal({ isOpen, onClose, nightOwlSettings, onSav
           <div className="flex items-center gap-2.5">
             <Moon className="w-4 h-4 text-[var(--text-2)] shrink-0" strokeWidth={1.5} />
             <div>
-              <h3 className="text-[15px] font-semibold text-[var(--text)]">Night-Owl scheduler</h3>
-              <p className="text-[12px] text-[var(--text-3)]">Queue heavy downloads for off-peak hours</p>
+              <h3 className="text-[length:var(--fs-md)] font-semibold text-[var(--text)]">Night-Owl scheduler</h3>
+              <p className="text-[length:var(--fs-sm)] text-[var(--text-3)]">Queue heavy downloads for off-peak hours</p>
             </div>
           </div>
           <button
@@ -43,8 +43,8 @@ export default function NightOwlModal({ isOpen, onClose, nightOwlSettings, onSav
         {/* Enable Toggle */}
         <div className="flex items-center justify-between p-3.5 rounded-[12px] bg-[var(--bg)] border border-[var(--border)]">
           <div>
-            <div className="text-[13px] font-medium text-[var(--text)]">Activate Night-Owl window</div>
-            <div className="text-[12px] text-[var(--text-3)]">Pause large downloads until nighttime</div>
+            <div className="text-[length:var(--fs-base)] font-medium text-[var(--text)]">Activate Night-Owl window</div>
+            <div className="text-[length:var(--fs-sm)] text-[var(--text-3)]">Pause large downloads until nighttime</div>
           </div>
           <button
             type="button"
@@ -67,7 +67,7 @@ export default function NightOwlModal({ isOpen, onClose, nightOwlSettings, onSav
         {/* Schedule Inputs */}
         <div className="grid grid-cols-2 gap-3">
           <div className="flex flex-col gap-1.5">
-            <label className="text-[12px] text-[var(--text-2)] flex items-center gap-1.5">
+            <label className="text-[length:var(--fs-sm)] text-[var(--text-2)] flex items-center gap-1.5">
               <Clock className="w-3.5 h-3.5 text-[var(--text-3)]" strokeWidth={1.5} />
               <span>Window start</span>
             </label>
@@ -75,12 +75,12 @@ export default function NightOwlModal({ isOpen, onClose, nightOwlSettings, onSav
               type="time"
               value={startTime}
               onChange={(e) => setStartTime(e.target.value)}
-              className="h-9 px-3 rounded-[6px] bg-[var(--bg)] border border-[var(--border)] text-[var(--text)] text-xs font-mono focus:outline-none focus:border-[var(--accent)]"
+              className="h-9 px-3 rounded-[6px] bg-[var(--bg)] border border-[var(--border)] text-[var(--text)] text-[length:var(--fs-sm)] font-mono focus:outline-none focus:border-[var(--accent)]"
             />
           </div>
 
           <div className="flex flex-col gap-1.5">
-            <label className="text-[12px] text-[var(--text-2)] flex items-center gap-1.5">
+            <label className="text-[length:var(--fs-sm)] text-[var(--text-2)] flex items-center gap-1.5">
               <Clock className="w-3.5 h-3.5 text-[var(--text-3)]" strokeWidth={1.5} />
               <span>Window end</span>
             </label>
@@ -88,14 +88,14 @@ export default function NightOwlModal({ isOpen, onClose, nightOwlSettings, onSav
               type="time"
               value={endTime}
               onChange={(e) => setEndTime(e.target.value)}
-              className="h-9 px-3 rounded-[6px] bg-[var(--bg)] border border-[var(--border)] text-[var(--text)] text-xs font-mono focus:outline-none focus:border-[var(--accent)]"
+              className="h-9 px-3 rounded-[6px] bg-[var(--bg)] border border-[var(--border)] text-[var(--text)] text-[length:var(--fs-sm)] font-mono focus:outline-none focus:border-[var(--accent)]"
             />
           </div>
         </div>
 
         {/* Day Speed Throttle */}
         <div className="flex flex-col gap-1.5">
-          <label className="text-[12px] text-[var(--text-2)]">Daytime bandwidth throttle (KB/s)</label>
+          <label className="text-[length:var(--fs-sm)] text-[var(--text-2)]">Daytime bandwidth throttle (KB/s)</label>
           <input
             type="number"
             min="50"
@@ -103,9 +103,9 @@ export default function NightOwlModal({ isOpen, onClose, nightOwlSettings, onSav
             value={dayRateLimit}
             onChange={(e) => setDayRateLimit(e.target.value)}
             placeholder="500"
-            className="h-9 px-3 rounded-[6px] bg-[var(--bg)] border border-[var(--border)] text-[var(--text)] text-xs font-mono tabular-nums focus:outline-none focus:border-[var(--accent)]"
+            className="h-9 px-3 rounded-[6px] bg-[var(--bg)] border border-[var(--border)] text-[var(--text)] text-[length:var(--fs-sm)] font-mono tabular-nums focus:outline-none focus:border-[var(--accent)]"
           />
-          <span className="text-[11px] text-[var(--text-3)]">
+          <span className="text-[length:var(--fs-xs)] text-[var(--text-3)]">
             Speed is unrestricted during the scheduled night window.
           </span>
         </div>
@@ -114,13 +114,13 @@ export default function NightOwlModal({ isOpen, onClose, nightOwlSettings, onSav
         <div className="flex items-center justify-end gap-2 pt-2 border-t border-[var(--border)]">
           <button
             onClick={onClose}
-            className="h-8 px-3.5 rounded-[6px] bg-[var(--surface-hover)] hover:bg-[var(--raised)] text-[var(--text-2)] hover:text-[var(--text)] border border-[var(--border)] text-xs font-medium transition-colors"
+            className="h-8 px-3.5 rounded-[6px] bg-[var(--surface-hover)] hover:bg-[var(--raised)] text-[var(--text-2)] hover:text-[var(--text)] border border-[var(--border)] text-[length:var(--fs-sm)] font-medium transition-colors"
           >
             Cancel
           </button>
           <button
             onClick={handleSave}
-            className="h-8 px-4 rounded-[6px] bg-[var(--accent)] text-[var(--on-accent)] text-xs font-semibold hover:opacity-90 flex items-center gap-1.5 transition-opacity"
+            className="h-8 px-4 rounded-[6px] bg-[var(--accent)] text-[var(--on-accent)] text-[length:var(--fs-sm)] font-semibold hover:opacity-90 flex items-center gap-1.5 transition-opacity"
           >
             <Check className="w-3.5 h-3.5" strokeWidth={1.5} />
             <span>Save schedule</span>

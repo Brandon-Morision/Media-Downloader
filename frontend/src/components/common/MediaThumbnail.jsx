@@ -188,14 +188,14 @@ export default function MediaThumbnail({
 
   if (isImage) {
     return (
-      <div className={`${fallbackClassName} bg-surface-3 text-slate-400`}>
+      <div className={`${fallbackClassName} bg-[var(--raised)] text-[var(--text-3)]`}>
         <ImageIcon className={iconClassName} />
       </div>
     );
   }
 
   return (
-    <div className={`${fallbackClassName} bg-surface-3 text-slate-500`}>
+    <div className={`${fallbackClassName} bg-[var(--raised)] text-[var(--text-3)]`}>
       <Film className={iconClassName} />
     </div>
   );

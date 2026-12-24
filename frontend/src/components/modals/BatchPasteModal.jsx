@@ -166,10 +166,10 @@ export default function BatchPasteModal({
           <div className="flex items-center gap-2.5">
             <Layers className="w-4 h-4 text-[var(--text-2)] shrink-0" strokeWidth={1.5} />
             <div>
-              <h3 id="batch-modal-title" className="text-[15px] font-semibold text-[var(--text)]">
+              <h3 id="batch-modal-title" className="text-[length:var(--fs-md)] font-semibold text-[var(--text)]">
                 Batch URL downloader
               </h3>
-              <p className="text-[12px] text-[var(--text-3)]">
+              <p className="text-[length:var(--fs-sm)] text-[var(--text-3)]">
                 Queue multiple video, audio, or image links simultaneously
               </p>
             </div>
@@ -179,7 +179,7 @@ export default function BatchPasteModal({
             <button
               type="button"
               onClick={() => fileInputRef.current?.click()}
-              className="h-8 px-2.5 rounded-[6px] bg-[var(--surface-hover)] hover:bg-[var(--raised)] text-[var(--text-2)] hover:text-[var(--text)] border border-[var(--border)] text-xs font-medium flex items-center gap-1.5 transition-colors active:scale-[0.97] motion-reduce:active:scale-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
+              className="h-8 px-2.5 rounded-[6px] bg-[var(--surface-hover)] hover:bg-[var(--raised)] text-[var(--text-2)] hover:text-[var(--text)] border border-[var(--border)] text-[length:var(--fs-sm)] font-medium flex items-center gap-1.5 transition-colors active:scale-[0.97] motion-reduce:active:scale-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
               title="Import links from .txt or .csv file"
               aria-label="Import links from file"
             >
@@ -207,7 +207,7 @@ export default function BatchPasteModal({
 
         {/* Textarea Area */}
         <div className="flex flex-col gap-1.5">
-          <label htmlFor="batch-textarea-input" className="text-xs text-[var(--text-2)]">
+          <label htmlFor="batch-textarea-input" className="text-[length:var(--fs-sm)] text-[var(--text-2)]">
             Paste links below (one URL per line):
           </label>
           <textarea
@@ -218,24 +218,24 @@ export default function BatchPasteModal({
             onChange={(e) => setRawText(e.target.value)}
             placeholder={'https://www.youtube.com/watch?v=...\nhttps://www.instagram.com/p/...\nhttps://soundcloud.com/...'}
             spellCheck={false}
-            className="w-full p-3 rounded-[12px] bg-[var(--bg)] border border-[var(--border)] text-[var(--text)] text-xs font-mono placeholder-[var(--text-3)] focus:outline-none focus:border-[var(--accent)] resize-y min-h-[110px]"
+            className="w-full p-3 rounded-[12px] bg-[var(--bg)] border border-[var(--border)] text-[var(--text)] text-[length:var(--fs-sm)] font-mono placeholder-[var(--text-3)] focus:outline-none focus:border-[var(--accent)] resize-y min-h-[110px]"
           />
         </div>
 
         {/* Live Parsing Stats */}
-        <div className="flex flex-wrap items-center justify-between gap-2 text-xs py-0.5">
-          <span className="text-[var(--text-3)] font-mono tabular-nums text-[11px]">
+        <div className="flex flex-wrap items-center justify-between gap-2 text-[length:var(--fs-sm)] py-0.5">
+          <span className="text-[var(--text-3)] font-mono tabular-nums text-[length:var(--fs-xs)]">
             {parsed.totalLines} {parsed.totalLines === 1 ? 'line' : 'lines'} entered
           </span>
 
           <div className="flex items-center gap-2">
             {parsed.duplicates.length > 0 && (
-              <span className="px-2 py-0.5 rounded-[4px] font-mono tabular-nums text-[11px] bg-[var(--surface-hover)] text-[var(--text-2)] border border-[var(--border)]">
+              <span className="px-2 py-0.5 rounded-[4px] font-mono tabular-nums text-[length:var(--fs-xs)] bg-[var(--surface-hover)] text-[var(--text-2)] border border-[var(--border)]">
                 {parsed.duplicates.length} duplicate{parsed.duplicates.length === 1 ? '' : 's'} removed
               </span>
             )}
             <span
-              className={`px-2 py-0.5 rounded-[4px] font-mono tabular-nums text-[11px] transition-colors border ${
+              className={`px-2 py-0.5 rounded-[4px] font-mono tabular-nums text-[length:var(--fs-xs)] transition-colors border ${
                 parsed.validUrls.length > 0
                   ? 'bg-[var(--raised)] text-[var(--text)] border-[var(--border-strong)]'
                   : 'bg-[var(--surface-hover)] text-[var(--text-3)] border-[var(--border)]'
@@ -248,7 +248,7 @@ export default function BatchPasteModal({
 
         {/* Error Breakdown (if any invalid lines) */}
         {parsed.invalidLines.length > 0 && (
-          <div className="rounded-[12px] border border-[rgba(240,138,126,0.3)] bg-[rgba(240,138,126,0.06)] p-3 flex flex-col gap-1.5 text-xs animate-fade-in motion-reduce:animate-none">
+          <div className="rounded-[12px] border border-[rgba(240,138,126,0.3)] bg-[rgba(240,138,126,0.06)] p-3 flex flex-col gap-1.5 text-[length:var(--fs-sm)] animate-fade-in motion-reduce:animate-none">
             <div className="flex items-center justify-between text-[var(--danger)] font-medium">
               <span className="flex items-center gap-1.5">
                 <AlertCircle className="w-3.5 h-3.5 text-[var(--danger)] shrink-0" strokeWidth={1.5} />
@@ -259,14 +259,14 @@ export default function BatchPasteModal({
               <button
                 type="button"
                 onClick={() => setShowErrorDetails((prev) => !prev)}
-                className="text-[11px] text-[var(--danger)] hover:underline focus:outline-none"
+                className="text-[length:var(--fs-xs)] text-[var(--danger)] hover:underline focus:outline-none"
               >
                 {showErrorDetails ? 'Hide details' : 'Show details'}
               </button>
             </div>
 
             {showErrorDetails && (
-              <div className="max-h-24 overflow-y-auto flex flex-col gap-1 mt-1 pr-1 font-mono text-[11px] text-[var(--danger)] divide-y divide-[rgba(240,138,126,0.12)]">
+              <div className="max-h-24 overflow-y-auto flex flex-col gap-1 mt-1 pr-1 font-mono text-[length:var(--fs-xs)] text-[var(--danger)] divide-y divide-[rgba(240,138,126,0.12)]">
                 {parsed.invalidLines.map((item, idx) => (
                   <div key={idx} className="pt-1 flex items-start justify-between gap-2">
                     <span className="truncate max-w-[340px]">
@@ -284,14 +284,14 @@ export default function BatchPasteModal({
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2 border-t border-[var(--border)]">
           {/* Format Preset */}
           <div className="flex flex-col gap-1.5">
-            <label htmlFor="batch-format-select" className="text-xs text-[var(--text-2)] font-medium">
+            <label htmlFor="batch-format-select" className="text-[length:var(--fs-sm)] text-[var(--text-2)] font-medium">
               Format preset
             </label>
             <select
               id="batch-format-select"
               value={format}
               onChange={(e) => setFormat(e.target.value)}
-              className="h-9 px-3 rounded-[6px] bg-[var(--bg)] border border-[var(--border)] text-[var(--text)] text-xs focus:outline-none focus:border-[var(--accent)] cursor-pointer"
+              className="h-9 px-3 rounded-[6px] bg-[var(--bg)] border border-[var(--border)] text-[var(--text)] text-[length:var(--fs-sm)] focus:outline-none focus:border-[var(--accent)] cursor-pointer"
             >
               {FORMAT_OPTIONS.map((opt) => (
                 <option key={opt.value} value={opt.value} className="bg-[var(--surface)] text-[var(--text)]">
@@ -303,14 +303,14 @@ export default function BatchPasteModal({
 
           {/* Speed Limit */}
           <div className="flex flex-col gap-1.5">
-            <label htmlFor="batch-rate-select" className="text-xs text-[var(--text-2)] font-medium">
+            <label htmlFor="batch-rate-select" className="text-[length:var(--fs-sm)] text-[var(--text-2)] font-medium">
               Speed limit
             </label>
             <select
               id="batch-rate-select"
               value={rateLimit}
               onChange={(e) => setRateLimit(e.target.value)}
-              className="h-9 px-3 rounded-[6px] bg-[var(--bg)] border border-[var(--border)] text-[var(--text)] text-xs focus:outline-none focus:border-[var(--accent)] cursor-pointer"
+              className="h-9 px-3 rounded-[6px] bg-[var(--bg)] border border-[var(--border)] text-[var(--text)] text-[length:var(--fs-sm)] focus:outline-none focus:border-[var(--accent)] cursor-pointer"
             >
               {RATE_LIMIT_OPTIONS.map((opt) => (
                 <option key={opt.value} value={opt.value} className="bg-[var(--surface)] text-[var(--text)]">
@@ -322,7 +322,7 @@ export default function BatchPasteModal({
 
           {/* Output Folder */}
           <div className="sm:col-span-2 flex flex-col gap-1.5">
-            <label htmlFor="batch-output-folder" className="text-xs text-[var(--text-2)] font-medium">
+            <label htmlFor="batch-output-folder" className="text-[length:var(--fs-sm)] text-[var(--text-2)] font-medium">
               Output folder
             </label>
             <div className="flex items-center gap-2">
@@ -331,12 +331,12 @@ export default function BatchPasteModal({
                 type="text"
                 value={outputFolder}
                 onChange={(e) => setCustomFolder(e.target.value)}
-                className="flex-1 h-9 px-3 rounded-[6px] bg-[var(--bg)] border border-[var(--border)] text-[var(--text)] text-xs font-mono focus:outline-none focus:border-[var(--accent)]"
+                className="flex-1 h-9 px-3 rounded-[6px] bg-[var(--bg)] border border-[var(--border)] text-[var(--text)] text-[length:var(--fs-sm)] font-mono focus:outline-none focus:border-[var(--accent)]"
               />
               <button
                 type="button"
                 onClick={handleBrowseFolder}
-                className="h-9 px-3 rounded-[6px] bg-[var(--surface-hover)] hover:bg-[var(--raised)] text-[var(--text-2)] hover:text-[var(--text)] border border-[var(--border)] text-xs font-medium flex items-center gap-1.5 transition-colors active:scale-[0.97] motion-reduce:active:scale-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] shrink-0"
+                className="h-9 px-3 rounded-[6px] bg-[var(--surface-hover)] hover:bg-[var(--raised)] text-[var(--text-2)] hover:text-[var(--text)] border border-[var(--border)] text-[length:var(--fs-sm)] font-medium flex items-center gap-1.5 transition-colors active:scale-[0.97] motion-reduce:active:scale-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] shrink-0"
                 title="Browse destination folder"
                 aria-label="Browse destination folder"
               >
@@ -354,7 +354,7 @@ export default function BatchPasteModal({
               aria-checked={sponsorblock}
               aria-label="Skip sponsored segments using SponsorBlock"
               onClick={() => setSponsorblock(!sponsorblock)}
-              className="flex items-center gap-2.5 text-xs text-[var(--text-2)] hover:text-[var(--text)] group focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] rounded-[6px] p-1 transition-colors"
+              className="flex items-center gap-2.5 text-[length:var(--fs-sm)] text-[var(--text-2)] hover:text-[var(--text)] group focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] rounded-[6px] p-1 transition-colors"
             >
               <div
                 className={`w-9 h-5 rounded-[6px] transition-colors relative p-0.5 ${
@@ -377,7 +377,7 @@ export default function BatchPasteModal({
           <button
             type="button"
             onClick={onClose}
-            className="h-9 px-4 rounded-[6px] bg-[var(--surface-hover)] hover:bg-[var(--raised)] text-[var(--text-2)] hover:text-[var(--text)] border border-[var(--border)] text-xs font-medium transition-colors active:scale-[0.97] motion-reduce:active:scale-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
+            className="h-9 px-4 rounded-[6px] bg-[var(--surface-hover)] hover:bg-[var(--raised)] text-[var(--text-2)] hover:text-[var(--text)] border border-[var(--border)] text-[length:var(--fs-sm)] font-medium transition-colors active:scale-[0.97] motion-reduce:active:scale-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
           >
             Cancel
           </button>
@@ -385,7 +385,7 @@ export default function BatchPasteModal({
             type="button"
             onClick={handleSubmit}
             disabled={parsed.validUrls.length === 0}
-            className="h-9 px-5 rounded-[6px] bg-[var(--accent)] hover:opacity-95 disabled:opacity-40 disabled:pointer-events-none text-[var(--on-accent)] font-semibold text-xs transition-[opacity,transform] active:scale-[0.97] motion-reduce:active:scale-100 flex items-center gap-1.5 focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
+            className="h-9 px-5 rounded-[6px] bg-[var(--accent)] hover:opacity-95 disabled:opacity-40 disabled:pointer-events-none text-[var(--on-accent)] font-semibold text-[length:var(--fs-sm)] transition-[opacity,transform] active:scale-[0.97] motion-reduce:active:scale-100 flex items-center gap-1.5 focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
           >
             Queue <span className="font-mono tabular-nums">{parsed.validUrls.length}</span> download{parsed.validUrls.length === 1 ? '' : 's'}
           </button>

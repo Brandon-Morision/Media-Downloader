@@ -154,7 +154,7 @@ export default function ExploreView({
             placeholder="Search videos, or paste a link"
             aria-label="Search videos, or paste a link"
             className="flex-1 bg-transparent focus:outline-none select-text"
-            style={{ fontSize: '13px', color: 'var(--text)' }}
+            style={{ fontSize: 'var(--fs-base)', color: 'var(--text)' }}
           />
 
           {query && (
@@ -175,7 +175,7 @@ export default function ExploreView({
             className="rounded-[4px] transition-colors duration-150 active:scale-[0.97]"
             style={{
               height: '28px', padding: '0 10px',
-              fontSize: '12px',
+              fontSize: 'var(--fs-sm)',
               color: 'var(--text-2)',
               background: 'var(--raised)',
               border: '1px solid var(--border)',
@@ -191,7 +191,7 @@ export default function ExploreView({
             className="rounded-[6px] border focus:outline-none cursor-pointer transition-colors duration-150 hidden sm:block"
             style={{
               height: '28px', padding: '0 8px',
-              fontSize: '12px',
+              fontSize: 'var(--fs-sm)',
               color: 'var(--text-2)',
               background: 'var(--raised)',
               border: '1px solid var(--border)',
@@ -211,7 +211,7 @@ export default function ExploreView({
             className="rounded-[6px] font-semibold flex items-center gap-1.5 transition-colors duration-150 active:scale-[0.97] disabled:opacity-40 disabled:cursor-not-allowed shrink-0"
             style={{
               height: '28px', padding: '0 14px',
-              fontSize: '13px',
+              fontSize: 'var(--fs-base)',
               background: 'var(--accent)',
               color: 'var(--on-accent)',
             }}
@@ -234,14 +234,14 @@ export default function ExploreView({
         </form>
 
         {/* Hint line */}
-        <p style={{ fontSize: '11px', color: 'var(--text-3)' }}>
+        <p style={{ fontSize: 'var(--fs-xs)', color: 'var(--text-3)' }}>
           Type to search. Paste a link and the download options open instead.
         </p>
 
         {/* Recent searches row */}
         {recentSearches.length > 0 && (
           <div className="flex flex-wrap items-center gap-1.5">
-            <span style={{ fontSize: '11px', color: 'var(--text-3)' }}>Recent:</span>
+            <span style={{ fontSize: 'var(--fs-xs)', color: 'var(--text-3)' }}>Recent:</span>
             {recentSearches.map((item, idx) => {
               const qText = typeof item === 'string' ? item : item.query || '';
               return (
@@ -252,7 +252,7 @@ export default function ExploreView({
                   className="rounded-[6px] transition-colors duration-150 active:scale-[0.97]"
                   style={{
                     height: '24px', padding: '0 8px',
-                    fontSize: '11px',
+                    fontSize: 'var(--fs-xs)',
                     color: 'var(--text-2)',
                     background: 'var(--raised)',
                     border: '1px solid var(--border)',
@@ -265,7 +265,7 @@ export default function ExploreView({
             <button
               type="button"
               onClick={handleClearSearches}
-              className="transition-colors duration-150 text-[11px]"
+              className="transition-colors duration-150 text-[length:var(--fs-xs)]"
               style={{ color: 'var(--text-3)' }}
               onMouseEnter={(e) => { e.currentTarget.style.color = 'var(--danger)'; }}
               onMouseLeave={(e) => { e.currentTarget.style.color = 'var(--text-3)'; }}
@@ -283,12 +283,12 @@ export default function ExploreView({
           <div className="flex flex-col gap-4">
             {/* Header row */}
             <div className="flex items-center justify-between gap-3 mt-2">
-              <span style={{ fontSize: '13px', color: 'var(--text-2)', fontWeight: 500 }}>
+              <span style={{ fontSize: 'var(--fs-base)', color: 'var(--text-2)', fontWeight: 500 }}>
                 {activeSearchQuery ? `Results for "${activeSearchQuery}"` : 'Results'}
                 {searchResults?.length > 0 && (
                   <span
                     className="ml-2 font-['Geist_Mono'] tabular-nums"
-                    style={{ fontSize: '11px', color: 'var(--text-3)' }}
+                    style={{ fontSize: 'var(--fs-xs)', color: 'var(--text-3)' }}
                   >
                     {searchResults.length} videos
                   </span>
@@ -298,7 +298,7 @@ export default function ExploreView({
                 type="button"
                 onClick={handleClearResults}
                 className="flex items-center gap-1 transition-colors duration-150"
-                style={{ fontSize: '12px', color: 'var(--text-3)' }}
+                style={{ fontSize: 'var(--fs-sm)', color: 'var(--text-3)' }}
                 title="Clear results"
               >
                 <X className="w-3.5 h-3.5" strokeWidth={1.5} />
@@ -327,8 +327,8 @@ export default function ExploreView({
             {!isSearching && searchError && (
               <div className="flex flex-col items-center justify-center gap-2 py-16 text-center">
                 <AlertCircle className="w-7 h-7" style={{ color: 'var(--text-3)' }} strokeWidth={1.5} />
-                <p style={{ fontSize: '13px', color: 'var(--text-2)' }}>{searchError}</p>
-                <p style={{ fontSize: '12px', color: 'var(--text-3)' }}>Try a different search term</p>
+                <p style={{ fontSize: 'var(--fs-base)', color: 'var(--text-2)' }}>{searchError}</p>
+                <p style={{ fontSize: 'var(--fs-sm)', color: 'var(--text-3)' }}>Try a different search term</p>
               </div>
             )}
 
@@ -367,7 +367,7 @@ export default function ExploreView({
                           <span
                             className="absolute bottom-1.5 right-1.5 font-['Geist_Mono'] tabular-nums"
                             style={{
-                              fontSize: '10px',
+                              fontSize: 'var(--fs-2xs)',
                               padding: '1px 5px',
                               borderRadius: '3px',
                               background: 'rgba(0,0,0,0.80)',
@@ -382,14 +382,14 @@ export default function ExploreView({
                       {/* Metadata */}
                       <div className="flex flex-col flex-1 p-3 gap-2">
                         <h3
-                          className="text-[12px] font-medium line-clamp-2 leading-snug cursor-pointer transition-colors duration-100"
+                          className="text-[length:var(--fs-sm)] font-medium line-clamp-2 leading-snug cursor-pointer transition-colors duration-100"
                           style={{ color: 'var(--text)' }}
                           title={r.title}
                           onClick={(e) => handleDownloadClick(r, e.currentTarget)}
                         >
                           {r.title}
                         </h3>
-                        <p style={{ fontSize: '11px', color: 'var(--text-3)', fontFamily: '"Geist Mono", monospace' }}>
+                        <p style={{ fontSize: 'var(--fs-xs)', color: 'var(--text-3)', fontFamily: '"Geist Mono", monospace' }}>
                           {r.channel || 'YouTube'}
                           {r.views && ` · ${fmtViews(r.views)}`}
                         </p>
@@ -406,7 +406,7 @@ export default function ExploreView({
                             className="flex-1 rounded-[6px] flex items-center justify-center gap-1.5 font-medium transition-colors duration-150 active:scale-[0.97] disabled:opacity-60 disabled:cursor-default"
                             style={{
                               height: '30px',
-                              fontSize: '12px',
+                              fontSize: 'var(--fs-sm)',
                               background: isAdded ? 'var(--raised)' : 'var(--accent)',
                               color: isAdded ? 'var(--text-2)' : 'var(--on-accent)',
                               border: isAdded ? '1px solid var(--border)' : 'none',
@@ -452,10 +452,10 @@ export default function ExploreView({
               <Compass className="w-6 h-6" style={{ color: 'var(--text-3)' }} strokeWidth={1.5} />
             </div>
             <div>
-              <h3 style={{ fontSize: '15px', fontWeight: 600, color: 'var(--text)' }}>
+              <h3 style={{ fontSize: 'var(--fs-md)', fontWeight: 600, color: 'var(--text)' }}>
                 Discover &amp; download
               </h3>
-              <p className="mt-1" style={{ fontSize: '12px', color: 'var(--text-3)', maxWidth: '320px' }}>
+              <p className="mt-1" style={{ fontSize: 'var(--fs-sm)', color: 'var(--text-3)', maxWidth: '320px' }}>
                 Search any YouTube video, track, podcast or creator, or paste any media link to inspect and choose formats.
               </p>
             </div>

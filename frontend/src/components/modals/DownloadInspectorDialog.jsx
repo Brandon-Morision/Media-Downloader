@@ -135,7 +135,7 @@ export default function DownloadInspectorDialog({
             borderBottom: '1px solid var(--border)',
           }}
         >
-          <h2 style={{ fontSize: '15px', fontWeight: 600, color: 'var(--text)' }}>
+          <h2 style={{ fontSize: 'var(--fs-md)', fontWeight: 600, color: 'var(--text)' }}>
             Download
           </h2>
           <button
@@ -166,7 +166,7 @@ export default function DownloadInspectorDialog({
                 className="w-8 h-8 rounded-full border-2 border-t-transparent animate-spin"
                 style={{ borderColor: `var(--accent) transparent transparent transparent` }}
               />
-              <p style={{ fontSize: '12px', fontFamily: '"Geist Mono", monospace' }}>
+              <p style={{ fontSize: 'var(--fs-sm)', fontFamily: '"Geist Mono", monospace' }}>
                 Fetching metadata…
               </p>
             </div>
@@ -179,7 +179,7 @@ export default function DownloadInspectorDialog({
               style={{ background: 'rgba(240,138,126,0.08)', border: '1px solid rgba(240,138,126,0.25)' }}
             >
               <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" style={{ color: 'var(--danger)' }} strokeWidth={1.5} />
-              <p style={{ fontSize: '13px', color: 'var(--danger)' }}>{analyzeError}</p>
+              <p style={{ fontSize: 'var(--fs-base)', color: 'var(--danger)' }}>{analyzeError}</p>
             </div>
           )}
 
@@ -200,15 +200,15 @@ export default function DownloadInspectorDialog({
                 <div className="flex-1 min-w-0 flex flex-col gap-1.5">
                   <h3
                     className="line-clamp-2 leading-snug"
-                    style={{ fontSize: '15px', fontWeight: 600, color: 'var(--text)' }}
+                    style={{ fontSize: 'var(--fs-md)', fontWeight: 600, color: 'var(--text)' }}
                   >
                     {analyzedData.title || 'Media collection'}
                   </h3>
-                  <p style={{ fontSize: '12px', color: 'var(--text-3)' }}>
+                  <p style={{ fontSize: 'var(--fs-sm)', color: 'var(--text-3)' }}>
                     {analyzedData.count ? `${analyzedData.count} items detected` : 'Batch download'}
                     {' · '}Images, GIFs &amp; videos
                   </p>
-                  <p className="line-clamp-2 mt-1" style={{ fontSize: '12px', color: 'var(--text-3)', lineHeight: 1.5 }}>
+                  <p className="line-clamp-2 mt-1" style={{ fontSize: 'var(--fs-sm)', color: 'var(--text-3)', lineHeight: 1.5 }}>
                     All original full-resolution items will be downloaded to your folder.
                   </p>
                 </div>
@@ -216,7 +216,7 @@ export default function DownloadInspectorDialog({
 
               {/* Download limit */}
               <div className="flex items-center gap-3">
-                <label style={{ fontSize: '13px', color: 'var(--text-2)', whiteSpace: 'nowrap' }}>
+                <label style={{ fontSize: 'var(--fs-base)', color: 'var(--text-2)', whiteSpace: 'nowrap' }}>
                   Download limit
                 </label>
                 <select
@@ -227,7 +227,7 @@ export default function DownloadInspectorDialog({
                     background: 'var(--raised)',
                     border: '1px solid var(--border-strong)',
                     color: 'var(--text)',
-                    fontSize: '12px',
+                    fontSize: 'var(--fs-sm)',
                     fontFamily: '"Geist Mono", monospace',
                     padding: '5px 8px',
                   }}
@@ -261,12 +261,12 @@ export default function DownloadInspectorDialog({
                 <div className="flex-1 min-w-0 flex flex-col gap-1">
                   <h3
                     className="line-clamp-2 leading-snug"
-                    style={{ fontSize: '15px', fontWeight: 600, color: 'var(--text)' }}
+                    style={{ fontSize: 'var(--fs-md)', fontWeight: 600, color: 'var(--text)' }}
                   >
                     {analyzedData.title || 'Untitled'}
                   </h3>
                   {/* Meta line */}
-                  <p style={{ fontSize: '12px', color: 'var(--text-3)', fontFamily: '"Geist Mono", monospace' }}>
+                  <p style={{ fontSize: 'var(--fs-sm)', color: 'var(--text-3)', fontFamily: '"Geist Mono", monospace' }}>
                     {[
                       analyzedData.channel,
                       analyzedData.duration && `${Math.floor(analyzedData.duration / 60)}:${String(analyzedData.duration % 60).padStart(2, '0')}`,
@@ -279,7 +279,7 @@ export default function DownloadInspectorDialog({
                   {analyzedData.description && (
                     <p
                       className="line-clamp-2 mt-1"
-                      style={{ fontSize: '12px', color: 'var(--text-3)', lineHeight: 1.5, overflowWrap: 'break-word', wordBreak: 'break-word' }}
+                      style={{ fontSize: 'var(--fs-sm)', color: 'var(--text-3)', lineHeight: 1.5, overflowWrap: 'break-word', wordBreak: 'break-word' }}
                     >
                       {analyzedData.description}
                     </p>
@@ -315,7 +315,7 @@ export default function DownloadInspectorDialog({
                       style={{
                         height: '32px',
                         padding: '0 14px',
-                        fontSize: '13px',
+                        fontSize: 'var(--fs-base)',
                         fontWeight: isActive ? 600 : 400,
                         background: isActive ? 'var(--surface)' : 'transparent',
                         color: isActive ? 'var(--text)' : 'var(--text-3)',
@@ -368,7 +368,7 @@ export default function DownloadInspectorDialog({
                         />
                         <span
                           style={{
-                            fontSize: '13px',
+                            fontSize: 'var(--fs-base)',
                             fontWeight: isSelected ? 500 : 400,
                             color: isSelected ? 'var(--text)' : 'var(--text-2)',
                           }}
@@ -380,7 +380,7 @@ export default function DownloadInspectorDialog({
                       {/* Right: ext · size */}
                       <div
                         className="shrink-0 font-['Geist_Mono'] tabular-nums"
-                        style={{ fontSize: '11px', color: 'var(--text-3)' }}
+                        style={{ fontSize: 'var(--fs-xs)', color: 'var(--text-3)' }}
                       >
                         {[extLabel, opt.size_bytes ? fmtBytes(opt.size_bytes) : null].filter(Boolean).join(' · ')}
                       </div>
@@ -405,7 +405,7 @@ export default function DownloadInspectorDialog({
           <div className="flex items-center gap-1.5 min-w-0 overflow-hidden">
             <span
               className="font-['Geist_Mono'] truncate tabular-nums shrink"
-              style={{ fontSize: '11px', color: 'var(--text-3)', maxWidth: '200px' }}
+              style={{ fontSize: 'var(--fs-xs)', color: 'var(--text-3)', maxWidth: '200px' }}
               title={outputDir}
             >
               {truncPath(outputDir)}
@@ -415,7 +415,7 @@ export default function DownloadInspectorDialog({
                 type="button"
                 onClick={() => api.openOutputFolder(outputDir).catch(() => {})}
                 className="transition-colors duration-150 shrink-0 whitespace-nowrap"
-                style={{ fontSize: '11px', color: 'var(--accent)' }}
+                style={{ fontSize: 'var(--fs-xs)', color: 'var(--accent)' }}
               >
                 Change
               </button>
@@ -430,7 +430,7 @@ export default function DownloadInspectorDialog({
               className="rounded-[6px] transition-colors duration-150 active:scale-[0.97]"
               style={{
                 height: '36px', padding: '0 14px',
-                fontSize: '13px',
+                fontSize: 'var(--fs-base)',
                 color: 'var(--text-2)',
                 background: 'transparent',
                 border: '1px solid var(--border)',
@@ -448,7 +448,7 @@ export default function DownloadInspectorDialog({
                 className="rounded-[6px] transition-colors duration-150 active:scale-[0.97] disabled:opacity-40 disabled:cursor-not-allowed"
                 style={{
                   height: '36px', padding: '0 14px',
-                  fontSize: '13px',
+                  fontSize: 'var(--fs-base)',
                   color: 'var(--text-2)',
                   background: 'var(--raised)',
                   border: '1px solid var(--border)',
@@ -464,7 +464,7 @@ export default function DownloadInspectorDialog({
               className="rounded-[6px] font-semibold flex items-center gap-2 transition-colors duration-150 active:scale-[0.97] disabled:opacity-40 disabled:cursor-not-allowed"
               style={{
                 height: '36px', padding: '0 16px',
-                fontSize: '13px',
+                fontSize: 'var(--fs-base)',
                 background: 'var(--accent)',
                 color: 'var(--on-accent)',
               }}
