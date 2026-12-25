@@ -254,7 +254,7 @@ export default function DownloaderView({
                   width: '180px',
                   paddingLeft: '28px',
                   paddingRight: searchQuery ? '24px' : '8px',
-                  fontSize: 'var(--fs-sm)',
+                  fontSize: 'var(--fs-base)',
                   color: 'var(--text)',
                   background: 'var(--surface)',
                   border: '1px solid var(--border)',
@@ -282,7 +282,7 @@ export default function DownloaderView({
                 style={{
                   height: '32px',
                   padding: '0 10px',
-                  fontSize: 'var(--fs-sm)',
+                  fontSize: 'var(--fs-base)',
                   color: 'var(--text-2)',
                   background: 'var(--surface)',
                   border: '1px solid var(--border)',
@@ -302,7 +302,7 @@ export default function DownloaderView({
                 style={{
                   height: '32px',
                   padding: '0 10px',
-                  fontSize: 'var(--fs-sm)',
+                  fontSize: 'var(--fs-base)',
                   color: isQueuePaused ? 'var(--accent)' : 'var(--text-2)',
                   background: 'var(--surface)',
                   border: '1px solid var(--border)',
@@ -323,7 +323,7 @@ export default function DownloaderView({
                 style={{
                   height: '32px',
                   padding: '0 10px',
-                  fontSize: 'var(--fs-sm)',
+                  fontSize: 'var(--fs-base)',
                   color: nightOwlEnabled ? 'var(--accent)' : 'var(--text-3)',
                   background: 'var(--surface)',
                   border: '1px solid var(--border)',
@@ -359,7 +359,7 @@ export default function DownloaderView({
               <button
                 type="button"
                 onClick={handleClearSection}
-                className="transition-colors duration-150 text-[length:var(--fs-sm)] whitespace-nowrap ml-1"
+                className="transition-colors duration-150 text-[length:var(--fs-base)] whitespace-nowrap ml-1"
                 style={{ color: 'var(--text-3)' }}
                 onMouseEnter={(e) => { e.currentTarget.style.color = 'var(--text-2)'; }}
                 onMouseLeave={(e) => { e.currentTarget.style.color = 'var(--text-3)'; }}
@@ -493,7 +493,7 @@ export default function DownloaderView({
                     {/* Title + Mono Meta */}
                     <div className="flex-1 min-w-0">
                       <span
-                        className="block truncate text-[length:var(--fs-base)] font-medium leading-tight"
+                        className="block truncate text-[length:var(--fs-md)] font-medium leading-tight"
                         style={{ color: 'var(--text)' }}
                         title={item.filename || item.url}
                       >
@@ -699,7 +699,7 @@ export default function DownloaderView({
                               api.openFile(filePath);
                             }
                           }}
-                          className="h-7 px-3 rounded-[4px] flex items-center gap-1.5 text-[length:var(--fs-sm)] font-medium transition-colors active:scale-[0.97]"
+                          className="h-8 px-3 rounded-[4px] flex items-center gap-1.5 text-[length:var(--fs-base)] font-medium transition-colors active:scale-[0.97]"
                           style={{
                             background: 'var(--raised)',
                             border: '1px solid var(--border-strong)',
@@ -716,7 +716,7 @@ export default function DownloaderView({
                         <button
                           type="button"
                           onClick={() => onRetryDownload(item.id)}
-                          className="h-7 px-3 rounded-[4px] flex items-center gap-1.5 text-[length:var(--fs-sm)] font-medium transition-colors active:scale-[0.97]"
+                          className="h-8 px-3 rounded-[4px] flex items-center gap-1.5 text-[length:var(--fs-base)] font-medium transition-colors active:scale-[0.97]"
                           style={{
                             background: 'var(--raised)',
                             border: '1px solid var(--border-strong)',
@@ -734,7 +734,7 @@ export default function DownloaderView({
                           <button
                             type="button"
                             onClick={() => handleStartScheduledNow(item.jobId || item.id)}
-                            className="h-7 px-3 rounded-[4px] flex items-center gap-1.5 text-[length:var(--fs-sm)] font-medium transition-colors active:scale-[0.97]"
+                            className="h-8 px-3 rounded-[4px] flex items-center gap-1.5 text-[length:var(--fs-base)] font-medium transition-colors active:scale-[0.97]"
                             style={{
                               background: 'var(--accent)',
                               color: 'var(--on-accent)',

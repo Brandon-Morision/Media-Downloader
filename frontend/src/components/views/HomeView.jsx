@@ -97,7 +97,7 @@ function RecentCard({ item, onOpenPlayer, onOpenGallery }) {
           <div
             className={`absolute top-2 left-2 z-10 px-2 py-0.5 rounded-[4px]
               bg-black/70 border border-[var(--border-strong)]
-              text-[length:var(--fs-2xs)] font-['Geist_Mono'] font-medium flex items-center gap-1 ${badge.cls}`}
+              text-[length:var(--fs-xs)] font-['Geist_Mono'] font-medium flex items-center gap-1 ${badge.cls}`}
           >
             <badge.icon className="w-3 h-3" />
             <span>{bundle.count} {badge.label}</span>
@@ -107,7 +107,7 @@ function RecentCard({ item, onOpenPlayer, onOpenGallery }) {
         {/* Duration badge */}
         {!badge && item.duration && (
           <span className="absolute bottom-2 right-2 z-10 px-1.5 py-0.5 rounded-[4px]
-            bg-black/75 border border-[var(--border)] text-[length:var(--fs-2xs)] font-['Geist_Mono'] font-medium text-white">
+            bg-black/75 border border-[var(--border)] text-[length:var(--fs-xs)] font-['Geist_Mono'] font-medium text-white">
             {item.duration}
           </span>
         )}
@@ -129,7 +129,7 @@ function RecentCard({ item, onOpenPlayer, onOpenGallery }) {
       {/* Info row */}
       <div className="flex flex-col px-3 pt-2 pb-3 gap-0.5 min-w-0">
         <span
-          className="text-[length:var(--fs-base)] font-medium truncate leading-tight text-[var(--text)]"
+          className="text-[length:var(--fs-md)] font-medium truncate leading-tight text-[var(--text)]"
           title={item.filename}
         >
           {item.filename}
@@ -140,7 +140,7 @@ function RecentCard({ item, onOpenPlayer, onOpenGallery }) {
               ? `${bundle.count} files · ${fmtBytes(item.sizeBytes)}`
               : (item.res || fmtBytes(item.sizeBytes))}
           </span>
-          <span className="text-[length:var(--fs-2xs)] font-['Geist_Mono'] text-[var(--text-3)] shrink-0 tabular-nums">
+          <span className="text-[length:var(--fs-xs)] font-['Geist_Mono'] text-[var(--text-3)] shrink-0 tabular-nums">
             {item.timeAgo || 'Recent'}
           </span>
         </div>
@@ -386,7 +386,7 @@ export default function HomeView({
         <section className="mt-10">
           <h2
             className="font-semibold mb-3"
-            style={{ fontSize: 'var(--fs-base)', color: 'var(--text-2)' }}
+            style={{ fontSize: 'var(--fs-lg)', color: 'var(--text-2)' }}
           >
             In progress
           </h2>
@@ -422,7 +422,7 @@ export default function HomeView({
                     <div className="flex-1 min-w-0">
                       <span
                         className="block truncate"
-                        style={{ fontSize: 'var(--fs-base)', color: 'var(--text)', fontWeight: 500 }}
+                        style={{ fontSize: 'var(--fs-md)', color: 'var(--text)', fontWeight: 500 }}
                         title={item.filename || item.url}
                       >
                         {item.filename || item.url || 'Downloading…'}
@@ -495,7 +495,7 @@ export default function HomeView({
         <div className="flex items-center justify-between gap-4 mb-4">
           <h2
             className="font-semibold flex items-center gap-2"
-            style={{ fontSize: 'var(--fs-base)', color: 'var(--text-2)' }}
+            style={{ fontSize: 'var(--fs-lg)', color: 'var(--text-2)' }}
           >
             Recent
             {displayItems.length > 0 && (

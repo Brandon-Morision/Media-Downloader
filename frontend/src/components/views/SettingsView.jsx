@@ -597,7 +597,7 @@ export default function SettingsView({
       {/* ── LEFT SUB-NAV (176px wide) ── */}
       <nav
         aria-label="Settings sub-navigation"
-        className="w-[176px] shrink-0 border-r border-[var(--border)] p-2 flex flex-col gap-1 overflow-y-auto"
+        className="w-[208px] min-[1600px]:w-[224px] shrink-0 border-r border-[var(--border)] p-2.5 flex flex-col gap-1 overflow-y-auto"
       >
         {SUB_NAV_ITEMS.map((item) => {
           const Icon = item.icon;
@@ -607,7 +607,7 @@ export default function SettingsView({
               key={item.id}
               type="button"
               onClick={() => setActiveTab(item.id)}
-              className={`w-full flex items-center gap-1.5 px-2 py-2 rounded-[6px] text-[length:var(--fs-base)] font-medium transition-colors text-left active:scale-[0.97] cursor-pointer ${
+              className={`w-full flex items-center gap-2 px-2.5 py-2 rounded-[6px] text-[length:var(--fs-md)] font-medium transition-colors text-left active:scale-[0.97] cursor-pointer ${
                 isActive
                   ? 'bg-[var(--surface-hover)] text-[var(--text)] font-semibold'
                   : 'text-[var(--text-2)] hover:text-[var(--text)] hover:bg-[var(--surface-hover)]/60'
@@ -619,7 +619,7 @@ export default function SettingsView({
                 }`}
                 strokeWidth={1.5}
               />
-              <span className="truncate">{item.label}</span>
+              <span className="leading-snug">{item.label}</span>
             </button>
           );
         })}
@@ -640,7 +640,7 @@ export default function SettingsView({
                 {/* Download location */}
                 <div className="flex items-center justify-between gap-4 px-4 py-3 min-h-[52px]">
                   <div className="flex flex-col min-w-0 pr-2">
-                    <span className="text-[length:var(--fs-base)] font-medium text-[var(--text)]">Download location</span>
+                    <span className="text-[length:var(--fs-md)] font-medium text-[var(--text)]">Download location</span>
                     <span className="text-[length:var(--fs-sm)] text-[var(--text-3)]">Folder where media is saved</span>
                   </div>
                   <div className="shrink-0 flex items-center gap-2">
@@ -650,7 +650,7 @@ export default function SettingsView({
                     <button
                       type="button"
                       onClick={handlePickFolder}
-                      className="h-7 px-3 rounded-[6px] bg-[var(--surface-hover)] hover:bg-[var(--raised)] text-[var(--text)] text-[length:var(--fs-sm)] font-medium border border-[var(--border)] transition-colors active:scale-[0.97] cursor-pointer"
+                      className="h-8 px-3 rounded-[6px] bg-[var(--surface-hover)] hover:bg-[var(--raised)] text-[var(--text)] text-[length:var(--fs-base)] font-medium border border-[var(--border)] transition-colors active:scale-[0.97] cursor-pointer"
                     >
                       Browse
                     </button>
@@ -660,14 +660,14 @@ export default function SettingsView({
                 {/* Default format */}
                 <div className="flex items-center justify-between gap-4 px-4 py-3 min-h-[52px]">
                   <div className="flex flex-col min-w-0 pr-2">
-                    <span className="text-[length:var(--fs-base)] font-medium text-[var(--text)]">Default format</span>
+                    <span className="text-[length:var(--fs-md)] font-medium text-[var(--text)]">Default format</span>
                     <span className="text-[length:var(--fs-sm)] text-[var(--text-3)]">Preset applied when inspecting media</span>
                   </div>
                   <div className="shrink-0 flex items-center">
                     <select
                       value={defaultFormat}
                       onChange={(e) => setDefaultFormat(e.target.value)}
-                      className="h-7 px-2.5 rounded-[6px] bg-[var(--surface-hover)] border border-[var(--border)] text-[var(--text)] text-[length:var(--fs-sm)] font-medium focus:outline-none focus:ring-1 focus:ring-[var(--accent)] cursor-pointer"
+                      className="h-8 px-2.5 rounded-[6px] bg-[var(--surface-hover)] border border-[var(--border)] text-[var(--text)] text-[length:var(--fs-base)] font-medium focus:outline-none focus:ring-1 focus:ring-[var(--accent)] cursor-pointer"
                     >
                       <option value="auto">Auto (Best Match)</option>
                       <option value="video">Best Video (MP4)</option>
@@ -680,7 +680,7 @@ export default function SettingsView({
                 {/* Clipboard detection */}
                 <div className="flex items-center justify-between gap-4 px-4 py-3 min-h-[52px]">
                   <div className="flex flex-col min-w-0 pr-2">
-                    <span className="text-[length:var(--fs-base)] font-medium text-[var(--text)]">Auto-detect clipboard links</span>
+                    <span className="text-[length:var(--fs-md)] font-medium text-[var(--text)]">Auto-detect clipboard links</span>
                     <span className="text-[length:var(--fs-sm)] text-[var(--text-3)]">Prompt automatically when a video or audio link is copied</span>
                   </div>
                   <div className="shrink-0 flex items-center">
@@ -699,7 +699,7 @@ export default function SettingsView({
                 {/* Prevent sleep */}
                 <div className="flex items-center justify-between gap-4 px-4 py-3 min-h-[52px]">
                   <div className="flex flex-col min-w-0 pr-2">
-                    <span className="text-[length:var(--fs-base)] font-medium text-[var(--text)]">Prevent sleep while downloading</span>
+                    <span className="text-[length:var(--fs-md)] font-medium text-[var(--text)]">Prevent sleep while downloading</span>
                     <span className="text-[length:var(--fs-sm)] text-[var(--text-3)]">Keep Windows awake during active downloads</span>
                   </div>
                   <div className="shrink-0 flex items-center">
@@ -723,14 +723,14 @@ export default function SettingsView({
                 <div className="bg-[var(--surface)] border border-[var(--border)] rounded-[12px] divide-y divide-[var(--border)] overflow-hidden">
                   <div className="flex items-center justify-between gap-4 px-4 py-3 min-h-[52px]">
                     <div className="flex flex-col min-w-0 pr-2">
-                      <span className="text-[length:var(--fs-base)] font-medium text-[var(--text)]">Open download directory</span>
+                      <span className="text-[length:var(--fs-md)] font-medium text-[var(--text)]">Open download directory</span>
                       <span className="text-[length:var(--fs-sm)] text-[var(--text-3)]">Reveal saved media in File Explorer</span>
                     </div>
                     <div className="shrink-0 flex items-center">
                       <button
                         type="button"
                         onClick={() => api.openOutputFolder(outputDir)}
-                        className="h-7 px-3 rounded-[6px] bg-[var(--surface-hover)] hover:bg-[var(--raised)] text-[var(--text)] text-[length:var(--fs-sm)] font-medium border border-[var(--border)] transition-colors active:scale-[0.97] cursor-pointer"
+                        className="h-8 px-3 rounded-[6px] bg-[var(--surface-hover)] hover:bg-[var(--raised)] text-[var(--text)] text-[length:var(--fs-base)] font-medium border border-[var(--border)] transition-colors active:scale-[0.97] cursor-pointer"
                       >
                         Open folder
                       </button>
@@ -739,7 +739,7 @@ export default function SettingsView({
 
                   <div className="flex items-center justify-between gap-4 px-4 py-3 min-h-[52px]">
                     <div className="flex flex-col min-w-0 pr-2">
-                      <span className="text-[length:var(--fs-base)] font-medium text-[var(--text)]">Salvage quarantined history</span>
+                      <span className="text-[length:var(--fs-md)] font-medium text-[var(--text)]">Salvage quarantined history</span>
                       <span className="text-[length:var(--fs-sm)] text-[var(--text-3)]">Recover entries from quarantined history backups</span>
                     </div>
                     <div className="shrink-0 flex items-center">
@@ -753,7 +753,7 @@ export default function SettingsView({
                             onShowToast(res?.error || 'No quarantined history to restore', false);
                           }
                         }}
-                        className="h-7 px-3 rounded-[6px] bg-[var(--surface-hover)] hover:bg-[var(--raised)] text-[var(--text)] text-[length:var(--fs-sm)] font-medium border border-[var(--border)] transition-colors active:scale-[0.97] cursor-pointer"
+                        className="h-8 px-3 rounded-[6px] bg-[var(--surface-hover)] hover:bg-[var(--raised)] text-[var(--text)] text-[length:var(--fs-base)] font-medium border border-[var(--border)] transition-colors active:scale-[0.97] cursor-pointer"
                       >
                         Salvage history
                       </button>
@@ -762,7 +762,7 @@ export default function SettingsView({
 
                   <div className="flex items-center justify-between gap-4 px-4 py-3 min-h-[52px]">
                     <div className="flex flex-col min-w-0 pr-2">
-                      <span className="text-[length:var(--fs-base)] font-medium text-[var(--text)]">Clear download history</span>
+                      <span className="text-[length:var(--fs-md)] font-medium text-[var(--text)]">Clear download history</span>
                       <span className="text-[length:var(--fs-sm)] text-[var(--text-3)]">Remove finished records from history (files remain intact)</span>
                     </div>
                     <div className="shrink-0 flex items-center">
@@ -772,7 +772,7 @@ export default function SettingsView({
                           await api.clearHistory();
                           onShowToast('History cleared');
                         }}
-                        className="h-7 px-3 rounded-[6px] bg-transparent hover:bg-[rgba(240,138,126,0.1)] text-[var(--danger)] text-[length:var(--fs-sm)] font-medium border border-[rgba(240,138,126,0.25)] transition-colors active:scale-[0.97] cursor-pointer"
+                        className="h-8 px-3 rounded-[6px] bg-transparent hover:bg-[rgba(240,138,126,0.1)] text-[var(--danger)] text-[length:var(--fs-base)] font-medium border border-[rgba(240,138,126,0.25)] transition-colors active:scale-[0.97] cursor-pointer"
                       >
                         Clear history
                       </button>
@@ -837,7 +837,7 @@ export default function SettingsView({
                 {/* Desktop notifications */}
                 <div className="flex items-center justify-between gap-4 px-4 py-3 min-h-[52px]">
                   <div className="flex flex-col min-w-0 pr-2">
-                    <span className="text-[length:var(--fs-base)] font-medium text-[var(--text)]">Desktop notifications</span>
+                    <span className="text-[length:var(--fs-md)] font-medium text-[var(--text)]">Desktop notifications</span>
                     <span className="text-[length:var(--fs-sm)] text-[var(--text-3)]">Send Windows notifications when downloads complete</span>
                   </div>
                   <div className="shrink-0 flex items-center">
@@ -857,7 +857,7 @@ export default function SettingsView({
                 {/* Clipboard prompt toasts */}
                 <div className="flex items-center justify-between gap-4 px-4 py-3 min-h-[52px]">
                   <div className="flex flex-col min-w-0 pr-2">
-                    <span className="text-[length:var(--fs-base)] font-medium text-[var(--text)]">Clipboard prompt toasts</span>
+                    <span className="text-[length:var(--fs-md)] font-medium text-[var(--text)]">Clipboard prompt toasts</span>
                     <span className="text-[length:var(--fs-sm)] text-[var(--text-3)]">Display quick toast when a media link is copied</span>
                   </div>
                   <div className="shrink-0 flex items-center">
@@ -876,7 +876,7 @@ export default function SettingsView({
                 {/* Error alerts */}
                 <div className="flex items-center justify-between gap-4 px-4 py-3 min-h-[52px]">
                   <div className="flex flex-col min-w-0 pr-2">
-                    <span className="text-[length:var(--fs-base)] font-medium text-[var(--text)]">Error alerts</span>
+                    <span className="text-[length:var(--fs-md)] font-medium text-[var(--text)]">Error alerts</span>
                     <span className="text-[length:var(--fs-sm)] text-[var(--text-3)]">Notify immediately when a download fails</span>
                   </div>
                   <div className="shrink-0 flex items-center">
@@ -895,7 +895,7 @@ export default function SettingsView({
                 {/* Sound on completion */}
                 <div className="flex items-center justify-between gap-4 px-4 py-3 min-h-[52px]">
                   <div className="flex flex-col min-w-0 pr-2">
-                    <span className="text-[length:var(--fs-base)] font-medium text-[var(--text)]">Sound on completion</span>
+                    <span className="text-[length:var(--fs-md)] font-medium text-[var(--text)]">Sound on completion</span>
                     <span className="text-[length:var(--fs-sm)] text-[var(--text-3)]">Play a subtle audio cue when downloads finish</span>
                   </div>
                   <div className="shrink-0 flex items-center">
@@ -914,7 +914,7 @@ export default function SettingsView({
                 {/* Test notification */}
                 <div className="flex items-center justify-between gap-4 px-4 py-3 min-h-[52px]">
                   <div className="flex flex-col min-w-0 pr-2">
-                    <span className="text-[length:var(--fs-base)] font-medium text-[var(--text)]">Test notification</span>
+                    <span className="text-[length:var(--fs-md)] font-medium text-[var(--text)]">Test notification</span>
                     <span className="text-[length:var(--fs-sm)] text-[var(--text-3)]">Trigger a sample Windows notification</span>
                   </div>
                   <div className="shrink-0 flex items-center">
@@ -930,7 +930,7 @@ export default function SettingsView({
                         );
                         onShowToast('Windows notification sent');
                       }}
-                      className="h-7 px-3 rounded-[6px] bg-[var(--surface-hover)] hover:bg-[var(--raised)] text-[var(--text)] text-[length:var(--fs-sm)] font-medium border border-[var(--border)] transition-colors active:scale-[0.97] cursor-pointer"
+                      className="h-8 px-3 rounded-[6px] bg-[var(--surface-hover)] hover:bg-[var(--raised)] text-[var(--text)] text-[length:var(--fs-base)] font-medium border border-[var(--border)] transition-colors active:scale-[0.97] cursor-pointer"
                     >
                       Send test toast
                     </button>
@@ -953,14 +953,14 @@ export default function SettingsView({
                 {/* Visualizer style */}
                 <div className="flex items-center justify-between gap-4 px-4 py-3 min-h-[52px]">
                   <div className="flex flex-col min-w-0 pr-2">
-                    <span className="text-[length:var(--fs-base)] font-medium text-[var(--text)]">Visualizer style</span>
+                    <span className="text-[length:var(--fs-md)] font-medium text-[var(--text)]">Visualizer style</span>
                     <span className="text-[length:var(--fs-sm)] text-[var(--text-3)]">Audio frequency spectrum response</span>
                   </div>
                   <div className="shrink-0 flex items-center">
                     <select
                       value={playerSettings.visualizer_style}
                       onChange={(e) => handleUpdatePlayerSetting('visualizer_style', e.target.value)}
-                      className="h-7 px-2.5 rounded-[6px] bg-[var(--surface-hover)] border border-[var(--border)] text-[var(--text)] text-[length:var(--fs-sm)] font-medium focus:outline-none focus:ring-1 focus:ring-[var(--accent)] cursor-pointer"
+                      className="h-8 px-2.5 rounded-[6px] bg-[var(--surface-hover)] border border-[var(--border)] text-[var(--text)] text-[length:var(--fs-base)] font-medium focus:outline-none focus:ring-1 focus:ring-[var(--accent)] cursor-pointer"
                     >
                       <option value="bars">Bars (Default)</option>
                       <option value="waveform">Waveform</option>
@@ -973,14 +973,14 @@ export default function SettingsView({
                 {/* Background mode */}
                 <div className="flex items-center justify-between gap-4 px-4 py-3 min-h-[52px]">
                   <div className="flex flex-col min-w-0 pr-2">
-                    <span className="text-[length:var(--fs-base)] font-medium text-[var(--text)]">Background mode</span>
+                    <span className="text-[length:var(--fs-md)] font-medium text-[var(--text)]">Background mode</span>
                     <span className="text-[length:var(--fs-sm)] text-[var(--text-3)]">Full-screen backdrop treatment</span>
                   </div>
                   <div className="shrink-0 flex items-center">
                     <select
                       value={playerSettings.background_mode}
                       onChange={(e) => handleUpdatePlayerSetting('background_mode', e.target.value)}
-                      className="h-7 px-2.5 rounded-[6px] bg-[var(--surface-hover)] border border-[var(--border)] text-[var(--text)] text-[length:var(--fs-sm)] font-medium focus:outline-none focus:ring-1 focus:ring-[var(--accent)] cursor-pointer"
+                      className="h-8 px-2.5 rounded-[6px] bg-[var(--surface-hover)] border border-[var(--border)] text-[var(--text)] text-[length:var(--fs-base)] font-medium focus:outline-none focus:ring-1 focus:ring-[var(--accent)] cursor-pointer"
                     >
                       <option value="blurred">Blurred Art (Default)</option>
                       <option value="full_bleed">Full-bleed Art</option>
@@ -993,14 +993,14 @@ export default function SettingsView({
                 {/* Album art display */}
                 <div className="flex items-center justify-between gap-4 px-4 py-3 min-h-[52px]">
                   <div className="flex flex-col min-w-0 pr-2">
-                    <span className="text-[length:var(--fs-base)] font-medium text-[var(--text)]">Album art display</span>
+                    <span className="text-[length:var(--fs-md)] font-medium text-[var(--text)]">Album art display</span>
                     <span className="text-[length:var(--fs-sm)] text-[var(--text-3)]">Foreground album card presentation</span>
                   </div>
                   <div className="shrink-0 flex items-center">
                     <select
                       value={playerSettings.art_display}
                       onChange={(e) => handleUpdatePlayerSetting('art_display', e.target.value)}
-                      className="h-7 px-2.5 rounded-[6px] bg-[var(--surface-hover)] border border-[var(--border)] text-[var(--text)] text-[length:var(--fs-sm)] font-medium focus:outline-none focus:ring-1 focus:ring-[var(--accent)] cursor-pointer"
+                      className="h-8 px-2.5 rounded-[6px] bg-[var(--surface-hover)] border border-[var(--border)] text-[var(--text)] text-[length:var(--fs-base)] font-medium focus:outline-none focus:ring-1 focus:ring-[var(--accent)] cursor-pointer"
                     >
                       <option value="card">Centered Card (Default)</option>
                       <option value="full_bleed">Full-bleed Only</option>
@@ -1011,7 +1011,7 @@ export default function SettingsView({
                 {/* Dynamic art colors */}
                 <div className="flex items-center justify-between gap-4 px-4 py-3 min-h-[52px]">
                   <div className="flex flex-col min-w-0 pr-2">
-                    <span className="text-[length:var(--fs-base)] font-medium text-[var(--text)]">Dynamic art colors</span>
+                    <span className="text-[length:var(--fs-md)] font-medium text-[var(--text)]">Dynamic art colors</span>
                     <span className="text-[length:var(--fs-sm)] text-[var(--text-3)]">Extract vibrant accent and background colors per track</span>
                   </div>
                   <div className="shrink-0 flex items-center">
@@ -1026,7 +1026,7 @@ export default function SettingsView({
                 {/* Beat pulse */}
                 <div className="flex items-center justify-between gap-4 px-4 py-3 min-h-[52px]">
                   <div className="flex flex-col min-w-0 pr-2">
-                    <span className="text-[length:var(--fs-base)] font-medium text-[var(--text)]">Beat pulse</span>
+                    <span className="text-[length:var(--fs-md)] font-medium text-[var(--text)]">Beat pulse</span>
                     <span className="text-[length:var(--fs-sm)] text-[var(--text-3)]">Subtly pulse the album art card to kick drums and bass</span>
                   </div>
                   <div className="shrink-0 flex items-center gap-2">
@@ -1052,7 +1052,7 @@ export default function SettingsView({
                 {/* Sensitivity */}
                 <div className="flex items-center justify-between gap-4 px-4 py-3 min-h-[52px]">
                   <div className="flex flex-col min-w-0 pr-2">
-                    <span className="text-[length:var(--fs-base)] font-medium text-[var(--text)]">Sensitivity</span>
+                    <span className="text-[length:var(--fs-md)] font-medium text-[var(--text)]">Sensitivity</span>
                     <span className="text-[length:var(--fs-sm)] text-[var(--text-3)]">Audio amplitude response multiplier</span>
                   </div>
                   <div className="shrink-0 flex items-center gap-3">
@@ -1075,7 +1075,7 @@ export default function SettingsView({
                 {/* Smoothing */}
                 <div className="flex items-center justify-between gap-4 px-4 py-3 min-h-[52px]">
                   <div className="flex flex-col min-w-0 pr-2">
-                    <span className="text-[length:var(--fs-base)] font-medium text-[var(--text)]">Smoothing</span>
+                    <span className="text-[length:var(--fs-md)] font-medium text-[var(--text)]">Smoothing</span>
                     <span className="text-[length:var(--fs-sm)] text-[var(--text-3)]">Frequency response damping rate</span>
                   </div>
                   <div className="shrink-0 flex items-center gap-3">
@@ -1098,7 +1098,7 @@ export default function SettingsView({
                 {/* Frame rate */}
                 <div className="flex items-center justify-between gap-4 px-4 py-3 min-h-[52px]">
                   <div className="flex flex-col min-w-0 pr-2">
-                    <span className="text-[length:var(--fs-base)] font-medium text-[var(--text)]">Frame rate</span>
+                    <span className="text-[length:var(--fs-md)] font-medium text-[var(--text)]">Frame rate</span>
                     <span className="text-[length:var(--fs-sm)] text-[var(--text-3)]">Animation rendering target</span>
                   </div>
                   <div className="shrink-0 flex items-center gap-1.5">
@@ -1130,7 +1130,7 @@ export default function SettingsView({
                   {/* Audio exit */}
                   <div className="flex items-center justify-between gap-4 px-4 py-3 min-h-[52px]">
                     <div className="flex flex-col min-w-0 pr-2">
-                      <span className="text-[length:var(--fs-base)] font-medium text-[var(--text)]">When leaving fullscreen (audio)</span>
+                      <span className="text-[length:var(--fs-md)] font-medium text-[var(--text)]">When leaving fullscreen (audio)</span>
                       <span className="text-[length:var(--fs-sm)] text-[var(--text-3)]">Action when exiting full-screen audio playback</span>
                     </div>
                     <div className="shrink-0 flex items-center">
@@ -1143,7 +1143,7 @@ export default function SettingsView({
                           window.dispatchEvent(new Event('md-player-settings-changed'));
                           onShowToast(val === 'mini' ? 'Audio will switch to mini-player on leave' : 'Audio will exit on leave');
                         }}
-                        className="h-7 px-2.5 rounded-[6px] bg-[var(--surface-hover)] border border-[var(--border)] text-[var(--text)] text-[length:var(--fs-sm)] font-medium focus:outline-none focus:ring-1 focus:ring-[var(--accent)] cursor-pointer"
+                        className="h-8 px-2.5 rounded-[6px] bg-[var(--surface-hover)] border border-[var(--border)] text-[var(--text)] text-[length:var(--fs-base)] font-medium focus:outline-none focus:ring-1 focus:ring-[var(--accent)] cursor-pointer"
                       >
                         <option value="mini">Switch to mini-player</option>
                         <option value="exit">Exit player</option>
@@ -1154,7 +1154,7 @@ export default function SettingsView({
                   {/* Video exit */}
                   <div className="flex items-center justify-between gap-4 px-4 py-3 min-h-[52px]">
                     <div className="flex flex-col min-w-0 pr-2">
-                      <span className="text-[length:var(--fs-base)] font-medium text-[var(--text)]">When leaving fullscreen (video)</span>
+                      <span className="text-[length:var(--fs-md)] font-medium text-[var(--text)]">When leaving fullscreen (video)</span>
                       <span className="text-[length:var(--fs-sm)] text-[var(--text-3)]">Action when exiting full-screen video playback</span>
                     </div>
                     <div className="shrink-0 flex items-center">
@@ -1173,7 +1173,7 @@ export default function SettingsView({
                               : 'Video will prompt on leave'
                           );
                         }}
-                        className="h-7 px-2.5 rounded-[6px] bg-[var(--surface-hover)] border border-[var(--border)] text-[var(--text)] text-[length:var(--fs-sm)] font-medium focus:outline-none focus:ring-1 focus:ring-[var(--accent)] cursor-pointer"
+                        className="h-8 px-2.5 rounded-[6px] bg-[var(--surface-hover)] border border-[var(--border)] text-[var(--text)] text-[length:var(--fs-base)] font-medium focus:outline-none focus:ring-1 focus:ring-[var(--accent)] cursor-pointer"
                       >
                         <option value="ask">Ask every time</option>
                         <option value="mini">Switch to mini-player</option>
@@ -1185,7 +1185,7 @@ export default function SettingsView({
                   {/* Reset defaults */}
                   <div className="flex items-center justify-between gap-4 px-4 py-3 min-h-[52px]">
                     <div className="flex flex-col min-w-0 pr-2">
-                      <span className="text-[length:var(--fs-base)] font-medium text-[var(--text)]">Reset player settings</span>
+                      <span className="text-[length:var(--fs-md)] font-medium text-[var(--text)]">Reset player settings</span>
                       <span className="text-[length:var(--fs-sm)] text-[var(--text-3)]">Restore visualizer and exit behavior to defaults</span>
                     </div>
                     <div className="shrink-0 flex items-center">
@@ -1212,7 +1212,7 @@ export default function SettingsView({
                           window.dispatchEvent(new Event('md-player-settings-changed'));
                           onShowToast('Player settings restored to defaults');
                         }}
-                        className="h-7 px-3 rounded-[6px] bg-[var(--surface-hover)] hover:bg-[var(--raised)] text-[var(--text)] text-[length:var(--fs-sm)] font-medium border border-[var(--border)] transition-colors active:scale-[0.97] cursor-pointer flex items-center gap-1.5"
+                        className="h-8 px-3 rounded-[6px] bg-[var(--surface-hover)] hover:bg-[var(--raised)] text-[var(--text)] text-[length:var(--fs-base)] font-medium border border-[var(--border)] transition-colors active:scale-[0.97] cursor-pointer flex items-center gap-1.5"
                       >
                         <RotateCcw className="w-3.5 h-3.5" />
                         <span>Reset to defaults</span>
@@ -1237,7 +1237,7 @@ export default function SettingsView({
                     type="button"
                     onClick={handleCheckAllUpdates}
                     disabled={isCheckingAll || isAutoUpdatingAll}
-                    className="h-7 px-3 rounded-[6px] bg-[var(--surface-hover)] hover:bg-[var(--raised)] disabled:opacity-50 text-[var(--text)] text-[length:var(--fs-sm)] font-medium border border-[var(--border)] transition-colors active:scale-[0.97] flex items-center gap-1.5 cursor-pointer"
+                    className="h-8 px-3 rounded-[6px] bg-[var(--surface-hover)] hover:bg-[var(--raised)] disabled:opacity-50 text-[var(--text)] text-[length:var(--fs-base)] font-medium border border-[var(--border)] transition-colors active:scale-[0.97] flex items-center gap-1.5 cursor-pointer"
                   >
                     <RefreshCw className={`w-3.5 h-3.5 ${isCheckingAll ? 'animate-spin text-[var(--accent)]' : ''}`} />
                     <span>{isCheckingAll ? 'Checking…' : 'Check all'}</span>
@@ -1246,7 +1246,7 @@ export default function SettingsView({
                     type="button"
                     onClick={handleAutoUpdateAll}
                     disabled={isAutoUpdatingAll || isCheckingAll}
-                    className="h-7 px-3 rounded-[6px] bg-[var(--accent)] hover:opacity-95 disabled:opacity-50 text-[var(--on-accent)] text-[length:var(--fs-sm)] font-semibold transition-opacity active:scale-[0.97] flex items-center gap-1.5 cursor-pointer"
+                    className="h-8 px-3 rounded-[6px] bg-[var(--accent)] hover:opacity-95 disabled:opacity-50 text-[var(--on-accent)] text-[length:var(--fs-base)] font-semibold transition-opacity active:scale-[0.97] flex items-center gap-1.5 cursor-pointer"
                   >
                     <Zap className="w-3.5 h-3.5" />
                     <span>{isAutoUpdatingAll ? 'Updating…' : 'Auto-update all'}</span>
@@ -1265,7 +1265,7 @@ export default function SettingsView({
               <div className="bg-[var(--surface)] border border-[var(--border)] rounded-[12px] divide-y divide-[var(--border)] overflow-hidden">
                 <div className="flex items-center justify-between gap-4 px-4 py-3 min-h-[52px]">
                   <div className="flex flex-col min-w-0 pr-2">
-                    <span className="text-[length:var(--fs-base)] font-medium text-[var(--text)]">Auto-update engines in background</span>
+                    <span className="text-[length:var(--fs-md)] font-medium text-[var(--text)]">Auto-update engines in background</span>
                     <span className="text-[length:var(--fs-sm)] text-[var(--text-3)]">Automatically install extractor component updates</span>
                   </div>
                   <div className="shrink-0 flex items-center">
@@ -1283,7 +1283,7 @@ export default function SettingsView({
 
                 <div className="flex items-center justify-between gap-4 px-4 py-3 min-h-[52px]">
                   <div className="flex flex-col min-w-0 pr-2">
-                    <span className="text-[length:var(--fs-base)] font-medium text-[var(--text)]">Check for updates on launch</span>
+                    <span className="text-[length:var(--fs-md)] font-medium text-[var(--text)]">Check for updates on launch</span>
                     <span className="text-[length:var(--fs-sm)] text-[var(--text-3)]">Scan upstream repositories on application startup</span>
                   </div>
                   <div className="shrink-0 flex items-center">
@@ -1321,7 +1321,7 @@ export default function SettingsView({
                         <button
                           type="button"
                           onClick={handleInstallApp}
-                          className="h-7 px-3 rounded-[6px] bg-[var(--accent)] hover:opacity-95 text-[var(--on-accent)] text-[length:var(--fs-sm)] font-semibold transition-opacity active:scale-[0.97] flex items-center gap-1.5 cursor-pointer"
+                          className="h-8 px-3 rounded-[6px] bg-[var(--accent)] hover:opacity-95 text-[var(--on-accent)] text-[length:var(--fs-base)] font-semibold transition-opacity active:scale-[0.97] flex items-center gap-1.5 cursor-pointer"
                         >
                           <Zap className="w-3.5 h-3.5" />
                           <span>Install and relaunch</span>
@@ -1332,7 +1332,7 @@ export default function SettingsView({
                             type="button"
                             onClick={handleDownloadApp}
                             disabled={appState.downloading}
-                            className="h-7 px-3 rounded-[6px] bg-[var(--accent)] hover:opacity-95 text-[var(--on-accent)] text-[length:var(--fs-sm)] font-semibold transition-opacity active:scale-[0.97] flex items-center gap-1.5 cursor-pointer"
+                            className="h-8 px-3 rounded-[6px] bg-[var(--accent)] hover:opacity-95 text-[var(--on-accent)] text-[length:var(--fs-base)] font-semibold transition-opacity active:scale-[0.97] flex items-center gap-1.5 cursor-pointer"
                           >
                             <Download className="w-3.5 h-3.5" />
                             <span>Download v{appState.info.latest_version}</span>
@@ -1345,7 +1345,7 @@ export default function SettingsView({
                               onShowToast('Opening release page…');
                               api.openUrlExternal(url);
                             }}
-                            className="h-7 px-3 rounded-[6px] bg-[var(--surface-hover)] hover:bg-[var(--raised)] text-[var(--text)] text-[length:var(--fs-sm)] font-medium border border-[var(--border)] transition-colors active:scale-[0.97] flex items-center gap-1.5 cursor-pointer"
+                            className="h-8 px-3 rounded-[6px] bg-[var(--surface-hover)] hover:bg-[var(--raised)] text-[var(--text)] text-[length:var(--fs-base)] font-medium border border-[var(--border)] transition-colors active:scale-[0.97] flex items-center gap-1.5 cursor-pointer"
                           >
                             <ExternalLink className="w-3.5 h-3.5" />
                             <span>View on GitHub</span>
@@ -1356,7 +1356,7 @@ export default function SettingsView({
                           type="button"
                           onClick={handleCheckApp}
                           disabled={appState.checking || appState.downloading || isCheckingAll}
-                          className="h-7 px-3 rounded-[6px] bg-[var(--surface-hover)] hover:bg-[var(--raised)] disabled:opacity-50 text-[var(--text)] text-[length:var(--fs-sm)] font-medium border border-[var(--border)] transition-colors active:scale-[0.97] flex items-center gap-1.5 cursor-pointer"
+                          className="h-8 px-3 rounded-[6px] bg-[var(--surface-hover)] hover:bg-[var(--raised)] disabled:opacity-50 text-[var(--text)] text-[length:var(--fs-base)] font-medium border border-[var(--border)] transition-colors active:scale-[0.97] flex items-center gap-1.5 cursor-pointer"
                         >
                           <RefreshCw className={`w-3.5 h-3.5 ${appState.checking || isCheckingAll ? 'animate-spin text-[var(--accent)]' : ''}`} />
                           <span>{appState.checking || isCheckingAll ? 'Checking…' : 'Check'}</span>
@@ -1393,7 +1393,7 @@ export default function SettingsView({
                         <div className="flex items-center justify-between gap-4">
                           <div className="flex flex-col min-w-0 pr-2">
                             <div className="flex items-center gap-2">
-                              <span className="text-[length:var(--fs-base)] font-medium text-[var(--text)]">{engine.name}</span>
+                              <span className="text-[length:var(--fs-md)] font-medium text-[var(--text)]">{engine.name}</span>
                               {isUserTool !== undefined && (
                                 <span className="font-mono text-[length:var(--fs-2xs)] text-[var(--text-3)] bg-[var(--surface-hover)] px-1 rounded-[4px] border border-[var(--border)]">
                                   {isUserTool ? 'Patch' : 'Core'}
@@ -1408,7 +1408,7 @@ export default function SettingsView({
                               type="button"
                               onClick={() => handleCheckSingleEngine(engine.id)}
                               disabled={state.checking || state.updating || isCheckingAll}
-                              className="h-7 px-3 rounded-[6px] bg-[var(--surface-hover)] hover:bg-[var(--raised)] disabled:opacity-50 text-[var(--text)] text-[length:var(--fs-sm)] font-medium border border-[var(--border)] transition-colors active:scale-[0.97] flex items-center gap-1.5 cursor-pointer"
+                              className="h-8 px-3 rounded-[6px] bg-[var(--surface-hover)] hover:bg-[var(--raised)] disabled:opacity-50 text-[var(--text)] text-[length:var(--fs-base)] font-medium border border-[var(--border)] transition-colors active:scale-[0.97] flex items-center gap-1.5 cursor-pointer"
                             >
                               <RefreshCw className={`w-3.5 h-3.5 ${state.checking || isCheckingAll ? 'animate-spin text-[var(--accent)]' : ''}`} />
                               <span>{state.checking || isCheckingAll ? 'Checking…' : 'Check'}</span>
@@ -1419,7 +1419,7 @@ export default function SettingsView({
                                 type="button"
                                 onClick={() => handleUpdateSingleEngine(engine.id)}
                                 disabled={state.updating}
-                                className="h-7 px-3 rounded-[6px] bg-[var(--accent)] hover:opacity-95 text-[var(--on-accent)] text-[length:var(--fs-sm)] font-semibold transition-opacity active:scale-[0.97] flex items-center gap-1.5 cursor-pointer"
+                                className="h-8 px-3 rounded-[6px] bg-[var(--accent)] hover:opacity-95 text-[var(--on-accent)] text-[length:var(--fs-base)] font-semibold transition-opacity active:scale-[0.97] flex items-center gap-1.5 cursor-pointer"
                               >
                                 <Download className="w-3.5 h-3.5" />
                                 <span>Update</span>
@@ -1430,7 +1430,7 @@ export default function SettingsView({
                                 onClick={() => handleUpdateSingleEngine(engine.id)}
                                 disabled={state.updating || state.checking || isCheckingAll}
                                 title="Re-download and verify this engine binary"
-                                className="h-7 px-3 rounded-[6px] bg-[var(--surface-hover)] hover:bg-[var(--raised)] disabled:opacity-40 text-[var(--text-2)] hover:text-[var(--text)] text-[length:var(--fs-sm)] font-medium border border-[var(--border)] transition-colors active:scale-[0.97] cursor-pointer"
+                                className="h-8 px-3 rounded-[6px] bg-[var(--surface-hover)] hover:bg-[var(--raised)] disabled:opacity-40 text-[var(--text-2)] hover:text-[var(--text)] text-[length:var(--fs-base)] font-medium border border-[var(--border)] transition-colors active:scale-[0.97] cursor-pointer"
                               >
                                 <span>Re-sync</span>
                               </button>
@@ -1495,7 +1495,7 @@ export default function SettingsView({
                 {/* Bridge Status */}
                 <div className="flex items-center justify-between gap-4 px-4 py-3 min-h-[52px]">
                   <div className="flex flex-col min-w-0 pr-2">
-                    <span className="text-[length:var(--fs-base)] font-medium text-[var(--text)]">Bridge server</span>
+                    <span className="text-[length:var(--fs-md)] font-medium text-[var(--text)]">Bridge server</span>
                     <span className="text-[length:var(--fs-sm)] text-[var(--text-3)]">Local WebSocket companion listener</span>
                   </div>
                   <div className="shrink-0 flex items-center gap-2">
@@ -1507,7 +1507,7 @@ export default function SettingsView({
                 {/* Extension Directory */}
                 <div className="flex items-center justify-between gap-4 px-4 py-3 min-h-[52px]">
                   <div className="flex flex-col min-w-0 pr-2">
-                    <span className="text-[length:var(--fs-base)] font-medium text-[var(--text)]">Extension files</span>
+                    <span className="text-[length:var(--fs-md)] font-medium text-[var(--text)]">Extension files</span>
                     <span className="text-[length:var(--fs-sm)] text-[var(--text-3)]">Directory containing unpacked browser extension</span>
                   </div>
                   <div className="shrink-0 flex items-center">
@@ -1521,7 +1521,7 @@ export default function SettingsView({
                           onShowToast(`Failed to open folder: ${e.message}`, false);
                         }
                       }}
-                      className="h-7 px-3 rounded-[6px] bg-[var(--surface-hover)] hover:bg-[var(--raised)] text-[var(--text)] text-[length:var(--fs-sm)] font-medium border border-[var(--border)] transition-colors active:scale-[0.97] cursor-pointer"
+                      className="h-8 px-3 rounded-[6px] bg-[var(--surface-hover)] hover:bg-[var(--raised)] text-[var(--text)] text-[length:var(--fs-base)] font-medium border border-[var(--border)] transition-colors active:scale-[0.97] cursor-pointer"
                     >
                       Open folder
                     </button>
@@ -1578,7 +1578,7 @@ export default function SettingsView({
                 {/* App Version Row */}
                 <div className="flex items-center justify-between gap-4 px-4 py-3 min-h-[52px]">
                   <div className="flex flex-col min-w-0 pr-2">
-                    <span className="text-[length:var(--fs-base)] font-medium text-[var(--text)]">NovaDrop</span>
+                    <span className="text-[length:var(--fs-md)] font-medium text-[var(--text)]">NovaDrop</span>
                     <span className="font-mono text-[length:var(--fs-xs)] text-[var(--text-3)]">v{versions.app || '0.5.5'}</span>
                   </div>
                   <div className="shrink-0 flex items-center">
@@ -1589,14 +1589,14 @@ export default function SettingsView({
                 {/* Terms of use */}
                 <div className="flex items-center justify-between gap-4 px-4 py-3 min-h-[52px]">
                   <div className="flex flex-col min-w-0 pr-2">
-                    <span className="text-[length:var(--fs-base)] font-medium text-[var(--text)]">Terms of use and legal notices</span>
+                    <span className="text-[length:var(--fs-md)] font-medium text-[var(--text)]">Terms of use and legal notices</span>
                     <span className="text-[length:var(--fs-sm)] text-[var(--text-3)]">Software license, acceptable use, and privacy disclosure</span>
                   </div>
                   <div className="shrink-0 flex items-center">
                     <button
                       type="button"
                       onClick={() => setShowTermsModal(true)}
-                      className="h-7 px-3 rounded-[6px] bg-[var(--surface-hover)] hover:bg-[var(--raised)] text-[var(--text)] text-[length:var(--fs-sm)] font-medium border border-[var(--border)] transition-colors active:scale-[0.97] cursor-pointer flex items-center gap-1.5"
+                      className="h-8 px-3 rounded-[6px] bg-[var(--surface-hover)] hover:bg-[var(--raised)] text-[var(--text)] text-[length:var(--fs-base)] font-medium border border-[var(--border)] transition-colors active:scale-[0.97] cursor-pointer flex items-center gap-1.5"
                     >
                       <FileText className="w-3.5 h-3.5 text-[var(--text-3)]" />
                       <span>View terms</span>
@@ -1607,14 +1607,14 @@ export default function SettingsView({
                 {/* Source code */}
                 <div className="flex items-center justify-between gap-4 px-4 py-3 min-h-[52px]">
                   <div className="flex flex-col min-w-0 pr-2">
-                    <span className="text-[length:var(--fs-base)] font-medium text-[var(--text)]">Source code repository</span>
+                    <span className="text-[length:var(--fs-md)] font-medium text-[var(--text)]">Source code repository</span>
                     <span className="text-[length:var(--fs-sm)] text-[var(--text-3)]">Project page, issues, and release notes on GitHub</span>
                   </div>
                   <div className="shrink-0 flex items-center">
                     <button
                       type="button"
                       onClick={() => api.openUrlExternal('https://github.com/Brandon-Morision/Media-Downloader')}
-                      className="h-7 px-3 rounded-[6px] bg-[var(--surface-hover)] hover:bg-[var(--raised)] text-[var(--text)] text-[length:var(--fs-sm)] font-medium border border-[var(--border)] transition-colors active:scale-[0.97] cursor-pointer flex items-center gap-1.5"
+                      className="h-8 px-3 rounded-[6px] bg-[var(--surface-hover)] hover:bg-[var(--raised)] text-[var(--text)] text-[length:var(--fs-base)] font-medium border border-[var(--border)] transition-colors active:scale-[0.97] cursor-pointer flex items-center gap-1.5"
                     >
                       <ExternalLink className="w-3.5 h-3.5 text-[var(--text-3)]" />
                       <span>GitHub</span>
@@ -1630,7 +1630,7 @@ export default function SettingsView({
                   <div className="flex items-center justify-between gap-4 px-4 py-3 min-h-[52px]">
                     <div className="flex flex-col min-w-0 pr-2">
                       <div className="flex items-center gap-2">
-                        <span className="text-[length:var(--fs-base)] font-medium text-[var(--text)]">yt-dlp</span>
+                        <span className="text-[length:var(--fs-md)] font-medium text-[var(--text)]">yt-dlp</span>
                         <span className="font-mono text-[length:var(--fs-2xs)] text-[var(--text-3)] bg-[var(--surface-hover)] px-1 rounded-[4px] border border-[var(--border)]">
                           The Unlicense
                         </span>
@@ -1650,7 +1650,7 @@ export default function SettingsView({
                   <div className="flex items-center justify-between gap-4 px-4 py-3 min-h-[52px]">
                     <div className="flex flex-col min-w-0 pr-2">
                       <div className="flex items-center gap-2">
-                        <span className="text-[length:var(--fs-base)] font-medium text-[var(--text)]">gallery-dl</span>
+                        <span className="text-[length:var(--fs-md)] font-medium text-[var(--text)]">gallery-dl</span>
                         <span className="font-mono text-[length:var(--fs-2xs)] text-[var(--text-3)] bg-[var(--surface-hover)] px-1 rounded-[4px] border border-[var(--border)]">
                           GPL-2.0
                         </span>
@@ -1670,7 +1670,7 @@ export default function SettingsView({
                   <div className="flex items-center justify-between gap-4 px-4 py-3 min-h-[52px]">
                     <div className="flex flex-col min-w-0 pr-2">
                       <div className="flex items-center gap-2">
-                        <span className="text-[length:var(--fs-base)] font-medium text-[var(--text)]">FFmpeg</span>
+                        <span className="text-[length:var(--fs-md)] font-medium text-[var(--text)]">FFmpeg</span>
                         <span className="font-mono text-[length:var(--fs-2xs)] text-[var(--text-3)] bg-[var(--surface-hover)] px-1 rounded-[4px] border border-[var(--border)]">
                           LGPL-2.1+ / GPL
                         </span>
@@ -1702,7 +1702,7 @@ export default function SettingsView({
               <div className="flex items-center gap-3">
                 <ShieldCheck className="w-5 h-5 text-[var(--accent)]" />
                 <div className="flex flex-col">
-                  <span className="text-[14px] font-semibold text-[var(--text)]">Terms of Use and Legal Notices</span>
+                  <span className="text-[length:var(--fs-base)] font-semibold text-[var(--text)]">Terms of Use and Legal Notices</span>
                   <span className="text-[length:var(--fs-xs)] text-[var(--text-3)]">Software license, acceptable use, and privacy disclosure</span>
                 </div>
               </div>
@@ -1790,7 +1790,7 @@ export default function SettingsView({
                   onClick={() => {
                     api.openUrlExternal('https://github.com/Brandon-Morision/Media-Downloader/blob/main/TERMS_OF_USE.md');
                   }}
-                  className="h-7 px-3 rounded-[6px] bg-[var(--surface)] hover:bg-[var(--raised)] text-[var(--text-2)] hover:text-[var(--text)] text-[length:var(--fs-sm)] font-medium border border-[var(--border)] transition-colors active:scale-[0.97] cursor-pointer flex items-center gap-1.5"
+                  className="h-8 px-3 rounded-[6px] bg-[var(--surface)] hover:bg-[var(--raised)] text-[var(--text-2)] hover:text-[var(--text)] text-[length:var(--fs-base)] font-medium border border-[var(--border)] transition-colors active:scale-[0.97] cursor-pointer flex items-center gap-1.5"
                 >
                   <ExternalLink className="w-3.5 h-3.5" />
                   <span>Full document</span>
@@ -1798,7 +1798,7 @@ export default function SettingsView({
                 <button
                   type="button"
                   onClick={() => setShowTermsModal(false)}
-                  className="h-7 px-3.5 rounded-[6px] bg-[var(--accent)] hover:opacity-95 text-[var(--on-accent)] text-[length:var(--fs-sm)] font-semibold transition-opacity active:scale-[0.97] cursor-pointer"
+                  className="h-8 px-3.5 rounded-[6px] bg-[var(--accent)] hover:opacity-95 text-[var(--on-accent)] text-[length:var(--fs-base)] font-semibold transition-opacity active:scale-[0.97] cursor-pointer"
                 >
                   Close
                 </button>

@@ -45,13 +45,13 @@
   /* Semantic */
   --danger: #F08A7E;
 
-  /* Type scale (Addendum A: responsive step at >=1600px) */
-  --fs-2xs: 10px;
-  --fs-xs: 11px;
-  --fs-sm: 12px;
-  --fs-base: 13px;
+  /* Type scale (Stage 8: responsive step at >=1600px, zero shrink vs original) */
+  --fs-2xs: 12px;
+  --fs-xs: 12px;
+  --fs-sm: 13px;
+  --fs-base: 14px;
   --fs-md: 15px;
-  --fs-lg: 16px;
+  --fs-lg: 18px;
   --fs-title: 24px;
 
   /* Legacy aliases kept for components that still reference --acc vars */
@@ -73,12 +73,12 @@
 
 @media (min-width: 1600px) {
   :root {
-    --fs-2xs: 11px;
-    --fs-xs: 12px;
-    --fs-sm: 13px;
-    --fs-base: 14px;
+    --fs-2xs: 13px;
+    --fs-xs: 13px;
+    --fs-sm: 14px;
+    --fs-base: 15px;
     --fs-md: 16px;
-    --fs-lg: 18px;
+    --fs-lg: 19px;
     --fs-title: 26px;
   }
 }
